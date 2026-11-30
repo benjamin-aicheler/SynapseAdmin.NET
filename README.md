@@ -12,6 +12,14 @@
 
 A modern .NET 10 Blazor Server web application for administering Synapse and compatible homeservers (such as Tuwunel) via the Synapse Admin API.
 
+## Supported Versions
+
+| SynapseAdmin.NET | Synapse | Tuwunel |
+|---|---|---|
+| 1.17.0 and later | 1.145.0 or later | 1.8.2 or later |
+
+What works on Tuwunel, and what happens on an older homeserver release: [Homeserver Compatibility](#homeserver-compatibility).
+
 https://github.com/user-attachments/assets/5d1de7ae-9ed0-4ef9-a185-d600b030aa18
 
 Video AI generated
@@ -37,7 +45,7 @@ SynapseAdmin.NET provides a comprehensive suite of tools to manage your Matrix h
 
 ## Homeserver Compatibility
 
-SynapseAdmin.NET follows the [Synapse Admin API](https://element-hq.github.io/synapse/latest/usage/administration/admin_api/) and describes every operation the way Synapse runs it, whichever homeserver you manage. On a compatible homeserver such as Tuwunel (1.8.2 or later), the app corrects known differences so that the result matches Synapse's. If it can't, it doesn't run the operation with different results: it shows "This operation is not supported by this homeserver." instead, and the page itself looks the same as on Synapse. On Tuwunel this currently applies to:
+SynapseAdmin.NET follows the [Synapse Admin API](https://element-hq.github.io/synapse/latest/usage/administration/admin_api/) and describes every operation the way Synapse runs it, whichever homeserver you manage. On a compatible homeserver such as Tuwunel, the app corrects known differences so that the result matches Synapse's. If it can't, it doesn't run the operation with different results: it shows "This operation is not supported by this homeserver." instead, and the page itself looks the same as on Synapse. On Tuwunel this currently applies to:
 
 - operations Tuwunel doesn't offer: media quarantine and protection, shadow-banning users, event reports, account validity, per-user experimental features, background updates, and room sizes on the dashboard;
 - deleting a room, because Tuwunel purges a room even when it couldn't remove all local users and doesn't report every failed step;
@@ -48,7 +56,7 @@ SynapseAdmin.NET follows the [Synapse Admin API](https://element-hq.github.io/sy
 - redacting a user's events, because Tuwunel picks the events to search in timeline order instead of by when the server received them, and redacts through a different permission check, so the same request can redact other events than on Synapse;
 - sorting the user list by anything but user ID, because Tuwunel always sorts by user ID. Tuwunel doesn't store when an account was created, so the creation date shows as "Unknown".
 
-SynapseAdmin.NET needs **Synapse 1.145.0 or later** or **Tuwunel 1.8.2 or later**. Older releases lack endpoints the app uses (Synapse before 1.145.0, for example, has no list of a user's room memberships, and Synapse before 1.135.0 would ignore "redact as admin"), so the app treats them as homeservers without the Synapse Admin API. If the homeserver doesn't report a version the app can read, the admin features stay available. On a homeserver without the Synapse Admin API, the admin features are not available.
+Homeserver releases older than the [supported versions](#supported-versions) lack endpoints the app uses (Synapse before 1.145.0, for example, has no list of a user's room memberships, and Synapse before 1.135.0 would ignore "redact as admin"), so the app treats them as homeservers without the Synapse Admin API. If the homeserver doesn't report a version the app can read, the admin features stay available. On a homeserver without the Synapse Admin API, the admin features are not available.
 
 ## Security
 
