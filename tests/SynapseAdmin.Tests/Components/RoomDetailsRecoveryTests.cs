@@ -84,14 +84,36 @@ public class RoomDetailsRecoveryTests : DetailPageTestBase
         ? new RoomJoinRequestViewModel { Target = "@bob:hs", Servers = JoinServers }
         : "@bob:hs";
 
-    public static TheoryData<string, RoomUserAction, string, string> Actions => new()
+    /// <summary>The two recovery actions: the page's handler, the dialog's action, its title key and the service method.</summary>
+    private static readonly (string Handler, RoomUserAction Action, string TitleKey, string Method)[] RecoveryActions =
+    [
+        ("MakeRoomAdmin", RoomUserAction.MakeAdmin, "MakeRoomAdminTitle", nameof(IRoomService.MakeRoomAdminAsync)),
+        ("JoinUser", RoomUserAction.Join, "JoinUserTitle", nameof(IRoomService.JoinUserToRoomAsync)),
+    ];
+
+    public static TheoryData<string, RoomUserAction, string> Actions
     {
-        { "MakeRoomAdmin", RoomUserAction.MakeAdmin, "MakeRoomAdminTitle", nameof(IRoomService.MakeRoomAdminAsync) },
-        { "JoinUser", RoomUserAction.Join, "JoinUserTitle", nameof(IRoomService.JoinUserToRoomAsync) },
-    };
+        get
+        {
+            var data = new TheoryData<string, RoomUserAction, string>();
+            foreach (var a in RecoveryActions) data.Add(a.Handler, a.Action, a.TitleKey);
+            return data;
+        }
+    }
+
+    /// <summary>Each action's handler and service method, for the theories that use only these (#625).</summary>
+    public static TheoryData<string, string> ActionMethods
+    {
+        get
+        {
+            var data = new TheoryData<string, string>();
+            foreach (var a in RecoveryActions) data.Add(a.Handler, a.Method);
+            return data;
+        }
+    }
 
     [Theory, MemberData(nameof(Actions))]
-    public async Task Button_OpensTheDialog_WithTheRoomTheAdminAndTheJoinedMembers(string handler, RoomUserAction action, string titleKey, string _)
+    public async Task Button_OpensTheDialog_WithTheRoomTheAdminAndTheJoinedMembers(string handler, RoomUserAction action, string titleKey)
     {
         var cut = RenderRoom();
 
@@ -113,8 +135,8 @@ public class RoomDetailsRecoveryTests : DetailPageTestBase
         await running.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
-    [Theory, MemberData(nameof(Actions))]
-    public async Task Success_SendsTheActionForTheShownRoom_ShowsTheResult_AndLoadsTheRoomAgain(string handler, RoomUserAction _, string __, string method)
+    [Theory, MemberData(nameof(ActionMethods))]
+    public async Task Success_SendsTheActionForTheShownRoom_ShowsTheResult_AndLoadsTheRoomAgain(string handler, string method)
     {
         var cut = RenderRoom();
         var running = InvokeHandler(cut, handler);
@@ -184,8 +206,8 @@ public class RoomDetailsRecoveryTests : DetailPageTestBase
         Assert.Single(DetailLoads(RoomA));
     }
 
-    [Theory, MemberData(nameof(Actions))]
-    public async Task CancelledDialog_SendsNothing(string handler, RoomUserAction _, string __, string method)
+    [Theory, MemberData(nameof(ActionMethods))]
+    public async Task CancelledDialog_SendsNothing(string handler, string method)
     {
         var cut = RenderRoom();
         var running = InvokeHandler(cut, handler);
@@ -197,8 +219,8 @@ public class RoomDetailsRecoveryTests : DetailPageTestBase
         AssertSnackbars();
     }
 
-    [Theory, MemberData(nameof(Actions))]
-    public async Task RoomChangedWhileTheDialogIsOpen_Aborts(string handler, RoomUserAction _, string __, string method)
+    [Theory, MemberData(nameof(ActionMethods))]
+    public async Task RoomChangedWhileTheDialogIsOpen_Aborts(string handler, string method)
     {
         var cut = RenderRoom();
         var running = InvokeHandler(cut, handler);
