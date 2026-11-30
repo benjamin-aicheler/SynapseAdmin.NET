@@ -51,6 +51,9 @@ namespace SynapseAdmin.Components.Pages
             {
                 // Only a complete load is kept: a failure shows the snackbar and loads again on the next reload.
                 var result = await FederationService.GetAllDestinationsAsync(token);
+                // A newer load replaced this one (MudTable cancelled its token and drops its rows): its list, count and
+                // failure no longer belong to the shown table (#624).
+                if (token.IsCancellationRequested) return new TableData<FederationDestinationListViewModel>() { TotalItems = 0, Items = [] };
                 if (!result.Success || result.Data == null)
                 {
                     Snackbar.ShowFailure(result);

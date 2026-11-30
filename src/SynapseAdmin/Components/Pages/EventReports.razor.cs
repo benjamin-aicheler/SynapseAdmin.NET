@@ -87,6 +87,10 @@ namespace SynapseAdmin.Components.Pages
             var result = await EventReportService.GetEventReportsAsync(offset, state.PageSize, state.SortDirection,
                 new EventReportListFilter(_roomId, _reporterUserId, _senderUserId), token);
 
+            // A newer load replaced this one (MudTable cancelled its token and drops its rows): its count and failure
+            // no longer belong to the shown list (#624).
+            if (token.IsCancellationRequested) return new TableData<EventReportListViewModel>() { TotalItems = 0, Items = [] };
+
             if (result.Success && result.Data != default)
             {
                 totalReports = result.Data.Total;
