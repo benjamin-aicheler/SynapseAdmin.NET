@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
@@ -580,29 +581,54 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
         AssertSingleLog(LogLevel.Error, "Error fetching room details for {RoomId}", RoomArgument, error);
     }
 
-    [Fact]
-    public async Task MetadataBatch_ItemFails_ReturnsItUnhydrated_AndLogsAtDebug()
+    /// <summary>
+    /// A lookup that fails may succeed later, so the item is flagged and the gallery can retry it (#623).
+    /// </summary>
+    public static TheoryData<Exception> FailedLookups => new()
     {
-        var error = new InvalidOperationException("boom");
+        new InvalidOperationException("boom"),
+        new HttpRequestException("Service Unavailable", null, HttpStatusCode.ServiceUnavailable),
+    };
+
+    [Theory]
+    [MemberData(nameof(FailedLookups))]
+    public async Task MetadataBatch_ItemFails_ReturnsItUnhydratedAndFlagged_AndLogsAtDebug(Exception error)
+    {
         var gateway = Stub.Create<IMatrixGateway>(s => s.Fault("GetMediaMetadataAsync", error));
 
         var result = await CreateService(gateway).GetMediaMetadataBatchAsync(["mxc://example.com/a\nb"], _cts.Token);
 
         ResultAssert.Success(result, "");
-        Assert.Equal(("mxc://example.com/a\nb", (string?)null), (Assert.Single(result.Data!).MediaId, result.Data![0].MediaType));
+        var item = Assert.Single(result.Data!);
+        Assert.Equal(("mxc://example.com/a\nb", (string?)null, true), (item.MediaId, item.MediaType, item.MetadataLookupFailed));
         AssertSingleLog(LogLevel.Debug, "Failed to fetch metadata for media {Mxc}", new() { ["Mxc"] = "mxc://example.com/a b" }, error);
     }
 
+    /// <summary>An item lookup cancelled while the batch goes on is an HTTP timeout: it may succeed later too (#623).</summary>
     [Fact]
-    public async Task MetadataBatch_ItemCancelled_ReturnsItUnhydrated_WithoutLogging()
+    public async Task MetadataBatch_ItemCancelled_ReturnsItUnhydratedAndFlagged_WithoutLogging()
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s.Fault("GetMediaMetadataAsync", new TaskCanceledException()));
 
         var result = await CreateService(gateway).GetMediaMetadataBatchAsync(["mxc://example.com/a"], _cts.Token);
 
         ResultAssert.Success(result, "");
-        Assert.Single(result.Data!);
+        Assert.True(Assert.Single(result.Data!).MetadataLookupFailed);
         Assert.Empty(_logger.Entries);
+    }
+
+    /// <summary>A refusal doesn't change on a retry, so the item isn't flagged; the refusal is still logged at Debug.</summary>
+    [Fact]
+    public async Task MetadataBatch_ItemRefused_ReturnsItUnhydratedAndNotFlagged_AndLogsAtDebug()
+    {
+        var refusal = new OperationNotSupportedByHomeserverException("GetMediaMetadataAsync");
+        var gateway = Stub.Create<IMatrixGateway>(s => s.Fault("GetMediaMetadataAsync", refusal));
+
+        var result = await CreateService(gateway).GetMediaMetadataBatchAsync(["mxc://example.com/a"], _cts.Token);
+
+        ResultAssert.Success(result, "");
+        Assert.False(Assert.Single(result.Data!).MetadataLookupFailed);
+        AssertSingleLog(LogLevel.Debug, "Failed to fetch metadata for media {Mxc}", new() { ["Mxc"] = "mxc://example.com/a" }, refusal);
     }
 
     [Fact]

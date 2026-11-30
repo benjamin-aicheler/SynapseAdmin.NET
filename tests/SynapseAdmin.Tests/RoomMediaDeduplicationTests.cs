@@ -110,6 +110,8 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
         var item = Assert.Single(result.Data!);
         Assert.Equal(RemoteA, item.MediaId);
         Assert.Null(item.UploadName);
+        // No metadata is an answer, not a failure: the gallery doesn't ask for it again (#623).
+        Assert.False(item.MetadataLookupFailed);
         Assert.Single(MetadataRequests);
     }
 

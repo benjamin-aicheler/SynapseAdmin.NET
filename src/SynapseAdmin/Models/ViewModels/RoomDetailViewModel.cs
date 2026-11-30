@@ -62,6 +62,12 @@ public class RoomMediaItemViewModel
     public bool SafeFromQuarantine { get; set; }
     public bool IsLocal { get; set; }
 
+    /// <summary>
+    /// The metadata lookup failed and may succeed later (an error, not a 404 <c>M_NOT_FOUND</c>), so the room gallery
+    /// retries it (#623). It describes the lookup, not the media, so <see cref="CopyMetadataFrom"/> doesn't copy it.
+    /// </summary>
+    public bool MetadataLookupFailed { get; set; }
+
     public string DownloadName
     {
         get
