@@ -14,29 +14,33 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 -->
 
 **Related:** [SPEC.md](./SPEC.md) · [PLAN.md](./PLAN.md) · [ARCHITECTURE.md](./ARCHITECTURE.md)
-**Last updated:** 2026-11-30
+**Last updated:** <!-- YYYY-MM-DD -->
 
 ## 🔄 In Progress
 
-- [ ] [3.1] Finalize `[Planned]` SPEC text; AGENTS.md Known Pitfall "Room Gallery Filters Need Metadata"
+- [ ] <!-- [PLAN step] Task description – owner -->
 
 ## ⏭️ Next Up
 
-- [ ] [3.2] Reset PLAN.md / TODO.md; build, test (also `de_DE`); PR `Resolves #623`
+- [ ] <!-- [1.1] Task description (FR-*) -->
+- [ ] 
+- [ ] 
 
 ## ⛔ Blocked
 
+- [ ] <!-- Task – blocked by: <reason> – needs: <what/who> -->
+
 ## 📋 Backlog
+
+- [ ] 
 
 ## 🐛 Bugs / Follow-ups Found During Work
 
+- [ ] 
+
 ## ✅ Done
 
-- [x] 2026-11-30 – [2.1–2.3] `RoomGalleryMetadataRetryTests` (5), `_failedMetadataMxcs`, `FilterMatch.LookupFailed`, failure note + Retry, `GalleryLookupFailed` / `Retry` (EN, DE, FR); mutation (failed = unchecked) fails 3 tests
-- [x] 2026-11-30 – [1.3] `CopyMetadataFrom_ReplacesOnlyTheMetadataFields` checks the flag stays (mutation: copying it fails both cases)
-- [x] 2026-11-30 – [1.2] `MetadataLookupFailed` set for thrown and timed-out lookups, not for `null` or a refusal; `RoomServiceCharacterizationTests`, `RoomMediaDeduplicationTests`
-- [x] 2026-11-30 – [1.1] Gateway returns `null` for `M_NOT_FOUND`; wire-level tests for `M_NOT_FOUND`, `M_UNRECOGNIZED`, bare 404, 503
-- [x] 2026-11-30 – [0.1] SPEC.md §10, AC-10 and decision log extended (`[Planned]`)
+- [x] <!-- YYYY-MM-DD – [1.0] Task description – note / commit -->
 
 ## Definition of Done (applies to every task)
 
