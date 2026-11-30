@@ -12,6 +12,10 @@
 
 A modern .NET 10 Blazor Server web application for administering Synapse and compatible homeservers (such as Tuwunel) via the Synapse Admin API.
 
+https://github.com/user-attachments/assets/5d1de7ae-9ed0-4ef9-a185-d600b030aa18
+
+Video AI generated
+
 ## Supported Versions
 
 | SynapseAdmin.NET | Synapse | Tuwunel |
@@ -19,10 +23,6 @@ A modern .NET 10 Blazor Server web application for administering Synapse and com
 | 1.17.0 and later | 1.145.0 or later | 1.8.2 or later |
 
 What works on Tuwunel, and what happens on an older homeserver release: [Homeserver Compatibility](#homeserver-compatibility).
-
-https://github.com/user-attachments/assets/5d1de7ae-9ed0-4ef9-a185-d600b030aa18
-
-Video AI generated
 
 ## Features
 
