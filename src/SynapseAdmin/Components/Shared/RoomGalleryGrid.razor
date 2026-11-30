@@ -169,6 +169,15 @@
         <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block text-center mt-2">@L["GalleryUnknownTypeHidden", _unknownTypeCount]</MudText>
     }
 
+    @* Lookups that failed in this filter pass: a filter hides those items, and Retry looks them up once more (#623). *@
+    @if (!_isLoadingInitial && _failedMetadataMxcs.Count > 0)
+    {
+        <div class="d-flex align-center justify-center gap-2 mt-2">
+            <MudText Typo="Typo.caption" Color="Color.Warning">@L["GalleryLookupFailed", _failedMetadataMxcs.Count]</MudText>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" Disabled="_isBatchLoading" OnClick="RetryFailedLookups">@L["Retry"]</MudButton>
+        </div>
+    }
+
     @* Infinite Scroll Sentinel & Loader. While a search or type filter still has unchecked items, say how many are
        checked; after the lookup limit, the admin continues with "Check more" (#523). *@
     <div @ref="_sentinelElement" class="d-flex align-center justify-center py-6">

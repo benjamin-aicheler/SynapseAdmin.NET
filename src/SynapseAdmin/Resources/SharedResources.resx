@@ -1331,6 +1331,12 @@
   <data name="GalleryUnknownTypeHidden" xml:space="preserve">
     <value>{0} items of unknown type are not shown</value>
   </data>
+  <data name="GalleryLookupFailed" xml:space="preserve">
+    <value>The metadata of {0} items could not be loaded</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
   <data name="FilterSource" xml:space="preserve">
     <value>Source</value>
   </data>
