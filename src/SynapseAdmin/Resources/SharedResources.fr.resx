@@ -1330,6 +1330,12 @@
   <data name="GalleryUnknownTypeHidden" xml:space="preserve">
     <value>{0} éléments de type inconnu ne sont pas affichés</value>
   </data>
+  <data name="GalleryLookupFailed" xml:space="preserve">
+    <value>Les métadonnées de {0} éléments n'ont pas pu être chargées</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
   <data name="FilterSource" xml:space="preserve">
     <value>Source</value>
   </data>

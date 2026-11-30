@@ -199,10 +199,18 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
                         }
                         catch (OperationCanceledException)
                         {
-                            // Silent cancellation for inner task
+                            // Silent cancellation for inner task (an HTTP timeout if the batch goes on): may succeed later.
+                            vm.MetadataLookupFailed = true;
+                        }
+                        catch (OperationNotSupportedByHomeserverException ex)
+                        {
+                            // A refusal doesn't change on a retry, so the item isn't flagged (#623).
+                            logger.LogDebug(ex, "Failed to fetch metadata for media {Mxc}", m.SanitizeForLogging());
                         }
                         catch (Exception ex)
                         {
+                            // Media without metadata comes back as null, so this lookup may succeed later (#623).
+                            vm.MetadataLookupFailed = true;
                             logger.LogDebug(ex, "Failed to fetch metadata for media {Mxc}", m.SanitizeForLogging());
                         }
                         return vm;

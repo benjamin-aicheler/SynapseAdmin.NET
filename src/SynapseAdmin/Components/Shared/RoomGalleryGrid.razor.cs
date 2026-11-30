@@ -58,6 +58,9 @@ namespace SynapseAdmin.Components.Shared
         // The last load stopped at MaxLookupBatchesPerLoad with items left to check.
         private bool _lookupCapReached;
         private readonly HashSet<string> _loadedMetadataMxcs = [];
+        // Items whose lookup failed in this filter pass (#623). A filter hides them like items of unknown type, but the
+        // next pass (a filter change, a reload or Retry) looks them up once more.
+        private readonly HashSet<string> _failedMetadataMxcs = new(StringComparer.Ordinal);
         private readonly CancellationTokenSource _cts = new();
         private bool _hasLoaded;
         private string? _loadedRoomId;
@@ -110,6 +113,7 @@ namespace SynapseAdmin.Components.Shared
 
             _allMedia.Clear();
             _loadedMetadataMxcs.Clear();
+            _failedMetadataMxcs.Clear();
 
             RoomMediaViewModel? mediaModel = Media;
             if (mediaModel == null && !string.IsNullOrEmpty(RoomId))
@@ -174,6 +178,7 @@ namespace SynapseAdmin.Components.Shared
                 query = query.Where(x => !x.IsLocal);
 
             _sourceMedia = query.ToList();
+            _failedMetadataMxcs.Clear();
             _classifyCursor = 0;
             _filteredMedia = [];
             _displayedMedia = [];
@@ -193,7 +198,9 @@ namespace SynapseAdmin.Components.Shared
             /// <summary>The filters need metadata the item hasn't been looked up for yet.</summary>
             Unknown,
             /// <summary>Looked up, but its type is still unknown: hidden by a type filter and counted.</summary>
-            UnknownType
+            UnknownType,
+            /// <summary>The filters need metadata whose lookup failed in this pass: hidden and counted until the next pass (#623).</summary>
+            LookupFailed
         }
 
         private FilterMatch Classify(RoomMediaItemViewModel item)
@@ -224,7 +231,8 @@ namespace SynapseAdmin.Components.Shared
             }
             if (type == FilterMatch.NoMatch) return FilterMatch.NoMatch;
 
-            if (search == FilterMatch.Unknown || type == FilterMatch.Unknown) return FilterMatch.Unknown;
+            if (search == FilterMatch.Unknown || type == FilterMatch.Unknown)
+                return _failedMetadataMxcs.Contains(item.MediaId) ? FilterMatch.LookupFailed : FilterMatch.Unknown;
             return type;
         }
 
@@ -238,7 +246,10 @@ namespace SynapseAdmin.Components.Shared
             _ => true
         };
 
-        /// <summary>Checks items from the cursor until one needs a lookup, recording matches and unknown types.</summary>
+        /// <summary>
+        /// Checks items from the cursor until one needs a lookup, recording matches and unknown types. Items whose lookup
+        /// failed in this pass are passed over, so a load never asks for them twice (#623).
+        /// </summary>
         private void ClassifyKnownItems()
         {
             while (_classifyCursor < _sourceMedia.Count)
@@ -247,6 +258,7 @@ namespace SynapseAdmin.Components.Shared
                 if (result == FilterMatch.Unknown) return;
                 if (result == FilterMatch.Match) _filteredMedia.Add(_sourceMedia[_classifyCursor]);
                 else if (result == FilterMatch.UnknownType) _unknownTypeCount++;
+                // LookupFailed: hidden, and counted by _failedMetadataMxcs.
                 _classifyCursor++;
             }
         }
@@ -256,6 +268,15 @@ namespace SynapseAdmin.Components.Shared
 
         /// <summary>Continues checking after the lookup limit stopped the last load (#523).</summary>
         private Task CheckMore() => LoadNextBatch();
+
+        /// <summary>
+        /// Starts a new filter pass, which looks up the items whose lookup failed once more, as a filter change does (#623).
+        /// </summary>
+        private async Task RetryFailedLookups()
+        {
+            ApplyFiltersAndResetDisplay();
+            await LoadNextBatch();
+        }
 
         private void UpdateHasMoreToLoad() =>
             _hasMoreToLoad = _displayedMedia.Count < _filteredMedia.Count || _classifyCursor < _sourceMedia.Count;
@@ -325,9 +346,10 @@ namespace SynapseAdmin.Components.Shared
         }
 
         /// <summary>
-        /// Looks up the metadata of <paramref name="mxcUris"/> and copies it into every matching item. Every requested
-        /// URI counts as looked up afterwards, also when nothing was found, so it is not looked up again. Returns false
-        /// (after reporting the failure) if the lookup failed.
+        /// Looks up the metadata of <paramref name="mxcUris"/> and copies it into every matching item. A requested URI
+        /// counts as looked up afterwards, also when nothing was found, so it is not looked up again, unless its own
+        /// lookup failed: then it is retried in the next filter pass (#623). Returns false (after reporting the failure)
+        /// if the whole batch failed.
         /// </summary>
         private async Task<bool> LookUpMetadataAsync(List<string> mxcUris)
         {
@@ -346,12 +368,23 @@ namespace SynapseAdmin.Components.Shared
             }
             foreach (var item in _allMedia)
             {
-                if (metaDict.TryGetValue(item.MediaId, out var metaItem))
+                if (metaDict.TryGetValue(item.MediaId, out var metaItem) && !metaItem.MetadataLookupFailed)
                 {
                     item.CopyMetadataFrom(metaItem);
                 }
             }
-            _loadedMetadataMxcs.UnionWith(mxcUris);
+            foreach (var mxc in mxcUris)
+            {
+                if (metaDict.TryGetValue(mxc, out var metaItem) && metaItem.MetadataLookupFailed)
+                {
+                    _failedMetadataMxcs.Add(mxc);
+                }
+                else
+                {
+                    _failedMetadataMxcs.Remove(mxc);
+                    _loadedMetadataMxcs.Add(mxc);
+                }
+            }
             return true;
         }
 
