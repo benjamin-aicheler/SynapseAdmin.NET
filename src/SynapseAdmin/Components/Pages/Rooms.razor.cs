@@ -74,6 +74,10 @@ namespace SynapseAdmin.Components.Pages
             var result = await RoomService.GetRoomListAsync(offset, state.PageSize, orderBy, state.SortDirection, _searchTerm,
                 _publicRooms.ToFlag(), _emptyRooms.ToFlag(), token);
 
+            // A newer load replaced this one (MudTable cancelled its token and drops its rows): its count and failure
+            // no longer belong to the shown list (#624).
+            if (token.IsCancellationRequested) return new TableData<RoomListViewModel>() { TotalItems = 0, Items = [] };
+
             if (result.Success && result.Data != default)
             {
                 totalRooms = result.Data.Total;
