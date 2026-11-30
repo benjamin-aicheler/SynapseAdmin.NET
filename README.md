@@ -237,4 +237,4 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 If you modify this Program, your modified version must prominently offer all users interacting with it remotely through a computer network an opportunity to receive the Corresponding Source of your version by providing access to the Corresponding Source from a network server at no charge.
 
 ### AI Assistance Disclosure
-Parts of the code and documentation in this project have been generated or refactored with the assistance of AI tools.
+The code and documentation in this project have been generated or refactored with the assistance of AI tools.
