@@ -1367,6 +1367,43 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
             $"Unexpected exception: {ex}");
     }
 
+    // ---- Media metadata (#623) -----------------------------------------------------------------------
+
+    /// <summary>
+    /// Synapse (<c>QueryMediaById</c>) and Tuwunel (<c>admin_query_media_route</c>, 1.8.2 and 2.0.0) answer unknown
+    /// local media and uncached remote media with 404 <c>M_NOT_FOUND</c>: the media has no metadata, which the gallery
+    /// doesn't ask for again.
+    /// </summary>
+    [Fact]
+    public async Task GetMediaMetadata_UnknownMedia_ReturnsNull()
+    {
+        _homeserver.Respond = () => Results.Json(new { errcode = "M_NOT_FOUND", error = "Unknown media" }, statusCode: 404);
+
+        Assert.Null(await _gateway.GetMediaMetadataAsync("mxc://remote.example/media-a"));
+        Assert.Equal(["/_synapse/admin/v1/media/remote.example/media-a"], _homeserver.RequestTargets);
+    }
+
+    /// <summary>
+    /// Every other error stays an error, so the gallery can retry it: a missing endpoint (<c>M_UNRECOGNIZED</c>), a
+    /// bare 404 from a proxy, which doesn't say whether the media exists, and a server error.
+    /// </summary>
+    [Theory]
+    [InlineData(404, "M_UNRECOGNIZED")]
+    [InlineData(405, "M_UNRECOGNIZED")]
+    [InlineData(404, null)]
+    [InlineData(503, "M_UNKNOWN")]
+    public async Task GetMediaMetadata_OtherErrors_Throw(int statusCode, string? errcode)
+    {
+        _homeserver.Respond = () => errcode == null
+            ? Results.Text("Not Found", statusCode: statusCode)
+            : Results.Json(new { errcode, error = "Failed" }, statusCode: statusCode);
+
+        var ex = await Record.ExceptionAsync(() => _gateway.GetMediaMetadataAsync("mxc://remote.example/media-a"));
+
+        Assert.True(ex is MatrixException { ErrorCode: "M_UNRECOGNIZED" or "M_UNKNOWN" } or HttpRequestException { StatusCode: HttpStatusCode.NotFound },
+            $"Unexpected exception: {ex}");
+    }
+
     // ---- Room messages (#549) ------------------------------------------------------------------------
 
     /// <summary>

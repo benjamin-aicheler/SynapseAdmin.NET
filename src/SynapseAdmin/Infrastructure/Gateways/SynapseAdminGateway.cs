@@ -643,11 +643,23 @@ public class SynapseAdminGateway(
 
     // --- Media ---
 
+    /// <summary>
+    /// Returns <c>null</c> for media the homeserver doesn't know, local or uncached remote (404 <c>M_NOT_FOUND</c>,
+    /// from Synapse and Tuwunel). Every other error propagates, including <c>M_UNRECOGNIZED</c> and a bare 404, which
+    /// don't say whether the media exists: the room gallery retries a failed lookup, but not a <c>null</c> one (#623).
+    /// </summary>
     public override async Task<SynapseAdminMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/media/{serverName.UrlEncode()}/{mediaId.UrlEncode()}";
-        var result = await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminMediaMetadataResponse>(url, cancellationToken: cancellationToken);
-        return result?.Info;
+        try
+        {
+            var result = await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminMediaMetadataResponse>(url, cancellationToken: cancellationToken);
+            return result?.Info;
+        }
+        catch (LibMatrix.MatrixException ex) when (ex.ErrorCode == "M_NOT_FOUND")
+        {
+            return null;
+        }
     }
 
     public override async Task<SynapseAdminMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default)
