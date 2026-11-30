@@ -81,7 +81,7 @@ public sealed class RoomMediaMetadataCopyTests : IDisposable
 
     /// <summary>
     /// <see cref="RoomMediaItemViewModel.CopyMetadataFrom"/> replaces the 6 metadata fields, also with empty values,
-    /// and keeps the item's ID and source although the copy has others.
+    /// and keeps the item's ID, source and lookup state although the copy has others (#623).
     /// </summary>
     [Theory]
     [InlineData(true)]
@@ -99,8 +99,9 @@ public sealed class RoomMediaMetadataCopyTests : IDisposable
                 QuarantinedBy = "@admin:hs",
                 SafeFromQuarantine = true
             }
-            : new RoomMediaItemViewModel { MediaId = "mxc://other.org/x" };
+            : new RoomMediaItemViewModel { MediaId = "mxc://other.org/x", MetadataLookupFailed = true };
         var item = OldItem(safeFromQuarantine: !filled);
+        item.MetadataLookupFailed = filled;
 
         item.CopyMetadataFrom(other);
 
@@ -113,7 +114,8 @@ public sealed class RoomMediaMetadataCopyTests : IDisposable
             MediaLength = other.MediaLength,
             CreatedTimestamp = other.CreatedTimestamp,
             QuarantinedBy = other.QuarantinedBy,
-            SafeFromQuarantine = other.SafeFromQuarantine
+            SafeFromQuarantine = other.SafeFromQuarantine,
+            MetadataLookupFailed = filled
         }, item, strict: true);
     }
 
