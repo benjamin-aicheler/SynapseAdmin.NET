@@ -24,6 +24,9 @@ Video AI generated
 
 What works on Tuwunel, and what happens on an older homeserver release: [Homeserver Compatibility](#homeserver-compatibility).
 
+> [!NOTE]
+> Tuwunel support has not been tested against a running Tuwunel server. It is based on Tuwunel's documentation and source code only.
+
 ## Features
 
 SynapseAdmin.NET provides a comprehensive suite of tools to manage your Matrix homeserver right from your browser. Current capabilities include:
