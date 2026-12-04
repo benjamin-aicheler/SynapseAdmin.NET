@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved |
 | **Spec** | [SPEC.md](./SPEC.md) (no change: no behavior changes) |
 | **Issue / Branch** | none / integration branch `feature/gateway-project`, one PR per phase into it |
 | **Author(s)** | Benjamin Aicheler, Claude |
 | **Created** | 2026-11-28 |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-04 |
 
 ## 1. Summary of Approach
 
@@ -21,7 +21,7 @@ What the gateway project is, as decided on 2026-12-01 (decision 4 added later th
 4. **Only the gateway knows `LibMatrix` and `ArcaneLibs`.** No type of either may leak into the web app: none in the gateway's public API (signatures, base types, DTO properties), none named in the app or its tests, and, as far as the build allows, not even visible to the app's compiler.
 5. **It doesn't need an ASP.NET Core host.** It is a plain `Microsoft.NET.Sdk` class library with NuGet `PackageReference`s only, usable from any .NET 10 (or later) project: a console app, a worker, a test. The limit is `net10.0`, because `LibMatrix` and `ArcaneLibs` target only that.
 
-The work happens on the integration branch `feature/gateway-project`. `main` doesn't change while it is open (the owner's decision), so the branch never needs `main` merged in. Each phase is one PR into the integration branch. The plan PR (Phase 0) changes nothing else. Phase 1 starts by adding the integration branch to the CI triggers, so from then on every phase PR runs CI, and by writing the integration-branch rule into AGENTS.md. When all phases are merged, one PR takes the branch into `main` with a merge commit, so the phase PRs and the 100% renames stay in the history. That PR first removes the branch from the CI triggers again.
+The work happens on the integration branch `feature/gateway-project`. `main` doesn't change while it is open (the owner's decision), so the branch never needs `main` merged in. Each phase is one PR into the integration branch. The plan PR (Phase 0) changes nothing but `PLAN.md` and `TODO.md`. Phase 1 starts by adding the integration branch to the CI triggers, so from then on every phase PR runs CI, and by writing the integration-branch rule into AGENTS.md. When all phases are merged, one PR takes the branch into `main` with a merge commit, so the phase PRs and the 100% renames stay in the history. That PR first removes the branch from the CI triggers again.
 
 ## 2. Current State Analysis
 
@@ -164,7 +164,7 @@ Pre-flight for each phase: `dotnet build` and `dotnet test` pass on the phase br
 
 | # | Step | Files / modules | Verification |
 |---|---|---|---|
-| 0.1 | This plan, nothing else. It gets no CI (Markdown only). | `PLAN.md` | — |
+| 0.1 | This plan and the [TODO.md](./TODO.md) checklist, nothing else. It gets no CI (Markdown only). | `PLAN.md`, `TODO.md` | — |
 
 ### Phase 1: Move (mechanical)
 
@@ -275,3 +275,4 @@ No open questions.
 |---|---|
 | 2026-11-28 | Plan drafted and paused. |
 | 2026-12-01 | Reworked for the owner's decisions (§1). The plan PR changes nothing else; CI and the AGENTS.md rule come with Phase 1 (step 1.0). NuGet packages approved; `InternalsVisibleTo SynapseAdmin.Tests` goes. Decision 4 (only the gateway knows `LibMatrix`/`ArcaneLibs`) added with tests (g), (h) and step 4.5; DTO naming and wrapping `LibMatrix` exceptions deferred. After the test split, only `MediaRangeForwardingTests` would still need the gateway's internals (checked). Checked against `main` @ `cfb5115`: 78 files move (`HomeserverRateLimitedException` added by #619, `HomeserverDestinationPolicy` stays); the moved files and `LibMatrix`/`ArcaneLibs` use nothing from ASP.NET Core; nothing resolves the services `AddRoryLibMatrixServices` registers; the two largest gateway test files host Kestrel fake homeservers. |
+| 2026-12-04 | Approved by the owner; [TODO.md](./TODO.md) filled from §5. |
