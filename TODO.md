@@ -20,22 +20,9 @@ Phases follow [PLAN.md](./PLAN.md) §5. Each phase is one branch `ai/feature/gat
 
 ## 🔄 In Progress
 
-- [ ] [0.1] Plan approved (2026-12-04); merge plan PR #635 into `feature/gateway-project`
+- [ ] [1.8] Smoke login against a test homeserver (dashboard, user, room, media preview) – needs the owner's test homeserver; container start and login page checked (1.5)
 
 ## ⏭️ Next Up
-
-### Phase 1: Move (mechanical) – `ai/feature/gateway-project-phase-1`
-
-- [ ] [1.0] First commit: `feature/gateway-project` in the `pull_request` triggers of `dotnet.yml` and `docker-image.yml` (comment: removed in F.1); AGENTS.md Workflow "Integration Branches" rule
-- [ ] [1.1] Create `src/SynapseAdmin.Gateways` (plain `Microsoft.NET.Sdk`, three approved packages at the shared framework's versions), add to `.slnx` under `/src/`
-- [ ] [1.2] `git mv` the 78 files to the same relative paths; no edit to a moved file (`R100` only)
-- [ ] [1.3] App references the gateway project instead of `LibMatrix`; `SynapseAdmin.Tests` gets a direct gateway reference
-- [ ] [1.4] Missing usings only as `<Using>` items in the gateway csproj
-- [ ] [1.5] Dockerfile restore layer copies the gateway csproj; `docker compose -f docker-compose.build.yml build`, image contains `SynapseAdmin.Gateways.dll`
-- [ ] [1.6] Dependabot: `/src/SynapseAdmin.Gateways`
-- [ ] [1.7] Full test run, also `LANG=de_DE.UTF-8`: same test count, all green; same warning count
-- [ ] [1.8] Smoke run against a test homeserver: login, dashboard, user, room, media preview; log category of `HomeserverDiscoveryClient` unchanged
-- [ ] [1.9] Docs: AGENTS.md (structure, tech stack, gateway paths); ARCHITECTURE.md §3 and ADR 0007
 
 ### Phase 2: Gateway test project (mechanical) – `ai/feature/gateway-project-phase-2`
 
@@ -89,6 +76,16 @@ Deferred by [PLAN.md](./PLAN.md) §9, not part of this work; decide at F.1 wheth
 ## ✅ Done
 
 - [x] 2026-12-01 – [0.1] Plan drafted and refined – PR #635 (49598be, 68493f9, 6012c94)
+- [x] 2026-12-04 – [0.1] Plan approved, PR #635 merged (64d4f4d)
+- [x] 2026-12-04 – [1.0] CI triggers and AGENTS.md "Integration Branches" rule
+- [x] 2026-12-04 – [1.1] gateway csproj, packages pinned at 10.0.15 (shared framework here); `.slnx` updated
+- [x] 2026-12-04 – [1.2] 78 files, all `R100`
+- [x] 2026-12-04 – [1.3] app references only the gateway project; `SynapseAdmin.Tests` references it directly
+- [x] 2026-12-04 – [1.4] nothing needed: builds without further `<Using>` items
+- [x] 2026-12-04 – [1.5] image built; contains `SynapseAdmin.Gateways.dll`, `LibMatrix*.dll`, `ArcaneLibs.dll`; container starts, `/login` 200, policy startup line logged
+- [x] 2026-12-04 – [1.6] `/src/SynapseAdmin.Gateways` added
+- [x] 2026-12-04 – [1.7] 2,509 passed (EN and DE), test list identical; same 151 build warnings (all in LibMatrix/ArcaneLibs); app resolves none of the three packages (pruned in favour of the shared framework)
+- [x] 2026-12-04 – [1.9] AGENTS.md (tech stack, tree, N-Tier, Gateway Pattern); ARCHITECTURE.md §3 diagram, table, layering rule, ADR 0007
 
 ## Definition of Done (applies to every task)
 
