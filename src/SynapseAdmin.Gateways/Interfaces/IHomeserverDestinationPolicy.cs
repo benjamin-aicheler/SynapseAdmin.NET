@@ -3,38 +3,34 @@ using System.Net;
 namespace SynapseAdmin.Interfaces;
 
 /// <summary>
-/// Decides which homeserver destinations the application may contact during discovery and login.
+/// Decides where the gateway may connect during discovery and login. The gateway has no policy of its own: the
+/// application implements this interface and passes it to <see cref="Infrastructure.Gateways.HomeserverDiscoveryClient"/>.
 /// </summary>
 /// <remarks>
-/// Rules:
-/// <list type="bullet">
-/// <item>If an allowlist is configured, the homeserver the user enters must match an entry (hard gate).</item>
-/// <item>Cleartext <c>http://</c> is only permitted for allowlist entries written as <c>http://host:port</c>.</item>
-/// <item>Loopback, link-local, private, CGNAT, ULA, multicast and unspecified addresses are refused
-/// unless the host or address is matched by an allowlist entry. This applies to every hop
-/// (entered URL, <c>.well-known</c> delegation, redirects) and to every resolved address.</item>
-/// </list>
+/// <see cref="Infrastructure.Gateways.HomeserverDiscoveryClient"/> calls <see cref="EnsureEntryAllowed"/> for the URL
+/// the user enters, <see cref="EnsureHopAllowed"/> before every request (each <c>.well-known</c> lookup, delegated URL,
+/// redirect target, federation probe and the login), and <see cref="IsAddressAllowed"/> for every address a host
+/// resolves to, when it opens a connection. A refusal ends discovery or login before the next request, so the
+/// credentials never reach a refused destination. Requests after login are not checked.
 /// </remarks>
 public interface IHomeserverDestinationPolicy
 {
-    /// <summary>True when <c>HOMESERVER_ALLOWLIST</c> contains at least one valid entry.</summary>
-    bool HasAllowlist { get; }
-
     /// <summary>
-    /// Validates the homeserver URL entered by the user (allowlist gate, scheme and literal-address rules).
+    /// Checks the homeserver URL the user entered, before any request.
     /// Throws <see cref="Models.HomeserverNotAllowedException"/> when refused.
     /// </summary>
     void EnsureEntryAllowed(Uri uri);
 
     /// <summary>
-    /// Validates a URL reached through delegation or redirect (scheme and literal-address rules, no allowlist gate).
+    /// Checks a URL the gateway is about to request: the entered homeserver's own endpoints, a URL reached through
+    /// <c>.well-known</c> delegation or a redirect, and the login URL.
     /// Throws <see cref="Models.HomeserverNotAllowedException"/> when refused.
     /// </summary>
     void EnsureHopAllowed(Uri uri);
 
-    /// <summary>Returns whether a resolved address may be connected to for the given host and port.</summary>
+    /// <summary>
+    /// Returns whether the gateway may connect to <paramref name="address"/>, one of the addresses
+    /// <paramref name="host"/> resolved to, on <paramref name="port"/>. A single refused address refuses the host.
+    /// </summary>
     bool IsAddressAllowed(string host, int port, IPAddress address);
-
-    /// <summary>Human-readable description of the effective policy for startup logging.</summary>
-    string Describe();
 }
