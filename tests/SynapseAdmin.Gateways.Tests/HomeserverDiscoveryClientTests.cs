@@ -139,16 +139,12 @@ public class HomeserverDiscoveryClientTests
             .Select(uri => (uri.Scheme, uri.Host, uri.Port))
             .ToHashSet();
 
-        public bool HasAllowlist => _allowed.Count > 0;
-
         public void EnsureEntryAllowed(Uri uri) => EnsureListed(uri);
 
         public void EnsureHopAllowed(Uri uri) => EnsureListed(uri);
 
         public bool IsAddressAllowed(string host, int port, IPAddress address) =>
             _allowed.Any(a => string.Equals(a.Host, host, StringComparison.OrdinalIgnoreCase) && a.Port == port);
-
-        public string Describe() => $"test policy: {allowlist}";
 
         private void EnsureListed(Uri uri)
         {

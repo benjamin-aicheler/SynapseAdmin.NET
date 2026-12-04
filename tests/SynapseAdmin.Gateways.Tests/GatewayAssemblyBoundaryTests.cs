@@ -58,6 +58,15 @@ public class GatewayAssemblyBoundaryTests
         Assert.False(type.IsVisible, $"{typeName} is public.");
     }
 
+    /// <summary>The policy hook has only the three checks the gateway calls.</summary>
+    [Fact]
+    public void DestinationPolicy_HasOnlyTheChecksTheGatewayCalls()
+    {
+        var members = typeof(IHomeserverDestinationPolicy).GetMembers().Select(m => m.Name).Order(StringComparer.Ordinal);
+
+        Assert.Equal(["EnsureEntryAllowed", "EnsureHopAllowed", "IsAddressAllowed"], members);
+    }
+
     /// <summary>Only the gateway's own tests see its internals; the app and the app tests use its public API.</summary>
     [Fact]
     public void Internals_AreVisibleToTheGatewayTestsOnly()

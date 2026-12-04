@@ -123,15 +123,11 @@ public sealed class DestinationPolicyHookTests : IDisposable
 
         public IReadOnlyList<string> Calls => _calls.ToArray();
 
-        public bool HasAllowlist => false;
-
         public void EnsureEntryAllowed(Uri uri) => Check($"entry {uri.AbsoluteUri}");
 
         public void EnsureHopAllowed(Uri uri) => Check($"hop {uri.AbsoluteUri}");
 
         public bool IsAddressAllowed(string host, int port, IPAddress address) => Record($"address {host}:{port} {address}");
-
-        public string Describe() => "recording test policy";
 
         private void Check(string call)
         {

@@ -8,9 +8,17 @@ using IPNetwork = System.Net.IPNetwork;
 namespace SynapseAdmin.Infrastructure.Security;
 
 /// <summary>
-/// Default <see cref="IHomeserverDestinationPolicy"/> configured from the <c>HOMESERVER_ALLOWLIST</c> setting.
+/// The app's <see cref="IHomeserverDestinationPolicy"/>, configured from the <c>HOMESERVER_ALLOWLIST</c> setting.
 /// </summary>
 /// <remarks>
+/// Rules:
+/// <list type="bullet">
+/// <item>If an allowlist is configured, the homeserver the user enters must match an entry (hard gate).</item>
+/// <item>Cleartext <c>http://</c> is only permitted for allowlist entries written as <c>http://host:port</c>.</item>
+/// <item>Loopback, link-local, private, CGNAT, ULA, multicast and unspecified addresses are refused
+/// unless the host or address is matched by an allowlist entry. This applies to every hop
+/// (entered URL, <c>.well-known</c> delegation, redirects) and to every resolved address.</item>
+/// </list>
 /// Allowlist entries are separated by commas or semicolons and may be:
 /// <list type="bullet">
 /// <item><c>host</c> – HTTPS on any port.</item>
@@ -80,6 +88,7 @@ public sealed partial class HomeserverDestinationPolicy : IHomeserverDestination
                 : value.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
             onInvalidEntry);
 
+    /// <summary>True when <c>HOMESERVER_ALLOWLIST</c> contains at least one valid entry.</summary>
     public bool HasAllowlist => _allowlistConfigured;
 
     public void EnsureEntryAllowed(Uri uri)
@@ -128,6 +137,7 @@ public sealed partial class HomeserverDestinationPolicy : IHomeserverDestination
         return _entries.Any(e => e.MatchesHost(normalizedHost, port) || e.ContainsAddress(address));
     }
 
+    /// <summary>Human-readable description of the effective policy for startup logging.</summary>
     public string Describe()
     {
         if (!HasAllowlist)
