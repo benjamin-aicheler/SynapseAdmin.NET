@@ -27,6 +27,7 @@ updates:
   - package-ecosystem: "nuget"
     directories:
       - "/src/SynapseAdmin"
+      - "/src/SynapseAdmin.Gateways"
       - "/tests/SynapseAdmin.Tests"
     schedule:
       interval: "weekly"

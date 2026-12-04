@@ -63,11 +63,15 @@ flowchart TB
         UiServices["UI Support Services (ThemeService, TimeZoneService)"]
     end
 
-    subgraph Infrastructure["Infrastructure & Gateways"]
-        Discovery["HomeserverDiscoveryClient + HomeserverDestinationPolicy"]
+    subgraph Infrastructure["App Infrastructure (src/SynapseAdmin)"]
+        Policy["HomeserverDestinationPolicy"]
+        SecurityInfra["ClientIdentityProvider / CircuitHandler + AesXmlEncryptor/Decryptor"]
+    end
+
+    subgraph GatewayLib["Gateway Library (src/SynapseAdmin.Gateways)"]
+        Discovery["HomeserverDiscoveryClient"]
         AuthGw["MatrixAuthGateway"]
         Gateways["SynapseAdminGateway / TuwunelAdminGateway / GenericMatrixGateway / MatrixGatewayBase"]
-        SecurityInfra["ClientIdentityProvider / CircuitHandler + AesXmlEncryptor/Decryptor"]
     end
 
     subgraph SDK["Git Submodules"]
@@ -86,6 +90,7 @@ flowchart TB
     SessionServices --> AuthGw
     SessionServices --> SecurityInfra
     AuthGw --> Discovery
+    Discovery -->|IHomeserverDestinationPolicy| Policy
     AuthGw --> Gateways
     Gateways --> LibMatrix
 ```
@@ -97,8 +102,8 @@ flowchart TB
 | Domain Services | `src/SynapseAdmin/Services/` & `Interfaces/` | Business logic, Matrix orchestration, ViewModel mapping (`Extensions/Mapping/`), caching room names/active purges (`RoomService`) and active user redactions (`UserRedactionService`), media deduplication, and `OperationResult` error wrapping (`GatewayCallExtensions`). | `IMatrixSessionService`, `IMatrixGateway`, `IMemoryCache`, `ILogger<T>`, `IStringLocalizer` |
 | Session, Auth & Rate Limiting | `src/SynapseAdmin/Services/` & `Interfaces/` | Blazor `AuthenticationStateProvider` (`MatrixAuthenticationStateProvider`, which components use as `IMatrixAuthStateService`; `ProtectedLocalStorage`), session lifecycle (`MatrixSessionService`), browser-bound bridge (`SessionBridgeService`, `AuthCookieService`), and dual-key login throttling (`LoginRateLimiter`, `MemoryLoginRateLimitStore`). | `IMatrixAuthGateway`, `IClientIdentityProvider`, `AntiforgeryStateProvider`, `IMemoryCache` |
 | UI Support Services & Themes | `src/SynapseAdmin/Services/` & `Infrastructure/Themes/` | Reflection-discovered themes (`IAppTheme` + 12 themes), persisted light/dark mode (`ThemeService`), and browser IANA timezone conversion (`TimeZoneService`). | `ProtectedLocalStorage`, `IJSRuntime` |
-| Gateway & Discovery Layer | `src/SynapseAdmin/Infrastructure/Gateways/` & `Interfaces/Gateways/` | Policy-enforced `.well-known` discovery & password login (`HomeserverDiscoveryClient`), gateway factory & caching (`MatrixAuthGateway`), Synapse Admin API HTTP & JSON handling (`SynapseAdminGateway`, `JsonStringConverter`), Tuwunel's deviations (`TuwunelAdminGateway`), media stream ownership (`ResponseOwningStream`), and generic fallback (`GenericMatrixGateway`). | `LibMatrix`, `IHomeserverDestinationPolicy`, `IMemoryCache` |
-| Security & Data Protection | `src/SynapseAdmin/Infrastructure/Security/` & `DataProtection/` | SSRF/cleartext destination policy (`HomeserverDestinationPolicy`), SignalR circuit IP capture (`ClientIdentityCircuitHandler`, `ClientIdentityProvider`), and AES-256-GCM key ring encryption (`AesXmlEncryptor`, `AesXmlDecryptor`). | ASP.NET Core DataProtection, `IConfiguration`, `IHttpContextAccessor` |
+| Gateway & Discovery Layer | `src/SynapseAdmin.Gateways/` (ADR 0007): `Infrastructure/Gateways/`, `Interfaces/Gateways/`, the wire DTOs in `Models/Requests/` and `Models/Responses/`, the gateway's exceptions, `IHomeserverDestinationPolicy`, `RoomSortKeys`, `LoggingExtensions` | Policy-enforced `.well-known` discovery & password login (`HomeserverDiscoveryClient`), gateway factory & caching (`MatrixAuthGateway`), Synapse Admin API HTTP & JSON handling (`SynapseAdminGateway`, `JsonStringConverter`), Tuwunel's deviations (`TuwunelAdminGateway`), media stream ownership (`ResponseOwningStream`), and generic fallback (`GenericMatrixGateway`). | `LibMatrix`, `IHomeserverDestinationPolicy`, `IMemoryCache` |
+| Security & Data Protection | `src/SynapseAdmin/Infrastructure/Security/` & `DataProtection/` | SSRF/cleartext destination policy (`HomeserverDestinationPolicy`, the app's implementation of the gateway's `IHomeserverDestinationPolicy`), SignalR circuit IP capture (`ClientIdentityCircuitHandler`, `ClientIdentityProvider`), and AES-256-GCM key ring encryption (`AesXmlEncryptor`, `AesXmlDecryptor`). | ASP.NET Core DataProtection, `IConfiguration`, `IHttpContextAccessor` |
 | Matrix SDK Submodules | `LibMatrix/` | Underlying Matrix client models, `AuthenticatedHomeserver*`, `MatrixHttpClient`, and `MxcUri` utilities. | `ArcaneLibs` |
 | Test Suite | `tests/SynapseAdmin.Tests/` | xUnit unit tests, bUnit component tests (`Components/` with `DetailPageTestBase` and `Stub`), shared test doubles and bUnit defaults (`TestSupport/`), and `WebApplicationFactory` integration tests. | `SynapseAdmin`, xUnit, bUnit, `Microsoft.AspNetCore.Mvc.Testing` |
 
@@ -108,6 +113,7 @@ flowchart TB
 - **Services -> Gateways via Interfaces:** Every service has an `I*Service` interface in `Interfaces/` and interacts with Matrix exclusively through `IMatrixAuthGateway` / `IMatrixGateway`. All service methods return `OperationResult` or `OperationResult<T>` and run their gateway calls through `GatewayCallExtensions.RunGatewayCallAsync`, which turns `OperationCanceledException` into a silent `Cancelled()` result (`Severity.Normal`) and any other exception into a logged failure with a localized, user-safe message (§8). Services map DTOs to ViewModels with the extension methods in `Extensions/Mapping/`.
 - **Gateways encapsulate wire & SDK concerns:** Gateways own HTTP calls, URI encoding, JSON type coercion (`SynapseCompatibilityJsonOptions`), and response disposal (`ResponseOwningStream`), never exposing raw `HttpResponseMessage` or raw `LibMatrix` objects to the UI. An error that a caller tells apart leaves the gateway as one of its own exception types (`HomeserverNotAllowedException`, `HomeserverRateLimitedException`, `OperationNotSupportedByHomeserverException`), never as a `LibMatrix` exception.
 - **Synapse Admin API as the contract (ADR 0006):** Presentation and services follow the Synapse Admin API and never vary by homeserver; only the gateway layer knows the server type. A gateway corrects a compatible server's deviation so that its result matches Synapse's (`TuwunelAdminGateway` reverses the room list's sort direction, #541), and throws `OperationNotSupportedByHomeserverException` (a `NotSupportedException`) for an operation whose result it can't match; `GenericMatrixGateway` throws it for every admin operation.
+- **Gateway library (ADR 0007):** The gateway layer is its own assembly, `SynapseAdmin.Gateways`, a plain `Microsoft.NET.Sdk` class library without ASP.NET Core. The app references it, and it references `LibMatrix`; the app no longer references `LibMatrix` itself. Folders and namespaces are the same as when the files lived in the app, so a namespace such as `SynapseAdmin.Models` spans both assemblies: the gateway holds `Models/Requests/`, `Models/Responses/` and its exceptions, the app `OperationResult` and `ViewModels/`. The gateway decides how to talk to a homeserver, the app where it may connect: `HomeserverDestinationPolicy` stays in the app, and the gateway only calls it through `IHomeserverDestinationPolicy`.
 - **Submodule isolation:** `LibMatrix/` and `ArcaneLibs/` are treated as immutable upstream dependencies; missing Synapse Admin endpoints are implemented in `SynapseAdminGateway` and `Models/`, and server quirks in the server's own gateway class (ADR 0006).
 
 ## 4. Data
@@ -302,6 +308,7 @@ sequenceDiagram
 | 0004 | Encrypt ASP.NET Core Data Protection keys on disk using PBKDF2-SHA256 + AES-256-GCM (`AesXmlEncryptor`/`AesXmlDecryptor`) keyed by `DP_PASSPHRASE` with no external database. | Accepted | 2026 |
 | 0005 | Stream protected media via `MatrixGatewayBase.OpenMediaAsync` (`SendUnhandledAsync` + `ResponseOwningStream`), validating session and media existence before `304` and relaying upstream `206`/`416` byte ranges directly. | Accepted | 2026 |
 | 0006 | Treat the Synapse Admin API as the contract for every homeserver: the UI and services follow Synapse only and don't vary by server. Each server type gets its own gateway class. `SynapseAdminGateway` (formerly `SynapseCompatibleAdminGateway`; unrelated to the SDK-based class removed in #397) implements the contract and also serves a server of unknown brand that answers the admin API. `TuwunelAdminGateway` derives from it and overrides only the methods where Tuwunel deviates, either matching Synapse's result or throwing `OperationNotSupportedByHomeserverException` (a `NotSupportedException`). `MatrixAuthGateway` picks the class after the probe. Inheritance rather than a decorator, because a decorator would forward every `IMatrixGateway` member to change a few. | Accepted | 2026-11-24 |
+| 0007 | Move the gateway layer into its own class library, `src/SynapseAdmin.Gateways`, in the same repository and solution, with its folders and namespaces unchanged (the moved files are pure renames). The library is a Synapse compatibility gateway (ADR 0006, `TuwunelAdminGateway` and the brand probe included); it doesn't decide where it may connect (the app's `HomeserverDestinationPolicy` does, through `IHomeserverDestinationPolicy`); only it knows `LibMatrix` and `ArcaneLibs`; it needs no ASP.NET Core host; its tests get a project of their own. Rejected: a separate repository (no consumer yet, and every feature changes gateway and app together), an ASP.NET Core framework reference in the library, the policy implementation in the library, and an app-side `HttpClient` handler instead of the policy hook (a security redesign, not a move). Renaming the namespaces to `SynapseAdmin.Gateways.*` is deferred. | Accepted | 2026-12-04 |
 
 ## 10. Technical Debt & Risks
 

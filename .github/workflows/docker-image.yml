@@ -5,7 +5,8 @@ on:
     branches: [ "main" ]
     tags: [ 'v*.*.*' ]
   pull_request:
-    branches: [ "main" ]
+    # feature/gateway-project: temporary integration branch (PLAN.md), removed again in step F.1.
+    branches: [ "main", "feature/gateway-project" ]
   release:
     types: [published]
 

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Approved |
+| **Status** | In Progress |
 | **Spec** | [SPEC.md](./SPEC.md) (no change: no behavior changes) |
 | **Issue / Branch** | none / integration branch `feature/gateway-project`, one PR per phase into it |
 | **Author(s)** | Benjamin Aicheler, Claude |
@@ -276,3 +276,4 @@ No open questions.
 | 2026-11-28 | Plan drafted and paused. |
 | 2026-12-01 | Reworked for the owner's decisions (§1). The plan PR changes nothing else; CI and the AGENTS.md rule come with Phase 1 (step 1.0). NuGet packages approved; `InternalsVisibleTo SynapseAdmin.Tests` goes. Decision 4 (only the gateway knows `LibMatrix`/`ArcaneLibs`) added with tests (g), (h) and step 4.5; DTO naming and wrapping `LibMatrix` exceptions deferred. After the test split, only `MediaRangeForwardingTests` would still need the gateway's internals (checked). Checked against `main` @ `cfb5115`: 78 files move (`HomeserverRateLimitedException` added by #619, `HomeserverDestinationPolicy` stays); the moved files and `LibMatrix`/`ArcaneLibs` use nothing from ASP.NET Core; nothing resolves the services `AddRoryLibMatrixServices` registers; the two largest gateway test files host Kestrel fake homeservers. |
 | 2026-12-04 | Approved by the owner; [TODO.md](./TODO.md) filled from §5. |
+| 2026-12-04 | Phase 1 on `ai/feature/gateway-project-phase-1`: no `<Using>` item was needed (step 1.4); the app resolves none of the gateway's three packages, because .NET 10 prunes them in favour of the shared framework, so the version risk in §8 doesn't arise. |

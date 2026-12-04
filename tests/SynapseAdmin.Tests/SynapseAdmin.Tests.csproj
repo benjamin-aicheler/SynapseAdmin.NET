@@ -25,6 +25,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SynapseAdmin\SynapseAdmin.csproj" />
+    <!-- Direct reference: the gateway tests still use its internals here until PLAN.md Phase 2. -->
+    <ProjectReference Include="..\..\src\SynapseAdmin.Gateways\SynapseAdmin.Gateways.csproj" />
   </ItemGroup>
 
 </Project>
