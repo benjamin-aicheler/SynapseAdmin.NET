@@ -32,4 +32,10 @@
     <ProjectReference Include="..\SynapseAdmin.TestSupport\SynapseAdmin.TestSupport.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The gateway keeps LibMatrix from the projects that reference it (PrivateAssets="compile"), but its own tests
+         build LibMatrix objects, so they reference it themselves. -->
+    <ProjectReference Include="..\..\LibMatrix\LibMatrix\LibMatrix.csproj" />
+  </ItemGroup>
+
 </Project>

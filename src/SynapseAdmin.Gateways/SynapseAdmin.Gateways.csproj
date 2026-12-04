@@ -23,8 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\LibMatrix\LibMatrix\LibMatrix.csproj" />
-    <ProjectReference Include="..\..\LibMatrix\LibMatrix.EventTypes\LibMatrix.EventTypes.csproj" />
+    <!-- PrivateAssets="compile": projects that reference the gateway get the SDK's DLLs at run time, but can't compile
+         against them, so only the gateway knows LibMatrix and ArcaneLibs (ADR 0007). -->
+    <ProjectReference Include="..\..\LibMatrix\LibMatrix\LibMatrix.csproj" PrivateAssets="compile" />
+    <ProjectReference Include="..\..\LibMatrix\LibMatrix.EventTypes\LibMatrix.EventTypes.csproj" PrivateAssets="compile" />
   </ItemGroup>
 
   <ItemGroup>

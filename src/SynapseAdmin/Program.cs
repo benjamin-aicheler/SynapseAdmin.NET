@@ -1,5 +1,4 @@
 using SynapseAdmin.Components;
-using LibMatrix.Services;
 using SynapseAdmin.Services;
 using SynapseAdmin.Interfaces;
 using MudBlazor.Services;
@@ -16,7 +15,6 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Infrastructure.DataProtection;
-using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Infrastructure.Gateways;
 using SynapseAdmin.Infrastructure.Security;
 using SynapseAdmin.Infrastructure.Helpers;
@@ -110,11 +108,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     }
 });
 
-builder.Services.AddRoryLibMatrixServices(new RoryLibMatrixConfiguration
-{
-    AppName = "SynapseAdmin.NET"
-});
-
 builder.Services.AddLocalization();
 builder.Services.AddMudTranslations();
 
@@ -122,9 +115,7 @@ var homeserverPolicy = HomeserverDestinationPolicy.FromConfiguration(
     builder.Configuration[HomeserverDestinationPolicy.ConfigurationKey],
     invalid => Log.Warning("Invalid entry '{AllowlistEntry}' in {ConfigKey} configuration; ignoring.", invalid.SanitizeForLogging(), HomeserverDestinationPolicy.ConfigurationKey));
 Log.Information("Homeserver destination policy: {HomeserverPolicy}", homeserverPolicy.Describe());
-builder.Services.AddSingleton<IHomeserverDestinationPolicy>(homeserverPolicy);
-builder.Services.AddSingleton<IHomeserverDiscoveryClient, HomeserverDiscoveryClient>();
-builder.Services.AddScoped<IMatrixAuthGateway, MatrixAuthGateway>();
+builder.Services.AddMatrixGateways(homeserverPolicy);
 
 // Per-circuit client identity: captured from the SignalR connection when the circuit opens/reconnects,
 // because HttpContext is not reliably available inside interactive event handlers (#368).
