@@ -1,7 +1,5 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging.Abstractions;
-using SynapseAdmin.Infrastructure.Gateways;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models.Responses;
@@ -17,13 +15,6 @@ public class UserMediaPaginationTests
 {
     private const string UserId = "@bob:example.com";
     private const int UploadCount = 150;
-
-    /// <summary>Exposes the gateway's protected JSON options and internal URL builders.</summary>
-    private abstract class GatewayProbe : SynapseAdminGateway
-    {
-        protected GatewayProbe() : base(null!) { }
-        public static JsonSerializerOptions Options => SynapseCompatibilityJsonOptions;
-    }
 
     private readonly Stub _gateway;
     private readonly UserService _service;
@@ -208,33 +199,5 @@ public class UserMediaPaginationTests
 
         Assert.True(details.Success);
         Assert.Empty(MediaCalls);
-    }
-
-    [Fact]
-    public void NumericContinuationToken_DeserializesIntoTheStringModel()
-    {
-        const string json = """{"media":[{"media_id":"abc","media_length":10,"created_ts":1}],"next_token":101,"total":150}""";
-
-        var result = JsonSerializer.Deserialize<SynapseAdminUserMediaResult>(json, GatewayProbe.Options)!;
-
-        Assert.Equal("101", result.NextToken);
-        Assert.Equal(150, result.Total);
-        Assert.Single(result.Media);
-    }
-
-    [Fact]
-    public void Urls_CarryPagingSortingAndSearchParameters()
-    {
-        Assert.Equal(
-            "/_synapse/admin/v1/users/%40bob%3aexample.com/media?from=100&limit=25&order_by=created_ts&dir=b",
-            SynapseAdminGateway.BuildUserMediaUrl(UserId, 100, 25, "created_ts", "b"));
-
-        Assert.Equal(
-            "/_synapse/admin/v1/statistics/users/media?limit=100&order_by=media_length&dir=b&search_term=%40bob%3aexample.com",
-            SynapseAdminGateway.BuildUserMediaStatisticsUrl(100, "media_length", "b", UserId));
-
-        Assert.Equal(
-            "/_synapse/admin/v1/statistics/users/media?limit=10&order_by=media_length&dir=b",
-            SynapseAdminGateway.BuildUserMediaStatisticsUrl(10, "media_length", "b", null));
     }
 }

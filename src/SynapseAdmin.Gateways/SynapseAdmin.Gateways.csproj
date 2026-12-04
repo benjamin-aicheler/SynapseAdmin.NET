@@ -28,8 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- SynapseAdmin.Tests only until PLAN.md step 2.6: until then the gateway tests still live there. -->
-    <InternalsVisibleTo Include="SynapseAdmin.Tests" />
+    <!-- Only the gateway's own tests see its internals; the app and its tests use the public API. -->
     <InternalsVisibleTo Include="SynapseAdmin.Gateways.Tests" />
   </ItemGroup>
 
