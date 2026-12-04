@@ -5,6 +5,7 @@ WORKDIR /source
 
 # Copy projects
 COPY src/SynapseAdmin/SynapseAdmin.csproj src/SynapseAdmin/
+COPY src/SynapseAdmin.Gateways/SynapseAdmin.Gateways.csproj src/SynapseAdmin.Gateways/
 COPY LibMatrix/ LibMatrix/
 
 # Restore dependencies
