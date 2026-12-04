@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\LibMatrix\LibMatrix\LibMatrix.csproj" />
-    <ProjectReference Include="..\..\LibMatrix\LibMatrix.EventTypes\LibMatrix.EventTypes.csproj" />
+    <ProjectReference Include="..\SynapseAdmin.Gateways\SynapseAdmin.Gateways.csproj" />
   </ItemGroup>
 
   <ItemGroup>

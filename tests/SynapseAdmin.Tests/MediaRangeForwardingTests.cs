@@ -1,8 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
-using LibMatrix.Homeservers;
-using LibMatrix.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
@@ -10,10 +8,13 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Infrastructure.Security;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models;
@@ -39,13 +40,13 @@ public class MediaRangeForwardingTests : IAsyncLifetime
     {
         await _homeserver.StartAsync();
 
-        var homeserverUrl = _homeserver.Url;
+        var gateway = await CreateGatewayAsync(_homeserver.Url);
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureServices(services =>
             {
                 services.AddDataProtection().UseEphemeralDataProtectionProvider();
                 services.RemoveAll<IMatrixSessionService>();
-                services.AddScoped<IMatrixSessionService>(_ => new UpstreamSessionService(homeserverUrl));
+                services.AddScoped<IMatrixSessionService>(_ => new UpstreamSessionService(gateway));
             }));
 
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -251,6 +252,25 @@ public class MediaRangeForwardingTests : IAsyncLifetime
     private static HttpRequestMessage Get(string action, string mediaId, string query = "") =>
         new(HttpMethod.Get, Path(action, mediaId, query));
 
+    /// <summary>
+    /// Builds the session's gateway the way the app does: <see cref="MatrixAuthGateway"/> discovers the fake
+    /// homeserver through <see cref="HomeserverDiscoveryClient"/> and the app's destination policy, which allows
+    /// only this loopback URL. The fake homeserver serves no federation or admin API, so the probe picks the generic
+    /// gateway, and the media requests go through LibMatrix's real HTTP client.
+    /// </summary>
+    private static async Task<IMatrixGateway> CreateGatewayAsync(string homeserverUrl)
+    {
+        var policy = HomeserverDestinationPolicy.FromConfiguration(homeserverUrl);
+        var discovery = new HomeserverDiscoveryClient(policy, NullLogger<HomeserverDiscoveryClient>.Instance);
+        var authGateway = new MatrixAuthGateway(discovery, new MemoryCache(new MemoryCacheOptions()));
+
+        var gateway = await authGateway.GetAuthenticatedAsync(homeserverUrl, "syt_token");
+        if (gateway.SupportsAdminApi)
+            throw new InvalidOperationException("The fake homeserver must get the generic gateway, as a server without the admin API does.");
+
+        return gateway;
+    }
+
     private async Task SignInAsync()
     {
         var services = _factory.Services;
@@ -273,10 +293,9 @@ public class MediaRangeForwardingTests : IAsyncLifetime
     }
 
     /// <summary>A session whose gateway talks to the fake homeserver through LibMatrix's real HTTP client.</summary>
-    private sealed class UpstreamSessionService(string homeserverUrl) : IMatrixSessionService
+    private sealed class UpstreamSessionService(IMatrixGateway gateway) : IMatrixSessionService
     {
-        public IMatrixGateway? Gateway { get; } = new GenericMatrixGateway(new AuthenticatedHomeserverGeneric(
-            "example.com", new HomeserverResolverService.WellKnownUris { Client = homeserverUrl }, null, "syt_token"));
+        public IMatrixGateway? Gateway { get; } = gateway;
 
         public bool IsLoggedIn => true;
         public Task<OperationResult> RestoreSessionAsync(string homeserver, string accessToken, bool force = false) => Task.FromResult(OperationResult.Ok());
@@ -287,7 +306,9 @@ public class MediaRangeForwardingTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// A Kestrel server implementing the media download endpoints. The media ID selects the behaviour:
+    /// A Kestrel server implementing the media download endpoints, and the client versions and <c>whoami</c>
+    /// endpoints the session setup needs; no <c>.well-known</c>, federation or admin API. The media ID selects the
+    /// behaviour of a download:
     /// <list type="bullet">
     /// <item><c>ranged</c>: honours <c>Range</c> (206 / 416).</item>
     /// <item><c>noranges</c>: ignores <c>Range</c> and returns 200.</item>
@@ -320,6 +341,8 @@ public class MediaRangeForwardingTests : IAsyncLifetime
             builder.Logging.ClearProviders();
             _app = builder.Build();
 
+            _app.MapGet("/_matrix/client/versions", () => Results.Json(new { versions = new[] { "v1.11" } }));
+            _app.MapGet("/_matrix/client/v3/account/whoami", () => Results.Json(new { user_id = "@admin:example.com" }));
             _app.MapGet("/_matrix/client/v1/media/download/{server}/{mediaId}",
                 (HttpContext context, string mediaId) => HandleAsync(context, mediaId, legacy: false));
             _app.MapGet("/_matrix/media/v3/download/{server}/{mediaId}",

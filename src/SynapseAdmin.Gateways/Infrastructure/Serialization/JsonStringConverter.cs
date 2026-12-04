@@ -9,7 +9,7 @@ namespace SynapseAdmin.Infrastructure.Serialization;
 /// This is used as a workaround for Synapse Admin API inconsistencies where 
 /// next_token can be either a string or a number.
 /// </summary>
-public class JsonStringConverter : JsonConverter<string>
+internal class JsonStringConverter : JsonConverter<string>
 {
     public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {

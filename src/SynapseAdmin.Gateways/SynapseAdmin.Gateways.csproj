@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Namespaces stay as they were in the app, so the moved files are unchanged (ARCHITECTURE.md ADR 0007). -->
+    <RootNamespace>SynapseAdmin</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- IMemoryCache and AddMemoryCache. No FrameworkReference: the library must not need an ASP.NET Core host. -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.15" />
+    <!-- ILogger<T>, IServiceCollection: already in the graph through LibMatrix; referenced directly because the project uses them itself. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Implicit usings of the Web SDK that the moved files rely on; keeps them byte-identical. -->
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="System.Net.Http.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PrivateAssets="compile": projects that reference the gateway get the SDK's DLLs at run time, but can't compile
+         against them, so only the gateway knows LibMatrix and ArcaneLibs (ADR 0007). -->
+    <ProjectReference Include="..\..\LibMatrix\LibMatrix\LibMatrix.csproj" PrivateAssets="compile" />
+    <ProjectReference Include="..\..\LibMatrix\LibMatrix.EventTypes\LibMatrix.EventTypes.csproj" PrivateAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only the gateway's own tests see its internals; the app and its tests use the public API. -->
+    <InternalsVisibleTo Include="SynapseAdmin.Gateways.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -25,6 +25,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SynapseAdmin\SynapseAdmin.csproj" />
+    <!-- Direct reference: the app tests name the gateway's public types (interfaces, DTOs, exceptions) themselves. -->
+    <ProjectReference Include="..\..\src\SynapseAdmin.Gateways\SynapseAdmin.Gateways.csproj" />
+    <ProjectReference Include="..\SynapseAdmin.TestSupport\SynapseAdmin.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>
