@@ -20,18 +20,9 @@ Phases follow [PLAN.md](./PLAN.md) §5. Each phase is one branch `ai/feature/gat
 
 ## 🔄 In Progress
 
-- [ ] Phase 3 PR into `feature/gateway-project`
+- [ ] [4.3] / [4.5] Smoke login against the owner's test homeserver (Synapse; Tuwunel if available), also covers [1.8]: dashboard, user, room, media preview; once in the Docker container (the first login loads `LibMatrix`)
 
 ## ⏭️ Next Up
-
-### Phase 4: Registration, `LibMatrix` out of the app (structural) – `ai/feature/gateway-project-phase-4`
-
-- [ ] [4.1] Test first: `AddMatrixGateways` in a bare `ServiceCollection` (lifetimes, policy instance, null policy throws); fails
-- [ ] [4.2] Add `GatewayServiceCollectionExtensions.AddMatrixGateways`; 4.1 passes
-- [ ] [4.3] `Program.cs`: `AddMatrixGateways(homeserverPolicy)`, remove `AddRoryLibMatrixServices` and its using; `WebApplicationFactory` tests green; smoke login (Synapse, Tuwunel if available), which also covers the skipped [1.8]: dashboard, user, room, media preview
-- [ ] [4.4] Boundary test (g): app and app test assemblies reference no `LibMatrix`, `LibMatrix.EventTypes`, `ArcaneLibs`; mutation check
-- [ ] [4.5] `PrivateAssets="compile"` or `DisableTransitiveProjectReferences`; `using LibMatrix;` in a service no longer compiles; publish output and Docker image still contain the three DLLs; container starts, login works
-- [ ] [4.6] Docs: AGENTS.md (Gateway Pattern, Dynamically Wired Code if needed); ARCHITECTURE.md ADR 0001
 
 ### Final
 
@@ -84,6 +75,14 @@ Deferred by [PLAN.md](./PLAN.md) §9, not part of this work; decide at F.1 wheth
 - [x] 2026-12-04 – [3.1/3.1b] mutation checks: 9 of 9 caught, each by exactly its own test (ASP.NET Core use, policy class, public `ResponseOwningStream`, extra interface member, `InternalsVisibleTo` the app tests, public `LibMatrix`-typed DTO property, app type in a gateway namespace, `ServerBrand` in a service, skipped hop check)
 - [x] 2026-12-04 – [3.4] AGENTS.md (Gateway Pattern, Contract, SSRF, Known Pitfalls: 13 DTO names shared with LibMatrix, not 16); ARCHITECTURE.md §3 layering
 - [x] 2026-12-04 – Phase 3 verification: 557 gateway + 1,971 app tests green (EN and DE); same 151 warnings
+- [x] 2026-12-04 – Phase 3 merged (#639)
+- [x] 2026-12-04 – [4.1] `GatewayServiceCollectionExtensionsTests` (4 tests: descriptors and lifetimes, resolving in a bare provider with scope validation, the app's own memory cache kept, null policy throws); failed to compile before 4.2
+- [x] 2026-12-04 – [4.2] `AddMatrixGateways`; mutation checks 4 of 4 caught (scoped→singleton, no null check, no memory cache, transient discovery client)
+- [x] 2026-12-04 – [4.3] `Program.cs` uses `AddMatrixGateways(homeserverPolicy)`; `AddRoryLibMatrixServices` and the `LibMatrix.Services` and `Interfaces.Gateways` usings removed; app tests incl. `WebApplicationFactory` green (smoke login still open)
+- [x] 2026-12-04 – [4.4] `AppBoundaryTests.App_AndItsTests_ReferenceNoMatrixSdkAssembly`; mutation checks: a `LibMatrix` type in a service and an `ArcaneLibs` type in an app test each make it fail
+- [x] 2026-12-04 – [4.5] `PrivateAssets="compile"` on the gateway's two `LibMatrix` references; gateway tests reference `LibMatrix` themselves; `using LibMatrix;` in a service and `LibMatrix`/`ArcaneLibs` types in the app or an app test no longer compile (5 of 5); `dotnet publish` and the Docker image contain `LibMatrix.dll`, `LibMatrix.EventTypes.dll`, `ArcaneLibs.dll`, `SynapseAdmin.Gateways.dll`; container starts, `/login` 200, policy line logged
+- [x] 2026-12-04 – [4.6] AGENTS.md (Gateway Pattern, tree); ARCHITECTURE.md §3 table and layering, ADR 0001
+- [x] 2026-12-04 – Phase 4 verification: 561 gateway + 1,972 app tests green (EN and DE); same 151 warnings (all in LibMatrix/ArcaneLibs)
 
 ## Definition of Done (applies to every task)
 
