@@ -59,7 +59,7 @@ namespace SynapseAdmin.Components.Shared
         private bool _lookupCapReached;
         private readonly HashSet<string> _loadedMetadataMxcs = [];
         // Items whose lookup failed in this filter pass (#623). A filter hides them like items of unknown type, but the
-        // next pass (a filter change, a reload or Retry) looks them up once more.
+        // next pass (a filter change or a reload) or Retry (#654) looks them up once more.
         private readonly HashSet<string> _failedMetadataMxcs = new(StringComparer.Ordinal);
         private readonly CancellationTokenSource _cts = new();
         private bool _hasLoaded;
@@ -270,12 +270,74 @@ namespace SynapseAdmin.Components.Shared
         private Task CheckMore() => LoadNextBatch();
 
         /// <summary>
-        /// Starts a new filter pass, which looks up the items whose lookup failed once more, as a filter change does (#623).
+        /// Looks up the items whose lookup failed once more, in room order and at most MaxLookupBatchesPerLoad batches
+        /// of PageSize, where they are: the gallery keeps the pages it shows, and items left over stay counted for the
+        /// next Retry (#623, #654). A filter change during the lookup discards the result, as in LoadNextBatch.
         /// </summary>
         private async Task RetryFailedLookups()
         {
-            ApplyFiltersAndResetDisplay();
-            await LoadNextBatch();
+            if (_isBatchLoading || _failedMetadataMxcs.Count == 0) return;
+
+            var currentGen = _batchGeneration;
+            var retry = _sourceMedia
+                .Select(x => x.MediaId)
+                .Where(_failedMetadataMxcs.Contains)
+                .Take(PageSize * MaxLookupBatchesPerLoad)
+                .ToList();
+            _isBatchLoading = true;
+            try
+            {
+                StateHasChanged();
+                foreach (var batch in retry.Chunk(PageSize))
+                {
+                    var looked = await LookUpMetadataAsync([.. batch]);
+                    if (currentGen != _batchGeneration) return;
+                    if (!looked) break;
+                }
+                ReclassifyCheckedItems();
+                UpdateHasMoreToLoad();
+            }
+            finally
+            {
+                if (currentGen == _batchGeneration)
+                {
+                    _isBatchLoading = false;
+                    StateHasChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Checks the items before the cursor again after Retry and puts the new matches in room order (#654). Every item
+        /// shown before stays shown, with the new matches among them. If every match was shown, the matches after them
+        /// fill the last page, or show one more page if it was full; otherwise they wait for the next scroll.
+        /// </summary>
+        private void ReclassifyCheckedItems()
+        {
+            var previousCount = _displayedMedia.Count;
+            var showAll = previousCount == _filteredMedia.Count;
+            var shown = new HashSet<RoomMediaItemViewModel>(_displayedMedia, ReferenceEqualityComparer.Instance);
+            var shownCount = 0;
+
+            _filteredMedia = [];
+            _unknownTypeCount = 0;
+            for (var i = 0; i < _classifyCursor; i++)
+            {
+                var item = _sourceMedia[i];
+                var result = Classify(item);
+                if (result == FilterMatch.Match)
+                {
+                    _filteredMedia.Add(item);
+                    if (shown.Contains(item)) shownCount = _filteredMedia.Count;
+                }
+                else if (result == FilterMatch.UnknownType)
+                {
+                    _unknownTypeCount++;
+                }
+            }
+
+            var count = showAll ? Math.Max(shownCount, (previousCount / PageSize + 1) * PageSize) : shownCount;
+            _displayedMedia = _filteredMedia.Take(count).ToList();
         }
 
         private void UpdateHasMoreToLoad() =>
@@ -348,11 +410,13 @@ namespace SynapseAdmin.Components.Shared
         /// <summary>
         /// Looks up the metadata of <paramref name="mxcUris"/> and copies it into every matching item. A requested URI
         /// counts as looked up afterwards, also when nothing was found, so it is not looked up again, unless its own
-        /// lookup failed: then it is retried in the next filter pass (#623). Returns false (after reporting the failure)
-        /// if the whole batch failed.
+        /// lookup failed: then it is retried in the next filter pass or on Retry (#623, #654). A failure that arrives after
+        /// a filter change doesn't count in the new pass, which looks the item up itself. Returns false (after reporting
+        /// the failure) if the whole batch failed.
         /// </summary>
         private async Task<bool> LookUpMetadataAsync(List<string> mxcUris)
         {
+            var generation = _batchGeneration;
             var metaResult = await RoomService.GetMediaMetadataBatchAsync(mxcUris, _cts.Token);
             if (!metaResult.Success || metaResult.Data == null)
             {
@@ -377,7 +441,7 @@ namespace SynapseAdmin.Components.Shared
             {
                 if (metaDict.TryGetValue(mxc, out var metaItem) && metaItem.MetadataLookupFailed)
                 {
-                    _failedMetadataMxcs.Add(mxc);
+                    if (generation == _batchGeneration) _failedMetadataMxcs.Add(mxc);
                 }
                 else
                 {
@@ -507,8 +571,16 @@ namespace SynapseAdmin.Components.Shared
                 if (result.Success)
                 {
                     _allMedia.Remove(media);
+                    var index = _sourceMedia.IndexOf(media);
+                    if (index >= 0)
+                    {
+                        _sourceMedia.RemoveAt(index);
+                        if (index < _classifyCursor) _classifyCursor--;
+                    }
                     _filteredMedia.Remove(media);
                     _displayedMedia.Remove(media);
+                    // A deleted item is neither counted nor looked up again by Retry (#654).
+                    _failedMetadataMxcs.Remove(media.MediaId);
                     StateHasChanged();
                 }
             }
