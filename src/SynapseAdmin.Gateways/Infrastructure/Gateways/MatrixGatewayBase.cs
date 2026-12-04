@@ -16,7 +16,7 @@ namespace SynapseAdmin.Infrastructure.Gateways;
 /// Provides a base implementation for standard Matrix Client-Server API calls.
 /// Server-specific gateways should inherit from this class.
 /// </summary>
-public abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeserver) : IMatrixGateway
+internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeserver) : IMatrixGateway
 {
     protected readonly AuthenticatedHomeserverGeneric Homeserver = homeserver;
 

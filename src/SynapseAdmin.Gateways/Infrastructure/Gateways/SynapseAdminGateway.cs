@@ -17,7 +17,7 @@ namespace SynapseAdmin.Infrastructure.Gateways;
 /// Does not depend on LibMatrix's SDK-level .Admin properties, so it also works on homeservers that return
 /// AuthenticatedHomeserverGeneric instead of AuthenticatedHomeserverSynapse.
 /// </summary>
-public class SynapseAdminGateway(
+internal class SynapseAdminGateway(
     AuthenticatedHomeserverGeneric homeserver,
     string serverBrand = GatewayConstants.SynapseBrand,
     string serverVersion = GatewayConstants.UnknownVersion) : MatrixGatewayBase(homeserver)
