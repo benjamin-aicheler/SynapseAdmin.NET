@@ -4,10 +4,14 @@
   <img src="https://img.shields.io/badge/AI-Assisted-blue" alt="AI Assisted" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3" /></a>
   <a href="https://github.com/benjamin-aicheler/SynapseAdmin.NET/actions"><img src="https://img.shields.io/github/actions/workflow/status/benjamin-aicheler/SynapseAdmin.NET/dotnet.yml?branch=main" alt="GitHub build status" /></a>
+  <a href="https://github.com/benjamin-aicheler/SynapseAdmin.NET/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/benjamin-aicheler/SynapseAdmin.NET/codeql.yml?branch=main&label=CodeQL" alt="CodeQL status" /></a>
   <a href="https://github.com/benjamin-aicheler/SynapseAdmin.NET/pkgs/container/synapseadmin.net"><img src="https://img.shields.io/github/v/release/benjamin-aicheler/SynapseAdmin.NET?label=Docker&logo=github&color=blue" alt="GHCR Docker Image" /></a>
+  <a href="#verifying-the-image-signature"><img src="https://img.shields.io/badge/cosign-signed-2E2F5B?style=flat" alt="Images signed with cosign" /></a>
   <img src="https://img.shields.io/badge/.NET_10-512BD4?style=flat&logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/Blazor-512BD4?style=flat&logo=blazor&logoColor=white" alt="Blazor" />
+  <img src="https://img.shields.io/badge/MudBlazor-594AE2?style=flat" alt="MudBlazor" />
   <img src="https://img.shields.io/badge/C%23-239120?style=flat&logo=c-sharp&logoColor=white" alt="C#" />
+  <a href="./LOCALIZATION.md"><img src="https://img.shields.io/badge/Languages-EN%20%7C%20DE%20%7C%20FR-blue?style=flat" alt="Languages: English, German, French" /></a>
 </p>
 
 A modern .NET 10 Blazor Server web application for administering Synapse and compatible homeservers (such as Tuwunel) via the Synapse Admin API.
@@ -67,6 +71,18 @@ SynapseAdmin.NET uses **AES-256-GCM** (via PBKDF2-SHA256) to encrypt the ASP.NET
 
 > [!IMPORTANT]
 > **Always** set a secure, unique `DP_PASSPHRASE` environment variable in production. If this value is changed, all existing sessions will be invalidated, but your persisted key files cannot be decrypted without the matching passphrase.
+
+### Verifying the Image Signature
+
+Every image the CI publishes to GHCR is signed with [cosign](https://github.com/sigstore/cosign) (keyless, through the GitHub Actions workflow's identity), and the signature is recorded in Sigstore's public transparency log. To check that an image was built by this repository's workflow, run cosign v3 or later (cosign v2 reports `no signatures found`):
+
+```bash
+cosign verify ghcr.io/benjamin-aicheler/synapseadmin.net:latest \
+  --certificate-identity-regexp '^https://github\.com/benjamin-aicheler/SynapseAdmin\.NET/\.github/workflows/docker-image\.yml@refs/(heads/main|tags/v.+)$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Replace `latest` with the tag you deploy, such as `1.17.1`.
 
 ## Technologies
 
