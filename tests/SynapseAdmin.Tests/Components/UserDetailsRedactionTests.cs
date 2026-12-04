@@ -36,7 +36,14 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     private readonly Stub _redactions;
     private readonly Dictionary<string, string> _tracked = [];
     private OperationResult<string> _startResult = OperationResult<string>.Ok("redact-1", Started);
-    private Func<string, Task<OperationResult<UserRedactionStatusViewModel>>> _status = _ => Pending<OperationResult<UserRedactionStatusViewModel>>().Task;
+    private Func<string, CancellationToken, Task<OperationResult<UserRedactionStatusViewModel>>> _status = (_, _) => Pending<OperationResult<UserRedactionStatusViewModel>>().Task;
+
+    /// <summary>
+    /// Released once for each status check; see <see cref="NextStatusCheckAsync"/>. The poller checks on a thread-pool
+    /// thread, and a pending answer renders nothing, so <c>WaitForAssertion</c> could miss a check made after the last
+    /// render (#641).
+    /// </summary>
+    private readonly SemaphoreSlim _statusChecked = new(0);
     private TaskCompletionSource<DialogResult?> _dialogResult = Pending<DialogResult?>();
 
     public UserDetailsRedactionTests()
@@ -49,7 +56,12 @@ public class UserDetailsRedactionTests : DetailPageTestBase
         Services.AddSingleton(Stub.Create<IUserRedactionService>(out _redactions));
         _redactions
             .On(nameof(IUserRedactionService.StartRedactionAsync), _ => Task.FromResult(_startResult))
-            .On(nameof(IUserRedactionService.GetRedactionStatusAsync), args => _status((string)args[0]!))
+            .On(nameof(IUserRedactionService.GetRedactionStatusAsync), args =>
+            {
+                var answer = _status((string)args[0]!, (CancellationToken)args[1]!);
+                _statusChecked.Release();
+                return answer;
+            })
             .On(nameof(IUserRedactionService.GetActiveRedactionId), args => _tracked.GetValueOrDefault((string)args[0]!));
         DialogStub.On(nameof(IDialogService.ShowAsync), _ => Task.FromResult(
             Stub.Create<IDialogReference>(s => s.On("get_Result", _ => _dialogResult.Task))));
@@ -61,6 +73,10 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     private IReadOnlyList<object?[]> ClearCalls => _redactions.CallsTo(nameof(IUserRedactionService.ClearActiveRedactionId));
     private IReadOnlyList<object?[]> SnackbarCalls => SnackbarStub.CallsTo(nameof(ISnackbar.Add));
     private string Banner => L["UserRedactionInProgress"].Value;
+
+    /// <summary>Waits for the page's next status check.</summary>
+    private async Task NextStatusCheckAsync() =>
+        Assert.True(await _statusChecked.WaitAsync(TimeSpan.FromSeconds(10)), "The page didn't check the redaction's status.");
 
     private static string Markup(IRenderedComponent<UserDetails> cut) => WebUtility.HtmlDecode(cut.Markup);
 
@@ -197,7 +213,8 @@ public class UserDetailsRedactionTests : DetailPageTestBase
         cut.WaitForAssertion(() => Assert.Contains(Banner, Markup(cut)));
         Assert.Equal(L["UserRedactionStatusScheduled"].Value, cut.Find(".redaction-state").TextContent.Trim());
         Assert.True(RedactButton(cut).HasAttribute("disabled"));
-        cut.WaitForAssertion(() => Assert.Equal("redact-1", Assert.Single(StatusCalls)[0]));
+        await NextStatusCheckAsync();
+        Assert.Equal("redact-1", Assert.Single(StatusCalls)[0]);
     }
 
     [Fact]
@@ -256,7 +273,7 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     [Fact]
     public async Task Active_KeepsTheBanner_AndShowsTheState()
     {
-        _status = _ => Task.FromResult(Status(UserRedactionState.Active));
+        _status = (_, _) => Task.FromResult(Status(UserRedactionState.Active));
         var cut = RenderUser();
 
         await StartAsync(cut);
@@ -275,7 +292,7 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     [InlineData(UserRedactionState.Unknown, 0, "UserRedactionStatusUnknown", Severity.Warning)]
     public async Task Ended_RemovesTheBanner_ClearsTheTracking_AndReportsIt(UserRedactionState state, int failures, string key, Severity severity)
     {
-        _status = _ => Task.FromResult(Status(state, failures));
+        _status = (_, _) => Task.FromResult(Status(state, failures));
         var cut = RenderUser();
 
         await StartAsync(cut);
@@ -294,7 +311,7 @@ public class UserDetailsRedactionTests : DetailPageTestBase
         var logger = new RecordingLogger<UserDetails>();
         Services.AddSingleton<ILogger<UserDetails>>(logger);
         var error = new InvalidOperationException("boom");
-        _status = _ => Task.FromException<OperationResult<UserRedactionStatusViewModel>>(error);
+        _status = (_, _) => Task.FromException<OperationResult<UserRedactionStatusViewModel>>(error);
         var cut = RenderUser();
 
         await StartAsync(cut);
@@ -317,7 +334,7 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     {
         var logger = new RecordingLogger<UserDetails>();
         Services.AddSingleton<ILogger<UserDetails>>(logger);
-        _status = _ => Task.FromResult(OperationResult<UserRedactionStatusViewModel>.Failure("status unavailable"));
+        _status = (_, _) => Task.FromResult(OperationResult<UserRedactionStatusViewModel>.Failure("status unavailable"));
         var cut = RenderUser();
 
         await StartAsync(cut);
@@ -336,7 +353,7 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     // ---- Reopening and moving between users ----------------------------------------------------------
 
     [Fact]
-    public void TrackedRedaction_IsShownWhenTheUserOpens_AndChecked()
+    public async Task TrackedRedaction_IsShownWhenTheUserOpens_AndChecked()
     {
         _tracked[UserA] = "redact-7";
 
@@ -345,7 +362,8 @@ public class UserDetailsRedactionTests : DetailPageTestBase
         cut.WaitForAssertion(() => Assert.Contains(Banner, Markup(cut)));
         Assert.Empty(cut.FindAll(".redaction-state"));
         Assert.True(RedactButton(cut).HasAttribute("disabled"));
-        cut.WaitForAssertion(() => Assert.Equal("redact-7", Assert.Single(StatusCalls)[0]));
+        await NextStatusCheckAsync();
+        Assert.Equal("redact-7", Assert.Single(StatusCalls)[0]);
     }
 
     [Fact]
@@ -369,14 +387,14 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     {
         var answer = Pending<OperationResult<UserRedactionStatusViewModel>>();
         CancellationToken pollToken = default;
-        _redactions.On(nameof(IUserRedactionService.GetRedactionStatusAsync), args =>
+        _status = (_, token) =>
         {
-            pollToken = (CancellationToken)args[1]!;
+            pollToken = token;
             return answer.Task;
-        });
+        };
         _tracked[UserA] = "redact-7";
         var cut = RenderUser();
-        cut.WaitForAssertion(() => Assert.Single(StatusCalls));
+        await NextStatusCheckAsync();
 
         Navigate(cut, UserB);
         answer.SetResult(Status(UserRedactionState.Complete, redactId: "redact-7"));
@@ -391,31 +409,32 @@ public class UserDetailsRedactionTests : DetailPageTestBase
     }
 
     [Fact]
-    public void ReturningToTheUser_ShowsTheTrackedRedactionAgain()
+    public async Task ReturningToTheUser_ShowsTheTrackedRedactionAgain()
     {
         _tracked[UserA] = "redact-7";
         var cut = RenderUser();
-        cut.WaitForAssertion(() => Assert.Single(StatusCalls));
+        await NextStatusCheckAsync();
 
         Navigate(cut, UserB);
         Navigate(cut, UserA);
 
         cut.WaitForAssertion(() => Assert.Contains(Banner, Markup(cut)));
-        cut.WaitForAssertion(() => Assert.Equal(2, StatusCalls.Count));
+        await NextStatusCheckAsync();
+        Assert.Equal(2, StatusCalls.Count);
     }
 
     [Fact]
     public async Task Disposing_StopsFollowing()
     {
         CancellationToken pollToken = default;
-        _redactions.On(nameof(IUserRedactionService.GetRedactionStatusAsync), args =>
+        _status = (_, token) =>
         {
-            pollToken = (CancellationToken)args[1]!;
+            pollToken = token;
             return Pending<OperationResult<UserRedactionStatusViewModel>>().Task;
-        });
+        };
         _tracked[UserA] = "redact-7";
         var cut = RenderUser();
-        cut.WaitForAssertion(() => Assert.Single(StatusCalls));
+        await NextStatusCheckAsync();
 
         await cut.InvokeAsync(() => cut.Instance.Dispose());
 

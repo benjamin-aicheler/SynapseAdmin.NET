@@ -72,8 +72,27 @@ public class RoomDetailsSpaceChildrenTests : DetailPageTestBase
         cut.WaitForState(() => cut.RenderCount > renders);
     }
 
-    private void OpenTab(IRenderedComponent<RoomDetails> cut) =>
-        cut.FindAll(".mud-tab").Single(t => WebUtility.HtmlDecode(t.TextContent).Trim() == L["SpaceChildren"].Value).Click();
+    /// <summary>
+    /// Clicks "Load more" and waits for the request for the next page. <c>Click()</c> doesn't wait for the handler: while
+    /// the renderer's dispatcher is busy, the handler runs later (#638). The handler renders after its request, so
+    /// <c>WaitForAssertion</c> sees it.
+    /// </summary>
+    private void ClickLoadMore(IRenderedComponent<RoomDetails> cut)
+    {
+        var requests = _pages.Count;
+        cut.Find(".space-children-more").Click();
+        cut.WaitForAssertion(() => Assert.Equal(requests + 1, _pages.Count));
+    }
+
+    /// <summary>Opens the "Space children" tab and waits until it is active, for the same reason as <see cref="ClickLoadMore"/>.</summary>
+    private void OpenTab(IRenderedComponent<RoomDetails> cut)
+    {
+        SpaceChildrenTab(cut).Click();
+        cut.WaitForAssertion(() => Assert.Contains("mud-tab-active", SpaceChildrenTab(cut).ClassList));
+    }
+
+    private AngleSharp.Dom.IElement SpaceChildrenTab(IRenderedComponent<RoomDetails> cut) =>
+        cut.FindAll(".mud-tab").Single(t => WebUtility.HtmlDecode(t.TextContent).Trim() == L["SpaceChildren"].Value);
 
     private static List<AngleSharp.Dom.IElement> Rows(IRenderedComponent<RoomDetails> cut) => cut.FindAll(".space-children tbody tr").ToList();
 
@@ -123,7 +142,7 @@ public class RoomDetailsSpaceChildrenTests : DetailPageTestBase
         Answer(cut, _pages[0].Result, OperationResult<SpaceChildrenPageViewModel>.Ok(FirstPage()));
         OpenTab(cut);
 
-        cut.Find(".space-children-more").Click();
+        ClickLoadMore(cut);
 
         Assert.Equal((Space, "next"), (_pages[1].RoomId, _pages[1].From));
         Answer(cut, _pages[1].Result, OperationResult<SpaceChildrenPageViewModel>.Ok(new SpaceChildrenPageViewModel
@@ -145,7 +164,7 @@ public class RoomDetailsSpaceChildrenTests : DetailPageTestBase
         cut.WaitForAssertion(() => Assert.Single(_pages));
         Answer(cut, _pages[0].Result, OperationResult<SpaceChildrenPageViewModel>.Ok(FirstPage()));
         OpenTab(cut);
-        cut.Find(".space-children-more").Click();
+        ClickLoadMore(cut);
 
         Answer(cut, _pages[1].Result, OperationResult<SpaceChildrenPageViewModel>.Ok(new SpaceChildrenPageViewModel { NextBatch = secondToken }));
 
