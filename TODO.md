@@ -59,7 +59,7 @@ Deferred by [PLAN.md](./PLAN.md) §9, not part of this work; decide at F.1 wheth
 
 ## 🐛 Bugs / Follow-ups Found During Work
 
-- [ ] Flaky bUnit test (on `main` since #588, not part of this work): `RoomDetailsSpaceChildrenTests.LoadMore_IsHiddenWithoutANewToken` reads `_pages[1]` right after the click without waiting for the second request (`ArgumentOutOfRangeException` at line 150 under full-suite load). Fix with a `WaitForAssertion` on `_pages.Count`; candidate for an issue on `main`
+- [ ] Flaky bUnit test on `main` (since #588, not part of this work): `RoomDetailsSpaceChildrenTests.LoadMore_IsHiddenWithoutANewToken` failed once in the German full run (no second page request recorded after "Load more"); tracked in #638
 
 ## ✅ Done
 
@@ -82,7 +82,7 @@ Deferred by [PLAN.md](./PLAN.md) §9, not part of this work; decide at F.1 wheth
 - [x] 2026-12-04 – [2.4] split into `HomeserverDiscoveryClientTests` (with a test policy `ListedUrlsPolicy`), `SynapseAdminGatewayUrlTests`, `MatrixAuthGatewayCacheTests` (with `StubMatrixGateway`); `LoopbackServer` moved to TestSupport (both projects need it); bodies byte-identical; 2,502 list entries before and after, only the class of the 7 split tests changed
 - [x] 2026-12-04 – [2.6] `InternalsVisibleTo SynapseAdmin.Tests` removed; app tests build against the public API
 - [x] 2026-12-04 – [2.7] Dependabot: `/tests/SynapseAdmin.Gateways.Tests`, `/tests/SynapseAdmin.TestSupport`
-- [x] 2026-12-04 – [2.8] 540 + 1,969 = 2,509 passed (EN); DE: one flake in `RoomDetailsSpaceChildrenTests` (see Follow-ups), 5/5 green on rerun; same 151 warnings
+- [x] 2026-12-04 – [2.8] 540 + 1,969 = 2,509 passed (EN); DE: one flake in `RoomDetailsSpaceChildrenTests` (#638), 5/5 green on rerun; same 151 warnings
 - [x] 2026-12-04 – [2.9] AGENTS.md (tree, commands, Test Doubles, test hooks); ARCHITECTURE.md §3 test rows
 
 ## Definition of Done (applies to every task)
