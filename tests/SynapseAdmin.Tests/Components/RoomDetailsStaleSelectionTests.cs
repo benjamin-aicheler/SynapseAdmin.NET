@@ -251,6 +251,17 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
 
     private IReadOnlyList<object?[]> StatusCalls => _rooms.CallsTo(nameof(IRoomService.GetPurgeHistoryStatusAsync));
     private IReadOnlyList<object?[]> ClearCalls => _rooms.CallsTo(nameof(IRoomService.ClearActivePurgeId));
+
+    /// <summary>
+    /// Released once for each status check of <see cref="RenderPurgingRoom"/>; see <see cref="NextStatusCheckAsync"/>. The
+    /// poller checks on a thread-pool thread, and a pending answer renders nothing, so <c>WaitForAssertion</c> could miss a
+    /// check made after the last render (#651).
+    /// </summary>
+    private readonly SemaphoreSlim _statusChecked = new(0);
+
+    /// <summary>Waits for the page's next purge status check.</summary>
+    private async Task NextStatusCheckAsync() =>
+        Assert.True(await _statusChecked.WaitAsync(TimeSpan.FromSeconds(10)), "The page didn't check the purge's status.");
     private IReadOnlyList<object?[]> SnackbarCalls => SnackbarStub.CallsTo(nameof(ISnackbar.Add));
 
     private static OperationResult<SynapseAdminPurgeHistoryStatusResponse> PurgeStatus(string status, string? error = null) =>
@@ -261,7 +272,12 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     {
         _rooms
             .On(nameof(IRoomService.GetActivePurgeId), args => (string)args[0]! == RoomA ? "purge-a" : null)
-            .On(nameof(IRoomService.GetPurgeHistoryStatusAsync), _ => status());
+            .On(nameof(IRoomService.GetPurgeHistoryStatusAsync), _ =>
+            {
+                var answer = status();
+                _statusChecked.Release();
+                return answer;
+            });
         var cut = RenderRoom(RoomA);
         cut.WaitForAssertion(() => Assert.Contains("Alpha Lounge", cut.Markup));
         return cut;
@@ -394,7 +410,8 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
         Services.AddSingleton<ILogger<RoomDetails>>(logger);
         var pending = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
         var cut = RenderPurgingRoom(() => pending.Task);
-        cut.WaitForAssertion(() => Assert.Single(StatusCalls));
+        await NextStatusCheckAsync();
+        Assert.Single(StatusCalls);
 
         Navigate(cut, RoomB);
         cut.WaitForAssertion(() => Assert.Contains("Bravo Lounge", cut.Markup));

@@ -31,6 +31,13 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
     private Func<string, Task<OperationResult<RoomDeletionStatusViewModel?>>> _running = _ => NoRunningDeletion();
     private Func<string, Task<OperationResult<RoomDeletionStatusViewModel>>> _status = _ => Pending<OperationResult<RoomDeletionStatusViewModel>>().Task;
 
+    /// <summary>
+    /// Released once for each status check; see <see cref="NextStatusCheckAsync"/>. The poller checks on a thread-pool
+    /// thread, and a pending answer renders nothing, so <c>WaitForAssertion</c> could miss a check made after the last
+    /// render (#651).
+    /// </summary>
+    private readonly SemaphoreSlim _statusChecked = new(0);
+
     public RoomDetailsRoomDeletionTests()
     {
         Services.AddSingleton(Stub.Create<IRoomService>(out _rooms));
@@ -41,7 +48,12 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
                 Task.FromResult(OperationResult<RoomMessagesViewModel>.Ok(new RoomMessagesViewModel())))
             .On(nameof(IRoomService.DeleteRoomAsync), _ => Task.FromResult(_deleteResult))
             .On(nameof(IRoomService.GetActiveRoomDeletionAsync), args => _running((string)args[0]!))
-            .On(nameof(IRoomService.GetRoomDeletionStatusAsync), args => _status((string)args[0]!));
+            .On(nameof(IRoomService.GetRoomDeletionStatusAsync), args =>
+            {
+                var answer = _status((string)args[0]!);
+                _statusChecked.Release();
+                return answer;
+            });
     }
 
     private static string NameOf(string roomId) => roomId == RoomA ? "Alpha Lounge" : "Bravo Lounge";
@@ -62,6 +74,10 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
     private string Banner => Localizer["RoomDeletionInProgress"].Value;
     private string ScheduledText => Localizer["RoomDeletionScheduledDescription"].Value;
     private string ActiveText => Localizer["RoomDeletionActiveDescription"].Value;
+
+    /// <summary>Waits for the page's next deletion status check.</summary>
+    private async Task NextStatusCheckAsync() =>
+        Assert.True(await _statusChecked.WaitAsync(TimeSpan.FromSeconds(10)), "The page didn't check the deletion's status.");
 
     // Blazor leaves non-ASCII characters unescaped but encodes quotes, so compare the decoded markup.
     private static string Markup(IRenderedComponent<RoomDetails> cut) => WebUtility.HtmlDecode(cut.Markup);
@@ -108,7 +124,8 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
         cut.WaitForAssertion(() => Assert.Contains(ScheduledText, Markup(cut)));
         Assert.Contains(Banner, Markup(cut));
         Assert.Contains("Alpha Lounge", cut.Markup);
-        cut.WaitForAssertion(() => Assert.Equal("delete-1", Assert.Single(StatusCalls)[0]));
+        await NextStatusCheckAsync();
+        Assert.Equal("delete-1", Assert.Single(StatusCalls)[0]);
     }
 
     [Fact]
@@ -363,7 +380,8 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
         _status = _ => pending.Task;
         var cut = RenderRoom();
         await DeleteAsync(cut);
-        cut.WaitForAssertion(() => Assert.Single(StatusCalls));
+        await NextStatusCheckAsync();
+        Assert.Single(StatusCalls);
 
         Navigate(cut, RoomB);
         Assert.DoesNotContain(Banner, Markup(cut));
@@ -389,7 +407,8 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
         _running = roomId => roomId == RoomA ? RunningDeletion("delete-9", RoomDeletionState.Active) : NoRunningDeletion();
         _status = _ => pending.Task;
         var cut = RenderRoom();
-        cut.WaitForAssertion(() => Assert.Single(StatusCalls));
+        await NextStatusCheckAsync();
+        Assert.Single(StatusCalls);
 
         Navigate(cut, RoomB);
         pending.SetResult(OperationResult<RoomDeletionStatusViewModel>.Cancelled());
@@ -424,10 +443,12 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
         _running = roomId => roomId == RoomA ? RunningDeletion("delete-old", RoomDeletionState.Active) : NoRunningDeletion();
         _status = deleteId => deleteId == "delete-old" ? olderStatus.Task : Pending<OperationResult<RoomDeletionStatusViewModel>>().Task;
         var cut = RenderRoom();
-        cut.WaitForAssertion(() => Assert.Contains(StatusCalls, c => (string)c[0]! == "delete-old"));
+        await NextStatusCheckAsync();
+        Assert.Equal("delete-old", Assert.Single(StatusCalls)[0]);
 
         await DeleteAsync(cut);
-        cut.WaitForAssertion(() => Assert.Contains(StatusCalls, c => (string)c[0]! == "delete-1"));
+        await NextStatusCheckAsync();
+        Assert.Equal(["delete-old", "delete-1"], StatusCalls.Select(c => (string)c[0]!));
         olderStatus.SetResult(Status(RoomDeletionState.Failed, "delete-old"));
         await Task.Delay(500);
 
