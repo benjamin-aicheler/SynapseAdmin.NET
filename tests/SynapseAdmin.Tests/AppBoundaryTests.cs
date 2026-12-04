@@ -16,6 +16,8 @@ public class AppBoundaryTests
         "SynapseAdmin.Models.Responses",
     ];
 
+    private static readonly string[] SdkAssemblies = ["LibMatrix", "LibMatrix.EventTypes", "ArcaneLibs"];
+
     /// <summary>Gateway code lives in the gateway project: the app defines no type in the gateway's namespaces.</summary>
     [Fact]
     public void App_DefinesNoTypeInTheGatewayNamespaces()
@@ -26,6 +28,22 @@ public class AppBoundaryTests
             .ToList();
 
         Assert.Empty(misplaced);
+    }
+
+    /// <summary>
+    /// Only the gateway knows the Matrix SDK (ADR 0001 and 0007): neither the app nor its tests reference
+    /// <c>LibMatrix</c>, <c>LibMatrix.EventTypes</c> or <c>ArcaneLibs</c>. The compiler only records a reference to an
+    /// assembly whose types the code uses, so a single use of an SDK type makes this fail.
+    /// </summary>
+    [Fact]
+    public void App_AndItsTests_ReferenceNoMatrixSdkAssembly()
+    {
+        var references = new[] { typeof(Program).Assembly, typeof(AppBoundaryTests).Assembly }
+            .SelectMany(assembly => assembly.GetReferencedAssemblies().Select(reference => $"{assembly.GetName().Name} -> {reference.Name}"))
+            .Where(reference => SdkAssemblies.Any(sdk => reference.EndsWith($" -> {sdk}", StringComparison.Ordinal)))
+            .ToList();
+
+        Assert.Empty(references);
     }
 
     /// <summary>
