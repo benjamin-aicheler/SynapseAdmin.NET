@@ -20,17 +20,9 @@ Phases follow [PLAN.md](./PLAN.md) §5. Each phase is one branch `ai/feature/gat
 
 ## 🔄 In Progress
 
-- [ ] Phase 2 PR into `feature/gateway-project`
+- [ ] Phase 3 PR into `feature/gateway-project`
 
 ## ⏭️ Next Up
-
-### Phase 3: Enforce boundaries (structural) – `ai/feature/gateway-project-phase-3`
-
-- [ ] [3.1] Boundary tests (a), (b), (c), (d), (d2), (h) in `GatewayAssemblyBoundaryTests`, (e), (f) in `AppBoundaryTests`; (c), (d), (h) fail for the right reason; mutation check for each
-- [ ] [3.1b] `DestinationPolicyHookTests`: entry, hop and address checks with a recording policy; refusal stops the flow; mutation check
-- [ ] [3.2] `SynapseAdminGateway`, `MatrixGatewayBase`, `JsonStringConverter` → `internal`; (c), (h) pass
-- [ ] [3.3] `IHomeserverDestinationPolicy` keeps three members, doc comment rewritten; (d) passes
-- [ ] [3.4] Docs: AGENTS.md (Interfaces & DI, Gateway Pattern, Contract, SSRF, Known Pitfalls DTO name overlap); ARCHITECTURE.md §3 layering
 
 ### Phase 4: Registration, `LibMatrix` out of the app (structural) – `ai/feature/gateway-project-phase-4`
 
@@ -84,6 +76,14 @@ Deferred by [PLAN.md](./PLAN.md) §9, not part of this work; decide at F.1 wheth
 - [x] 2026-12-04 – [2.7] Dependabot: `/tests/SynapseAdmin.Gateways.Tests`, `/tests/SynapseAdmin.TestSupport`
 - [x] 2026-12-04 – [2.8] 540 + 1,969 = 2,509 passed (EN); DE: one flake in `RoomDetailsSpaceChildrenTests` (#638), 5/5 green on rerun; same 151 warnings
 - [x] 2026-12-04 – [2.9] AGENTS.md (tree, commands, Test Doubles, test hooks); ARCHITECTURE.md §3 test rows
+- [x] 2026-12-04 – Phase 2 merged (#637); flaky test tracked in #638
+- [x] 2026-12-04 – [3.1] `GatewayAssemblyBoundaryTests` (a, b, c, d, d2, h) and `AppBoundaryTests` (e, f); against the old code (c) failed for exactly the three public types, (d) for `Describe`/`HasAllowlist`, (h) for exactly the three leaks (both constructors, `MatrixGatewayBase.Homeserver`); each committed with the change that makes it pass, so every commit is green
+- [x] 2026-12-04 – [3.1b] `DestinationPolicyHookTests`: the full order of 13 checks for discovery + login; refusal at entry, delegated client URL, redirect target, target address stops before the target is contacted; a refused login URL sends no credentials
+- [x] 2026-12-04 – [3.2] the three types `internal`; (c), (h) pass
+- [x] 2026-12-04 – [3.3] interface has three members, doc comment says when the gateway calls each; the app's rules moved to `HomeserverDestinationPolicy`'s doc comment; the test policies dropped the two members; (d) passes
+- [x] 2026-12-04 – [3.1/3.1b] mutation checks: 9 of 9 caught, each by exactly its own test (ASP.NET Core use, policy class, public `ResponseOwningStream`, extra interface member, `InternalsVisibleTo` the app tests, public `LibMatrix`-typed DTO property, app type in a gateway namespace, `ServerBrand` in a service, skipped hop check)
+- [x] 2026-12-04 – [3.4] AGENTS.md (Gateway Pattern, Contract, SSRF, Known Pitfalls: 13 DTO names shared with LibMatrix, not 16); ARCHITECTURE.md §3 layering
+- [x] 2026-12-04 – Phase 3 verification: 557 gateway + 1,971 app tests green (EN and DE); same 151 warnings
 
 ## Definition of Done (applies to every task)
 
