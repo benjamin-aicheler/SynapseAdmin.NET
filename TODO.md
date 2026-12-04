@@ -20,21 +20,9 @@ Phases follow [PLAN.md](./PLAN.md) §5. Each phase is one branch `ai/feature/gat
 
 ## 🔄 In Progress
 
-- [ ] [1.8] Smoke login against a test homeserver (dashboard, user, room, media preview) – needs the owner's test homeserver; container start and login page checked (1.5)
+- [ ] Phase 2 PR into `feature/gateway-project`
 
 ## ⏭️ Next Up
-
-### Phase 2: Gateway test project (mechanical) – `ai/feature/gateway-project-phase-2`
-
-- [ ] [2.5] Own commit, may come first: `MediaRangeForwardingTests` gets its gateway through `MatrixAuthGateway` with the app's policy; fake homeserver answers discovery and probes; 27 tests green; mutation of `Range` forwarding still fails them
-- [ ] [2.1] `tests/SynapseAdmin.TestSupport` with `RecordingLogger` (`R100`), referenced from `SynapseAdmin.Tests`
-- [ ] [2.2] Create `tests/SynapseAdmin.Gateways.Tests`, add to `.slnx` under `/tests/`
-- [ ] [2.3] `git mv` the five pure gateway test files (`R100`)
-- [ ] [2.4] Split `HomeserverDestinationPolicyTests`, `UserMediaPaginationTests`, `SecurityInfrastructureTests` without changing a test body; search `tests/` for moved names in quotes first; fully qualified test list before = after
-- [ ] [2.6] Remove `InternalsVisibleTo SynapseAdmin.Tests` from the gateway csproj
-- [ ] [2.7] Dependabot: `/tests/SynapseAdmin.Gateways.Tests`, `/tests/SynapseAdmin.TestSupport`
-- [ ] [2.8] Full test run, also `LANG=de_DE.UTF-8`: total count unchanged, all green
-- [ ] [2.9] Docs: AGENTS.md (structure, commands, `RecordingLogger` location, which project holds gateway tests)
 
 ### Phase 3: Enforce boundaries (structural) – `ai/feature/gateway-project-phase-3`
 
@@ -48,7 +36,7 @@ Phases follow [PLAN.md](./PLAN.md) §5. Each phase is one branch `ai/feature/gat
 
 - [ ] [4.1] Test first: `AddMatrixGateways` in a bare `ServiceCollection` (lifetimes, policy instance, null policy throws); fails
 - [ ] [4.2] Add `GatewayServiceCollectionExtensions.AddMatrixGateways`; 4.1 passes
-- [ ] [4.3] `Program.cs`: `AddMatrixGateways(homeserverPolicy)`, remove `AddRoryLibMatrixServices` and its using; `WebApplicationFactory` tests green; smoke login (Synapse, Tuwunel if available)
+- [ ] [4.3] `Program.cs`: `AddMatrixGateways(homeserverPolicy)`, remove `AddRoryLibMatrixServices` and its using; `WebApplicationFactory` tests green; smoke login (Synapse, Tuwunel if available), which also covers the skipped [1.8]: dashboard, user, room, media preview
 - [ ] [4.4] Boundary test (g): app and app test assemblies reference no `LibMatrix`, `LibMatrix.EventTypes`, `ArcaneLibs`; mutation check
 - [ ] [4.5] `PrivateAssets="compile"` or `DisableTransitiveProjectReferences`; `using LibMatrix;` in a service no longer compiles; publish output and Docker image still contain the three DLLs; container starts, login works
 - [ ] [4.6] Docs: AGENTS.md (Gateway Pattern, Dynamically Wired Code if needed); ARCHITECTURE.md ADR 0001
@@ -71,7 +59,7 @@ Deferred by [PLAN.md](./PLAN.md) §9, not part of this work; decide at F.1 wheth
 
 ## 🐛 Bugs / Follow-ups Found During Work
 
-- [ ] 
+- [ ] Flaky bUnit test on `main` (since #588, not part of this work): `RoomDetailsSpaceChildrenTests.LoadMore_IsHiddenWithoutANewToken` failed once in the German full run (no second page request recorded after "Load more"); tracked in #638
 
 ## ✅ Done
 
@@ -86,6 +74,16 @@ Deferred by [PLAN.md](./PLAN.md) §9, not part of this work; decide at F.1 wheth
 - [x] 2026-12-04 – [1.6] `/src/SynapseAdmin.Gateways` added
 - [x] 2026-12-04 – [1.7] 2,509 passed (EN and DE), test list identical; same 151 build warnings (all in LibMatrix/ArcaneLibs); app resolves none of the three packages (pruned in favour of the shared framework)
 - [x] 2026-12-04 – [1.9] AGENTS.md (tech stack, tree, N-Tier, Gateway Pattern); ARCHITECTURE.md §3 diagram, table, layering rule, ADR 0007
+- [x] 2026-12-04 – [1.8] skipped: no test homeserver at hand; PR #636 merged without it; covered by the smoke run in [4.3]
+- [x] 2026-12-04 – [2.5] `MediaRangeForwardingTests` gets its gateway from `MatrixAuthGateway` with the app's policy; fake homeserver also answers `/versions` and `whoami`; 12 tests green (PLAN said 27: miscount); removing `Range` forwarding fails 6
+- [x] 2026-12-04 – [2.1] `tests/SynapseAdmin.TestSupport` with `RecordingLogger` (`R100`, still `internal`, `InternalsVisibleTo` both test projects)
+- [x] 2026-12-04 – [2.2] `tests/SynapseAdmin.Gateways.Tests` in `.slnx` under `/tests/`
+- [x] 2026-12-04 – [2.3] five pure gateway test files moved (`R100`)
+- [x] 2026-12-04 – [2.4] split into `HomeserverDiscoveryClientTests` (with a test policy `ListedUrlsPolicy`), `SynapseAdminGatewayUrlTests`, `MatrixAuthGatewayCacheTests` (with `StubMatrixGateway`); `LoopbackServer` moved to TestSupport (both projects need it); bodies byte-identical; 2,502 list entries before and after, only the class of the 7 split tests changed
+- [x] 2026-12-04 – [2.6] `InternalsVisibleTo SynapseAdmin.Tests` removed; app tests build against the public API
+- [x] 2026-12-04 – [2.7] Dependabot: `/tests/SynapseAdmin.Gateways.Tests`, `/tests/SynapseAdmin.TestSupport`
+- [x] 2026-12-04 – [2.8] 540 + 1,969 = 2,509 passed (EN); DE: one flake in `RoomDetailsSpaceChildrenTests` (#638), 5/5 green on rerun; same 151 warnings
+- [x] 2026-12-04 – [2.9] AGENTS.md (tree, commands, Test Doubles, test hooks); ARCHITECTURE.md §3 test rows
 
 ## Definition of Done (applies to every task)
 

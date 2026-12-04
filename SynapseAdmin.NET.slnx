@@ -11,6 +11,8 @@
     <Project Path="src/SynapseAdmin/SynapseAdmin.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/SynapseAdmin.Gateways.Tests/SynapseAdmin.Gateways.Tests.csproj" />
     <Project Path="tests/SynapseAdmin.Tests/SynapseAdmin.Tests.csproj" />
+    <Project Path="tests/SynapseAdmin.TestSupport/SynapseAdmin.TestSupport.csproj" />
   </Folder>
 </Solution>
