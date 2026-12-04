@@ -16,6 +16,9 @@
 
 A modern .NET 10 Blazor Server web application for administering Synapse and compatible homeservers (such as Tuwunel) via the Synapse Admin API.
 
+> [!NOTE]
+> This project is developed with AI coding agents.
+
 https://github.com/user-attachments/assets/5d1de7ae-9ed0-4ef9-a185-d600b030aa18
 
 Video AI generated
@@ -254,6 +257,3 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 ### Remote Network Interaction
 
 If you modify this Program, your modified version must prominently offer all users interacting with it remotely through a computer network an opportunity to receive the Corresponding Source of your version by providing access to the Corresponding Source from a network server at no charge.
-
-### AI Assistance Disclosure
-The code and documentation in this project have been generated or refactored with the assistance of AI tools.
