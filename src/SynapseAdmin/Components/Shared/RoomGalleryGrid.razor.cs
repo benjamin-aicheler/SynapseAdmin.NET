@@ -29,6 +29,8 @@ namespace SynapseAdmin.Components.Shared
         private bool _isBatchLoading;
         private bool _hasMoreToLoad;
         private int _batchGeneration;
+        // Counts room loads: a lookup answer from an earlier load reaches none of the items shown now (#655).
+        private int _roomLoad;
         private const int PageSize = 20;
         // A search or type filter looks up the metadata of unchecked items in batches of PageSize, at most this many
         // batches per load; "Check more" or the next scroll continues (#523).
@@ -108,6 +110,10 @@ namespace SynapseAdmin.Components.Shared
 
         private async Task LoadRoomMedia()
         {
+            // Lookups of the previous room's items are superseded before the await below, not only once the new
+            // filter pass starts (#655).
+            _roomLoad++;
+            _batchGeneration++;
             _isLoadingInitial = true;
             StateHasChanged();
 
@@ -410,17 +416,24 @@ namespace SynapseAdmin.Components.Shared
         /// <summary>
         /// Looks up the metadata of <paramref name="mxcUris"/> and copies it into every matching item. A requested URI
         /// counts as looked up afterwards, also when nothing was found, so it is not looked up again, unless its own
-        /// lookup failed: then it is retried in the next filter pass or on Retry (#623, #654). A failure that arrives after
-        /// a filter change doesn't count in the new pass, which looks the item up itself. Returns false (after reporting
-        /// the failure) if the whole batch failed.
+        /// lookup failed: then it is retried in the next filter pass or on Retry (#623, #654). Returns false (after
+        /// reporting the failure) if the whole batch failed.
+        /// <para>
+        /// An answer that arrives after a filter change still fills in the metadata it found, but it changes nothing
+        /// else the new view owns: a failure is neither counted nor reported, and a success doesn't take an item out of
+        /// the new pass's failure count. An answer that arrives after a room change is dropped (#655).
+        /// </para>
         /// </summary>
         private async Task<bool> LookUpMetadataAsync(List<string> mxcUris)
         {
+            var roomLoad = _roomLoad;
             var generation = _batchGeneration;
             var metaResult = await RoomService.GetMediaMetadataBatchAsync(mxcUris, _cts.Token);
+            if (roomLoad != _roomLoad) return false;
+            var current = generation == _batchGeneration;
             if (!metaResult.Success || metaResult.Data == null)
             {
-                Snackbar.ShowFailure(metaResult);
+                if (current) Snackbar.ShowFailure(metaResult);
                 return false;
             }
 
@@ -441,11 +454,11 @@ namespace SynapseAdmin.Components.Shared
             {
                 if (metaDict.TryGetValue(mxc, out var metaItem) && metaItem.MetadataLookupFailed)
                 {
-                    if (generation == _batchGeneration) _failedMetadataMxcs.Add(mxc);
+                    if (current) _failedMetadataMxcs.Add(mxc);
                 }
                 else
                 {
-                    _failedMetadataMxcs.Remove(mxc);
+                    if (current) _failedMetadataMxcs.Remove(mxc);
                     _loadedMetadataMxcs.Add(mxc);
                 }
             }

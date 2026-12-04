@@ -16,7 +16,8 @@ namespace SynapseAdmin.Tests.Components;
 /// Issue #623: a metadata lookup that fails may succeed later, unlike one that finds no metadata. The gallery hides and
 /// counts a failed item for the rest of the filter pass, looks it up once more on the next filter change or on Retry,
 /// and never repeats a lookup that found nothing (SPEC.md AC-10). Issue #654: Retry looks the failed items up where they
-/// are, also on a later page, and keeps the pages the gallery shows.
+/// are, also on a later page, and keeps the pages the gallery shows. Issue #655: an answer that arrives after a filter or
+/// room change doesn't change the failure count or show a snackbar in the new view.
 /// </summary>
 public class RoomGalleryMetadataRetryTests : DetailPageTestBase
 {
@@ -37,19 +38,31 @@ public class RoomGalleryMetadataRetryTests : DetailPageTestBase
     private TaskCompletionSource? _gate;
     private readonly TaskCompletionSource _gateReached = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    /// <summary>When set, the next lookup batch fails as a whole with this result.</summary>
+    private OperationResult<List<RoomMediaItemViewModel>>? _batchFailure;
+
+    /// <summary>The answers to room detail reads, by room ID, for a grid rendered without media.</summary>
+    private readonly Dictionary<string, Task<OperationResult<RoomDetailViewModel>>> _roomDetails = new(StringComparer.Ordinal);
+
+    private static readonly OperationResult<List<RoomMediaItemViewModel>> LookupFailure =
+        OperationResult<List<RoomMediaItemViewModel>>.Failure("lookup failed");
+
     public RoomGalleryMetadataRetryTests()
     {
-        Services.AddSingleton(Stub.Create<IRoomService>(s => s.On(nameof(IRoomService.GetMediaMetadataBatchAsync), args =>
-        {
-            var ids = (List<string>)args[0]!;
-            _batches.Add([.. ids]);
-            var result = OperationResult<List<RoomMediaItemViewModel>>.Ok(ids.Select(Answer).ToList());
-            var gate = _gate;
-            _gate = null;
-            if (gate == null) return Task.FromResult(result);
-            _gateReached.TrySetResult();
-            return AnswerAfter(gate.Task, result);
-        })));
+        Services.AddSingleton(Stub.Create<IRoomService>(s => s
+            .On(nameof(IRoomService.GetMediaMetadataBatchAsync), args =>
+            {
+                var ids = (List<string>)args[0]!;
+                _batches.Add([.. ids]);
+                var result = _batchFailure ?? OperationResult<List<RoomMediaItemViewModel>>.Ok(ids.Select(Answer).ToList());
+                _batchFailure = null;
+                var gate = _gate;
+                _gate = null;
+                if (gate == null) return Task.FromResult(result);
+                _gateReached.TrySetResult();
+                return AnswerAfter(gate.Task, result);
+            })
+            .On(nameof(IRoomService.GetRoomDetailsAsync), args => _roomDetails[(string)args[0]!])));
     }
 
     private static async Task<OperationResult<List<RoomMediaItemViewModel>>> AnswerAfter(
@@ -58,6 +71,20 @@ public class RoomGalleryMetadataRetryTests : DetailPageTestBase
         await gate;
         return result;
     }
+
+    /// <summary>Holds the next lookup batch until the returned gate completes.</summary>
+    private TaskCompletionSource Hold()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _gate = gate;
+        return gate;
+    }
+
+    private static RoomMediaViewModel LocalMedia(params string[] ids) =>
+        new() { Local = ids.Select(id => new RoomMediaItemViewModel { MediaId = id }).ToList() };
+
+    private static Task<OperationResult<RoomDetailViewModel>> Details(string roomId, RoomMediaViewModel media) =>
+        Task.FromResult(OperationResult<RoomDetailViewModel>.Ok(new RoomDetailViewModel { RoomId = roomId, Media = media }));
 
     private RoomMediaItemViewModel Answer(string id)
     {
@@ -348,8 +375,7 @@ public class RoomGalleryMetadataRetryTests : DetailPageTestBase
         var cut = await RenderGrid(25);
         await Scroll(cut);
 
-        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _gate = gate;
+        var gate = Hold();
         var retry = cut.InvokeAsync(() => RetryButtons(cut).Single().ClickAsync(new MouseEventArgs()));
         await _gateReached.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
@@ -390,5 +416,186 @@ public class RoomGalleryMetadataRetryTests : DetailPageTestBase
 
         Assert.Equal([[Mxc(22)]], _batches.Skip(before));
         Assert.Equal(24, Cards(cut));
+    }
+
+    /// <summary>
+    /// Renders one local and one remote item on Local, then switches to Remote while the remote item's lookup is held
+    /// and back to Local before it answers, as in issue #655.
+    /// </summary>
+    private async Task<IRenderedComponent<RoomGalleryGrid>> SwitchAwayBeforeRemoteAnswers(Action holdAs)
+    {
+        const string Remote = "mxc://other.org/r1";
+        Script(Remote, Outcome.Fail);
+        var cut = Render<RoomGalleryGrid>(p => p
+            .Add(x => x.RoomId, "!room:hs")
+            .Add(x => x.Media, new RoomMediaViewModel
+            {
+                Local = [new RoomMediaItemViewModel { MediaId = Mxc(1) }],
+                Remote = [new RoomMediaItemViewModel { MediaId = Remote }]
+            }));
+        cut.WaitForAssertion(() => Assert.Equal([[Mxc(1)]], _batches));
+        cut.WaitForAssertion(() => Assert.False(GetField<bool>(cut.Instance, "_isBatchLoading")));
+
+        var gate = Hold();
+        holdAs();
+        var remote = InvokeHandler(cut, "OnSourceFilterChanged", "remote");
+        await _gateReached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await InvokeHandler(cut, "OnSourceFilterChanged", "local");
+        Assert.Equal(1, Cards(cut));
+
+        gate.SetResult();
+        await remote.WaitAsync(TimeSpan.FromSeconds(10));
+        cut.Render();
+        Assert.Equal([[Mxc(1)], [Remote]], _batches);
+        return cut;
+    }
+
+    /// <summary>Issue #655: a late failure of one Remote item adds no failure note or Retry to Local.</summary>
+    [Fact]
+    public async Task LateItemFailure_FromAnotherSource_IsNotCounted()
+    {
+        var cut = await SwitchAwayBeforeRemoteAnswers(() => { });
+
+        Assert.Equal(1, Cards(cut));
+        Assert.DoesNotContain(FailedNote(1), Markup(cut));
+        Assert.Empty(RetryButtons(cut));
+        AssertSnackbars();
+    }
+
+    /// <summary>Issue #655: a late failure of a whole Remote batch shows no snackbar in Local.</summary>
+    [Fact]
+    public async Task LateBatchFailure_FromAnotherSource_ShowsNoSnackbar()
+    {
+        var cut = await SwitchAwayBeforeRemoteAnswers(() => _batchFailure = LookupFailure);
+
+        Assert.Equal(1, Cards(cut));
+        Assert.DoesNotContain(FailedNote(1), Markup(cut));
+        AssertSnackbars();
+    }
+
+    /// <summary>A whole batch that fails for the view on screen still shows its snackbar.</summary>
+    [Fact]
+    public async Task CurrentBatchFailure_ShowsItsSnackbar()
+    {
+        _batchFailure = LookupFailure;
+        await RenderGrid(2);
+
+        AssertSnackbars(LookupFailure);
+    }
+
+    /// <summary>
+    /// Issue #655: an older pass's lookup that succeeds late doesn't take an item out of the current pass's failure
+    /// count, where the filter has already passed over it; the item stays counted, and Retry shows it.
+    /// </summary>
+    [Fact]
+    public async Task LateSuccess_KeepsTheCurrentFailure_UntilRetry()
+    {
+        Script(Mxc(21), Outcome.Image, Outcome.Fail, Outcome.Image);
+        var cut = await RenderGrid(25);
+
+        var gate = Hold();
+        var scroll = cut.InvokeAsync(() => cut.Instance.OnSentinelIntersected());
+        await _gateReached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await InvokeHandler(cut, "OnTypeFilterChanged", "image");
+        cut.Render();
+        Assert.Contains(FailedNote(1), Markup(cut));
+
+        gate.SetResult();
+        await scroll.WaitAsync(TimeSpan.FromSeconds(10));
+        cut.Render();
+
+        Assert.Contains(FailedNote(1), Markup(cut));
+        Assert.Single(RetryButtons(cut));
+        Assert.Empty(ShownImages(cut));
+
+        await ClickRetry(cut);
+
+        Assert.Equal(3, LookupsOf(Mxc(21)));
+        Assert.Equal([Needle], ShownImages(cut));
+        Assert.DoesNotContain(FailedNote(1), Markup(cut));
+    }
+
+    /// <summary>
+    /// Renders room A without media, so the grid reads the room's details itself, and switches to room B while A's
+    /// lookup of an MXC URI that B also references is held; A's answer arrives while the grid waits for B's details.
+    /// </summary>
+    private async Task<IRenderedComponent<RoomGalleryGrid>> SwitchRoomBeforeTheLookupAnswers(string shared)
+    {
+        _roomDetails["!a:hs"] = Details("!a:hs", LocalMedia(shared));
+        var roomB = new TaskCompletionSource<OperationResult<RoomDetailViewModel>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _roomDetails["!b:hs"] = roomB.Task;
+
+        var gate = Hold();
+        var cut = Render<RoomGalleryGrid>(p => p.Add(x => x.RoomId, "!a:hs"));
+        await _gateReached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        cut.Render(p => p.Add(x => x.RoomId, "!b:hs"));
+        gate.SetResult();
+        await cut.InvokeAsync(() => { });
+        roomB.SetResult(OperationResult<RoomDetailViewModel>.Ok(new RoomDetailViewModel { RoomId = "!b:hs", Media = LocalMedia(shared) }));
+        cut.WaitForAssertion(() => Assert.Equal(1, Cards(cut)));
+        cut.WaitForAssertion(() => Assert.False(GetField<bool>(cut.Instance, "_isBatchLoading")));
+        cut.Render();
+        return cut;
+    }
+
+    /// <summary>Issue #655 across rooms: the previous room's late batch failure shows no snackbar.</summary>
+    [Fact]
+    public async Task LateBatchFailure_FromThePreviousRoom_ShowsNoSnackbar()
+    {
+        const string Shared = "mxc://hs/shared";
+        Script(Shared, Outcome.Image);
+        _batchFailure = LookupFailure;
+
+        var cut = await SwitchRoomBeforeTheLookupAnswers(Shared);
+
+        AssertSnackbars();
+        Assert.Equal([[Shared], [Shared]], _batches);
+        Assert.Equal([Needle], ShownImages(cut));
+    }
+
+    /// <summary>
+    /// The previous room's late answer arrives before the new room's items exist, so its metadata reaches none of them:
+    /// the new room still looks the shared MXC URI up and shows its metadata.
+    /// </summary>
+    [Fact]
+    public async Task LateSuccess_FromThePreviousRoom_DoesNotCountForTheNewRoom()
+    {
+        const string Shared = "mxc://hs/shared";
+        Script(Shared, Outcome.Image);
+
+        var cut = await SwitchRoomBeforeTheLookupAnswers(Shared);
+
+        Assert.Equal([[Shared], [Shared]], _batches);
+        Assert.Equal([Needle], ShownImages(cut));
+    }
+
+    /// <summary>
+    /// A filter load of the previous room whose lookup answers while the grid waits for the next room's details stops
+    /// there: it doesn't go on to look up the metadata of the previous room's matches (#655).
+    /// </summary>
+    [Fact]
+    public async Task FilterLoad_OfThePreviousRoom_StopsAtTheRoomChange()
+    {
+        const string Other = "mxc://hs/b1";
+        foreach (var id in Range(1, 5)) Script(id, Outcome.Image);
+        _roomDetails["!a:hs"] = Details("!a:hs", LocalMedia([.. Range(1, 25)]));
+        var roomB = new TaskCompletionSource<OperationResult<RoomDetailViewModel>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _roomDetails["!b:hs"] = roomB.Task;
+        var cut = Render<RoomGalleryGrid>(p => p.Add(x => x.RoomId, "!a:hs"));
+        cut.WaitForAssertion(() => Assert.Equal(20, Cards(cut)));
+        cut.WaitForAssertion(() => Assert.False(GetField<bool>(cut.Instance, "_isBatchLoading")));
+
+        var gate = Hold();
+        var filter = InvokeHandler(cut, "OnTypeFilterChanged", "image");
+        await _gateReached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        cut.Render(p => p.Add(x => x.RoomId, "!b:hs"));
+        gate.SetResult();
+        await filter.WaitAsync(TimeSpan.FromSeconds(10));
+        roomB.SetResult(OperationResult<RoomDetailViewModel>.Ok(new RoomDetailViewModel { RoomId = "!b:hs", Media = LocalMedia(Other) }));
+        cut.WaitForAssertion(() => Assert.Contains([Other], _batches));
+        cut.WaitForAssertion(() => Assert.False(GetField<bool>(cut.Instance, "_isBatchLoading")));
+
+        Assert.Equal([Range(1, 20), Range(21, 25), [Other]], _batches);
     }
 }
