@@ -7,27 +7,14 @@ namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// The gateway's own namespaces and type names (#643): every gateway type lives under <c>SynapseAdmin.Gateways</c>,
-/// every wire DTO's name starts with <c>Gateway</c>, and no public gateway type has the name of a public Matrix SDK type.
-/// The pending lists name what the integration branch hasn't moved or renamed yet. A phase that moves or renames
-/// something removes those entries in the same commit, so each test fails if a phase does more or less than its list says.
+/// every wire DTO's name starts with <c>Gateway</c>, and no public gateway type has the name of a public Matrix SDK type
+/// (ARCHITECTURE.md ADR 0008).
 /// </summary>
 public class GatewayNamingTests
 {
     private static readonly Assembly Gateway = typeof(MatrixAuthGateway).Assembly;
 
     private static readonly string[] SdkAssemblies = ["LibMatrix", "LibMatrix.EventTypes", "ArcaneLibs"];
-
-    private static readonly string[] PendingNamespaces =
-    [
-    ];
-
-    private static readonly string[] PendingDtoNames =
-    [
-    ];
-
-    private static readonly string[] PendingSdkClashes =
-    [
-    ];
 
     /// <summary>No gateway type is in a namespace of the app's: every one is under <c>SynapseAdmin.Gateways</c>.</summary>
     [Fact]
@@ -39,10 +26,9 @@ public class GatewayNamingTests
             .OfType<string>()
             .Where(ns => (ns == "SynapseAdmin" || ns.StartsWith("SynapseAdmin.", StringComparison.Ordinal))
                 && ns != "SynapseAdmin.Gateways" && !ns.StartsWith("SynapseAdmin.Gateways.", StringComparison.Ordinal))
-            .Distinct()
-            .Order(StringComparer.Ordinal);
+            .Distinct();
 
-        Assert.Equal(PendingNamespaces.Order(StringComparer.Ordinal), outside);
+        Assert.Empty(outside);
     }
 
     /// <summary>
@@ -56,10 +42,9 @@ public class GatewayNamingTests
             .Where(t => t.Namespace is { } ns
                 && (ns.EndsWith(".Models.Requests", StringComparison.Ordinal) || ns.EndsWith(".Models.Responses", StringComparison.Ordinal)))
             .Where(t => t.IsNested ? t.Name.StartsWith("Synapse", StringComparison.Ordinal) : !t.Name.StartsWith("Gateway", StringComparison.Ordinal))
-            .Select(t => t.Name)
-            .Order(StringComparer.Ordinal);
+            .Select(t => t.Name);
 
-        Assert.Equal(PendingDtoNames.Order(StringComparer.Ordinal), misnamed);
+        Assert.Empty(misnamed);
     }
 
     /// <summary>
@@ -79,9 +64,8 @@ public class GatewayNamingTests
 
         var clashes = Gateway.GetExportedTypes()
             .Where(t => !t.IsNested && sdkNames.Contains(t.Name))
-            .Select(t => t.Name)
-            .Order(StringComparer.Ordinal);
+            .Select(t => t.Name);
 
-        Assert.Equal(PendingSdkClashes.Order(StringComparer.Ordinal), clashes);
+        Assert.Empty(clashes);
     }
 }
