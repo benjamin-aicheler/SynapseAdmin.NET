@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
-namespace SynapseAdmin.Tests.TestSupport;
+namespace SynapseAdmin.TestSupport;
 
 /// <summary>One request the <see cref="LoopbackServer"/> received: method, path without query, and body.</summary>
 internal sealed record RecordedRequest(string Method, string Path, string Body);

@@ -12,7 +12,7 @@ using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// Drives the real <see cref="MatrixAuthGateway"/> gateway creation (capability probes included) against a

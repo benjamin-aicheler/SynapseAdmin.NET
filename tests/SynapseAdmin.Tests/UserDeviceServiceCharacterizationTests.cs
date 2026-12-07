@@ -10,6 +10,7 @@ using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 using Device = SynapseAdmin.Gateways.Models.Responses.SynapseAdminUserDeviceListResult.SynapseAdminUserDevice;
 

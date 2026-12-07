@@ -3,7 +3,7 @@ using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// Issue #371, the gateway's part: the user media URLs carry paging, sorting and search, and a numeric

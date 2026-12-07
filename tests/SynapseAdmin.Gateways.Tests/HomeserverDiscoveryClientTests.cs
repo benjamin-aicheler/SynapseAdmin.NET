@@ -7,10 +7,10 @@ using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Gateways.Models.Responses;
-using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// Discovery and login through <see cref="HomeserverDiscoveryClient"/> against a homeserver the policy allows. The

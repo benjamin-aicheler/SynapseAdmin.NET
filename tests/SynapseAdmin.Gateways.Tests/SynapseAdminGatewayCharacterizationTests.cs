@@ -19,7 +19,7 @@ using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// Characterization of the five <see cref="SynapseAdminGateway"/> reads that deserialize with

@@ -4,7 +4,7 @@ using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// What the gateway assembly may and may not contain (ARCHITECTURE.md ADR 0007). The app's side of the boundary is in

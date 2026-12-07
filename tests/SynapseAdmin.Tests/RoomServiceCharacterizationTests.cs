@@ -15,6 +15,7 @@ using SynapseAdmin.Resources;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 using Room = SynapseAdmin.Gateways.Models.Responses.SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom;
 

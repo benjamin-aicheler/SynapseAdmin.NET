@@ -6,7 +6,7 @@ using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>How <see cref="MatrixAuthGateway"/> caches and deduplicates the creation of authenticated gateways.</summary>
 public class MatrixAuthGatewayCacheTests

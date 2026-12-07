@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using SynapseAdmin.Gateways.Infrastructure;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// The gateway's own namespaces and type names (#643): every gateway type lives under <c>SynapseAdmin.Gateways</c>,
