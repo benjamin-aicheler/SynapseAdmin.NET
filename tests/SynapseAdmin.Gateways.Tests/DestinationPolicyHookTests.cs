@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Tests.TestSupport;

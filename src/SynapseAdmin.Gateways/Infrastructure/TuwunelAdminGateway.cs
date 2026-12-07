@@ -7,7 +7,7 @@ using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;
 
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// The gateway for Tuwunel (>= 1.8.2), which serves the Synapse Admin API with known deviations (ADR 0006). It inherits

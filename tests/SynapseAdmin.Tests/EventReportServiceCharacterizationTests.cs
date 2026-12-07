@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using MudBlazor;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;

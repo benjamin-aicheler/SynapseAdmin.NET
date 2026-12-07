@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// A read-only view of an HTTP response body that also owns the <see cref="HttpResponseMessage"/>, so that

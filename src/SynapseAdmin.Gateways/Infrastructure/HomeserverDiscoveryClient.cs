@@ -5,11 +5,11 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Responses;
 
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// Implements homeserver discovery and password login with a dedicated <see cref="HttpClient"/> whose

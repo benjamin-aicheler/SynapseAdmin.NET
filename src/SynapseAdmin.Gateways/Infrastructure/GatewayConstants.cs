@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// Brand and version sentinels of the gateways, and the Synapse Admin API path that reports the server version.

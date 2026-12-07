@@ -1,7 +1,7 @@
 using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Gateways.Models.Requests;
 
-namespace SynapseAdmin.Interfaces.Gateways;
+namespace SynapseAdmin.Gateways.Interfaces;
 
 /// <summary>
 /// Defines the core contract for interacting with a Matrix server.

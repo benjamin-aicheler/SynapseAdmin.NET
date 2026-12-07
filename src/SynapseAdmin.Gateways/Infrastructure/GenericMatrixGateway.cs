@@ -3,7 +3,7 @@ using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Gateways.Models.Requests;
 
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// A generic implementation of the Matrix gateway for non-Synapse servers.

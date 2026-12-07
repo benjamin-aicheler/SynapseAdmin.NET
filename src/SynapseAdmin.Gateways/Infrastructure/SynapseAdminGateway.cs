@@ -5,9 +5,9 @@ using SynapseAdmin.Gateways.Models.Requests;
 using System.Text;
 using System.Text.Json;
 using ArcaneLibs.Extensions;
-using SynapseAdmin.Infrastructure.Serialization;
+using SynapseAdmin.Gateways.Infrastructure.Serialization;
 
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// The Synapse Admin API contract (ADR 0006): every request follows the Synapse Admin API reference. Serves Synapse and

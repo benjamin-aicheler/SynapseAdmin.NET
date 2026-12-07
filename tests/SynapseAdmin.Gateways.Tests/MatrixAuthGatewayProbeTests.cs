@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 

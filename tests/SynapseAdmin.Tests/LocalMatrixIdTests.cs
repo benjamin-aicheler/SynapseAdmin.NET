@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Infrastructure.Helpers;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;

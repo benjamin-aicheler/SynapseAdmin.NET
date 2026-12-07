@@ -3,7 +3,7 @@ using System.Resources;
 using MudBlazor;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Resources;
 using SynapseAdmin.Tests.Components;

@@ -10,7 +10,7 @@ using SynapseAdmin.Extensions.Mapping;
 using SynapseAdmin.Infrastructure.Helpers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;
 

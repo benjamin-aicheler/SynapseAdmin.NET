@@ -1,5 +1,5 @@
 using System.Text.Json;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 

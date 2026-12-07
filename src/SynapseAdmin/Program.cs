@@ -15,7 +15,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Infrastructure.DataProtection;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Infrastructure.Security;
 using SynapseAdmin.Infrastructure.Helpers;
 using Microsoft.AspNetCore.Components.Server.Circuits;

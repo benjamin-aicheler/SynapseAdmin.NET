@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>Registers the gateway's services; the only registration an app needs to reach a homeserver.</summary>
 public static class GatewayServiceCollectionExtensions
