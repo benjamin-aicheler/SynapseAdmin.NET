@@ -112,7 +112,7 @@ internal sealed class TuwunelAdminGateway(
     /// Tuwunel ignores <c>order_by</c> and always sorts users by user ID, so any other key would return a different
     /// order than requested: only <c>name</c> is sent. Its <c>creation_ts</c> of 0 is reported as unknown.
     /// </summary>
-    public override async Task<SynapseAdminUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         if (!string.Equals(orderBy, "name", StringComparison.Ordinal))
         {
@@ -128,7 +128,7 @@ internal sealed class TuwunelAdminGateway(
         return result;
     }
 
-    public override async Task<SynapseAdminUserListResult.SynapseAdminUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
     {
         var user = await base.GetUserDetailsAsync(userId, cancellationToken);
         if (user != null)
@@ -146,7 +146,7 @@ internal sealed class TuwunelAdminGateway(
     /// which is how Tuwunel marks an account as active, so it reactivates a deactivated account that Synapse leaves
     /// deactivated: the account is read first, and the reset refused if it is deactivated.
     /// </summary>
-    public override async Task ResetPasswordAsync(string userId, SynapseAdminResetPasswordRequest request, CancellationToken cancellationToken = default)
+    public override async Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default)
     {
         if (string.Equals(userId, UserId, StringComparison.Ordinal))
         {
@@ -162,7 +162,7 @@ internal sealed class TuwunelAdminGateway(
     }
 
     /// <summary>Tuwunel stores no creation time and sends 0 for it, which would show as 1970.</summary>
-    private static void ClearUnknownCreationTs(SynapseAdminUserListResult.SynapseAdminUserListResultUser user)
+    private static void ClearUnknownCreationTs(GatewayUserListResult.GatewayUserListResultUser user)
     {
         if (user.CreationTs == 0)
         {
@@ -176,11 +176,11 @@ internal sealed class TuwunelAdminGateway(
     // (ADR 0006, #600).
 
     /// <summary>Refused (#600): Tuwunel can select other events than Synapse for the same request.</summary>
-    public override Task<SynapseAdminUserRedactResponse?> RedactUserEventsAsync(string userId, SynapseAdminUserRedactRequest request, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayUserRedactResponse?> RedactUserEventsAsync(string userId, GatewayUserRedactRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused (#600), with the redaction: its <c>complete</c> doesn't describe Synapse's selection.</summary>
-    public override Task<SynapseAdminUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     // Tuwunel 1.8.2 and 2.0.0 serve both room recovery endpoints, with differences (#587, SPEC.md §10). Make room
@@ -314,15 +314,15 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no account validity.</summary>
-    public override Task<SynapseAdminAccountValidityResponse?> RenewAccountValidityAsync(SynapseAdminAccountValidityRequest request, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's feature flags are server-wide, not per user.</summary>
-    public override Task<SynapseAdminExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's feature flags are server-wide, not per user.</summary>
-    public override Task SetUserExperimentalFeaturesAsync(string userId, SynapseAdminExperimentalFeaturesRequest request, CancellationToken cancellationToken = default) =>
+    public override Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's database (RocksDB) has no background updates.</summary>

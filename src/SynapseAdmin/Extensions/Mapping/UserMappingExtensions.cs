@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class UserMappingExtensions
 {
-    public static UserListViewModel ToViewModel(this SynapseAdminUserListResult.SynapseAdminUserListResultUser user)
+    public static UserListViewModel ToViewModel(this GatewayUserListResult.GatewayUserListResultUser user)
     {
         return new UserListViewModel
         {
@@ -21,12 +21,12 @@ public static class UserMappingExtensions
         };
     }
 
-    public static List<UserListViewModel> ToViewModels(this IEnumerable<SynapseAdminUserListResult.SynapseAdminUserListResultUser> users)
+    public static List<UserListViewModel> ToViewModels(this IEnumerable<GatewayUserListResult.GatewayUserListResultUser> users)
     {
         return users.Select(ToViewModel).ToList();
     }
 
-    public static UserDetailViewModel ToDetailViewModel(this SynapseAdminUserListResult.SynapseAdminUserListResultUser user)
+    public static UserDetailViewModel ToDetailViewModel(this GatewayUserListResult.GatewayUserListResultUser user)
     {
         return new UserDetailViewModel
         {
@@ -72,7 +72,7 @@ public static class UserMappingExtensions
         };
     }
 
-    public static List<UserMembershipViewModel> ToViewModels(this SynapseAdminUserMembershipsResponse response)
+    public static List<UserMembershipViewModel> ToViewModels(this GatewayUserMembershipsResponse response)
     {
         return response.Memberships.Select(kvp => new UserMembershipViewModel
         {
@@ -87,7 +87,7 @@ public static class UserMappingExtensions
     /// of failed redactions is copied: their event IDs and error texts, and the error of a failed redaction, go only
     /// to the log.
     /// </summary>
-    public static UserRedactionStatusViewModel ToViewModel(this SynapseAdminUserRedactStatusResponse status, string redactId) => new()
+    public static UserRedactionStatusViewModel ToViewModel(this GatewayUserRedactStatusResponse status, string redactId) => new()
     {
         RedactId = redactId,
         State = status.Status switch

@@ -45,7 +45,7 @@ public sealed class UserRedactionServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(UserId, args[0]);
-                Assert.IsType<SynapseAdminUserRedactRequest>(args[1]);
+                Assert.IsType<GatewayUserRedactRequest>(args[1]);
                 Assert.Equal(ct, args[2]);
             },
             "ErrorRedactingUserEvents", "Error starting the redaction of events of user {UserId}",

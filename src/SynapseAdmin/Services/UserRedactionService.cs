@@ -55,7 +55,7 @@ public class UserRedactionService(IMatrixSessionService sessionService, ILogger<
                     return OperationResult<string>.Failure(L["UserRedactionInvalidLimit"], Severity.Warning);
                 }
 
-                var gatewayRequest = new SynapseAdminUserRedactRequest
+                var gatewayRequest = new GatewayUserRedactRequest
                 {
                     Rooms = rooms,
                     Reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason,

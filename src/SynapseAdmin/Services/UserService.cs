@@ -74,7 +74,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
                     }
                 }
 
-                async Task<SynapseAdminExperimentalFeaturesResponse?> FetchExperimentalFeaturesSafeAsync()
+                async Task<GatewayExperimentalFeaturesResponse?> FetchExperimentalFeaturesSafeAsync()
                 {
                     try
                     {
@@ -332,7 +332,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
                     return OperationResult.Failure(L["UserAlreadyExists", model.UserId], Severity.Warning);
                 }
 
-                var req = new SynapseAdminUserUpsertRequest
+                var req = new GatewayUserUpsertRequest
                 {
                     Password = model.Password,
                     DisplayName = model.DisplayName,
@@ -353,7 +353,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
         var failureKey = locked ? "ErrorLockingUser" : "ErrorUnlockingUser";
         return sessionService.RunGatewayCallAsync(L, failureKey,
             ex => logger.LogError(ex, "Error setting the lock state of user {UserId} (locked: {Locked})", userId.SanitizeForLogging(), locked),
-            gateway => EditExistingUserAsync(gateway, userId, new SynapseAdminUserUpsertRequest { Locked = locked }, failureKey, token,
+            gateway => EditExistingUserAsync(gateway, userId, new GatewayUserUpsertRequest { Locked = locked }, failureKey, token,
                 () =>
                 {
                     logger.LogInformation("Successfully set the lock state of user {UserId} (locked: {Locked})", userId.SanitizeForLogging(), locked);
@@ -366,7 +366,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
         var failureKey = admin ? "ErrorGrantingAdmin" : "ErrorRevokingAdmin";
         return sessionService.RunGatewayCallAsync(L, failureKey,
             ex => logger.LogError(ex, "Error setting the server admin state of user {UserId} (admin: {Admin})", userId.SanitizeForLogging(), admin),
-            gateway => EditExistingUserAsync(gateway, userId, new SynapseAdminUserUpsertRequest { Admin = admin }, failureKey, token,
+            gateway => EditExistingUserAsync(gateway, userId, new GatewayUserUpsertRequest { Admin = admin }, failureKey, token,
                 () =>
                 {
                     logger.LogInformation("Successfully set the server admin state of user {UserId} (admin: {Admin})", userId.SanitizeForLogging(), admin);
@@ -379,9 +379,9 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
     /// account the homeserver knows: the mirror of <see cref="CreateUserAsync"/>'s check (#584). The request carries
     /// only the fields the edit changes; the PUT leaves every omitted field, <c>admin</c> included, unchanged.
     /// </summary>
-    private async Task<OperationResult> EditExistingUserAsync(IMatrixGateway gateway, string userId, SynapseAdminUserUpsertRequest request,
+    private async Task<OperationResult> EditExistingUserAsync(IMatrixGateway gateway, string userId, GatewayUserUpsertRequest request,
         string failureKey, CancellationToken token, Func<OperationResult> onSuccess,
-        Func<SynapseAdminUserListResult.SynapseAdminUserListResultUser, OperationResult?>? refuse = null)
+        Func<GatewayUserListResult.GatewayUserListResultUser, OperationResult?>? refuse = null)
     {
         var current = await gateway.GetUserDetailsAsync(userId, token);
         if (current == null)
@@ -403,7 +403,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
             ex => logger.LogError(ex, "Error resetting the password of user {UserId} (logout devices: {LogoutDevices})", userId.SanitizeForLogging(), logoutDevices),
             async gateway =>
             {
-                await gateway.ResetPasswordAsync(userId, new SynapseAdminResetPasswordRequest { NewPassword = newPassword, LogoutDevices = logoutDevices }, token);
+                await gateway.ResetPasswordAsync(userId, new GatewayResetPasswordRequest { NewPassword = newPassword, LogoutDevices = logoutDevices }, token);
                 logger.LogInformation("Successfully reset the password of user {UserId} (logout devices: {LogoutDevices})", userId.SanitizeForLogging(), logoutDevices);
                 return OperationResult.Ok(L["PasswordResetSuccessfully"]);
             });
@@ -414,7 +414,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
         var withPassword = password != null;
         return sessionService.RunGatewayCallAsync(L, "ErrorReactivatingUser",
             ex => logger.LogError(ex, "Error reactivating user {UserId} (with password: {WithPassword})", userId.SanitizeForLogging(), withPassword),
-            gateway => EditExistingUserAsync(gateway, userId, new SynapseAdminUserUpsertRequest { Deactivated = false, Password = password },
+            gateway => EditExistingUserAsync(gateway, userId, new GatewayUserUpsertRequest { Deactivated = false, Password = password },
                 "ErrorReactivatingUser", token,
                 () =>
                 {
@@ -440,7 +440,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
 
         // The display name itself isn't logged, only which fields the edit changes.
         var displayNameChanged = changes.DisplayName != null;
-        var request = new SynapseAdminUserUpsertRequest
+        var request = new GatewayUserUpsertRequest
         {
             DisplayName = changes.DisplayName,
             AvatarUrl = changes.RemoveAvatar ? "" : null
@@ -509,7 +509,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
             ex => logger.LogError(ex, "Error updating experimental features for user {UserId}", userId.SanitizeForLogging()),
             async gateway =>
             {
-                var req = new SynapseAdminExperimentalFeaturesRequest
+                var req = new GatewayExperimentalFeaturesRequest
                 {
                     Features = features
                 };
@@ -523,7 +523,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
             ex => logger.LogError(ex, "Error renewing account validity for user {UserId}", model.UserId.SanitizeForLogging()),
             async gateway =>
             {
-                var req = new SynapseAdminAccountValidityRequest
+                var req = new GatewayAccountValidityRequest
                 {
                     UserId = model.UserId,
                     ExpirationTs = model.ExpirationTs,

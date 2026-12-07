@@ -7,15 +7,15 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 /// device without a name. Tuwunel (1.8.2, 2.0.0) never sends <c>last_seen_user_agent</c>, and sends <c>dehydrated</c>
 /// only for a user who has a dehydrated device.
 /// </summary>
-public class SynapseAdminUserDeviceListResult
+public class GatewayUserDeviceListResult
 {
     [JsonPropertyName("devices")]
-    public List<SynapseAdminUserDevice> Devices { get; set; } = [];
+    public List<GatewayUserDevice> Devices { get; set; } = [];
 
     [JsonPropertyName("total")]
     public int Total { get; set; }
 
-    public class SynapseAdminUserDevice
+    public class GatewayUserDevice
     {
         [JsonPropertyName("device_id")]
         public string DeviceId { get; set; } = string.Empty;

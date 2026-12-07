@@ -1641,7 +1641,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     [Fact]
     public void UserUpsertRequest_DeclaresOnlyDocumentedParameters()
     {
-        var names = typeof(SynapseAdminUserUpsertRequest).GetProperties()
+        var names = typeof(GatewayUserUpsertRequest).GetProperties()
             .Select(p => p.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonPropertyNameAttribute), false)
                 .Cast<System.Text.Json.Serialization.JsonPropertyNameAttribute>().Single().Name);
 
@@ -1658,7 +1658,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com" }, statusCode: 201);
 
         await _gateway.UpdateUserAsync("@alice:example.com",
-            new SynapseAdminUserUpsertRequest { Password = "pw", DisplayName = "Al", Admin = true, Deactivated = false });
+            new GatewayUserUpsertRequest { Password = "pw", DisplayName = "Al", Admin = true, Deactivated = false });
 
         var request = Assert.Single(_homeserver.Requests);
         Assert.Equal(("PUT", "/_synapse/admin/v2/users/%40alice%3aexample.com"), (request.Method, request.Target));
@@ -1674,7 +1674,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     {
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com" });
 
-        await _gateway.UpdateUserAsync("@alice:example.com", new SynapseAdminUserUpsertRequest { DisplayName = "", AvatarUrl = "" });
+        await _gateway.UpdateUserAsync("@alice:example.com", new GatewayUserUpsertRequest { DisplayName = "", AvatarUrl = "" });
 
         Assert.Equal("""{"displayname":"","avatar_url":""}""", Assert.Single(_homeserver.Requests).Body);
     }
@@ -1752,7 +1752,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         ["ShadowBan"] = (g, ct) => g.SetUserShadowBannedAsync("@alice:example.com", true, ct),
         ["LiftShadowBan"] = (g, ct) => g.SetUserShadowBannedAsync("@alice:example.com", false, ct),
         ["ResetPassword"] = (g, ct) => g.ResetPasswordAsync("@alice:example.com",
-            new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = false }, ct),
+            new GatewayResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = false }, ct),
     };
 
     public static TheoryData<string> UserStateMethodNames => new(UserStateMethods.Keys);
@@ -1805,7 +1805,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { });
 
         await _gateway.ResetPasswordAsync("@alice:example.com",
-            new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
+            new GatewayResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
 
         Assert.Equal(
             new CapturedRequest("POST", ResetPasswordTarget, "application/json; charset=utf-8",
@@ -1835,7 +1835,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = await CreateTuwunelGatewaySignedInAsAsync("@alice:example.com");
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.ResetPasswordAsync(
-            "@alice:example.com", new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices }));
+            "@alice:example.com", new GatewayResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.ResetPasswordAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);
@@ -1849,7 +1849,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com", deactivated = true });
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.ResetPasswordAsync(
-            "@alice:example.com", new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = true }));
+            "@alice:example.com", new GatewayResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = true }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.ResetPasswordAsync), error.Operation);
         Assert.Equal([("GET", "/_synapse/admin/v2/users/%40alice%3aexample.com")], _homeserver.Requests.Select(r => (r.Method, r.Target)));
@@ -1864,7 +1864,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com", deactivated = false });
 
         await gateway.ResetPasswordAsync("@alice:example.com",
-            new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
+            new GatewayResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
 
         Assert.Equal(
             [
@@ -1919,10 +1919,10 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         [nameof(SynapseAdminGateway.DeleteEventReportAsync)] = g => g.DeleteEventReportAsync("1"),
         [nameof(SynapseAdminGateway.GetEventReportDetailsAsync)] = g => g.GetEventReportDetailsAsync("1"),
         [nameof(SynapseAdminGateway.RenewAccountValidityAsync)] = g => g.RenewAccountValidityAsync(
-            new SynapseAdminAccountValidityRequest { UserId = "@alice:example.com" }),
+            new GatewayAccountValidityRequest { UserId = "@alice:example.com" }),
         [nameof(SynapseAdminGateway.GetUserExperimentalFeaturesAsync)] = g => g.GetUserExperimentalFeaturesAsync("@alice:example.com"),
         [nameof(SynapseAdminGateway.SetUserExperimentalFeaturesAsync)] = g => g.SetUserExperimentalFeaturesAsync("@alice:example.com",
-            new SynapseAdminExperimentalFeaturesRequest()),
+            new GatewayExperimentalFeaturesRequest()),
         [nameof(SynapseAdminGateway.GetBackgroundUpdatesStatusAsync)] = g => g.GetBackgroundUpdatesStatusAsync(),
         [nameof(SynapseAdminGateway.SetBackgroundUpdatesEnabledAsync)] = g => g.SetBackgroundUpdatesEnabledAsync(false),
         [nameof(SynapseAdminGateway.StartBackgroundUpdatesJobAsync)] = g => g.StartBackgroundUpdatesJobAsync("populate_stats_process_rooms"),
@@ -2080,7 +2080,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "PUT";
         _homeserver.Respond = () => Results.Json(new { });
 
-        await _gateway.RenameUserDeviceAsync("@alice:example.com", deviceId, new SynapseAdminDeviceUpdateRequest { DisplayName = "Work phone" });
+        await _gateway.RenameUserDeviceAsync("@alice:example.com", deviceId, new GatewayDeviceUpdateRequest { DisplayName = "Work phone" });
 
         Assert.Equal(
             new CapturedRequest("PUT", $"{UserDevicesTarget}/{encodedDeviceId}", "application/json; charset=utf-8",
@@ -2094,7 +2094,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { });
 
-        await _gateway.DeleteUserDevicesAsync("@alice:example.com", new SynapseAdminDeleteDevicesRequest { Devices = ["QBUAZIFURK", "my phone"] });
+        await _gateway.DeleteUserDevicesAsync("@alice:example.com", new GatewayDeleteDevicesRequest { Devices = ["QBUAZIFURK", "my phone"] });
 
         Assert.Equal(
             new CapturedRequest("POST", "/_synapse/admin/v2/users/%40alice%3aexample.com/delete_devices", "application/json; charset=utf-8",
@@ -2125,9 +2125,9 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     {
         [nameof(SynapseAdminGateway.GetUserDevicesAsync)] = (g, ct) => g.GetUserDevicesAsync("@alice:example.com", ct),
         [nameof(SynapseAdminGateway.RenameUserDeviceAsync)] = (g, ct) => g.RenameUserDeviceAsync("@alice:example.com", "QBUAZIFURK",
-            new SynapseAdminDeviceUpdateRequest { DisplayName = "Work phone" }, ct),
+            new GatewayDeviceUpdateRequest { DisplayName = "Work phone" }, ct),
         [nameof(SynapseAdminGateway.DeleteUserDevicesAsync)] = (g, ct) => g.DeleteUserDevicesAsync("@alice:example.com",
-            new SynapseAdminDeleteDevicesRequest { Devices = ["QBUAZIFURK"] }, ct),
+            new GatewayDeleteDevicesRequest { Devices = ["QBUAZIFURK"] }, ct),
         [nameof(SynapseAdminGateway.GetUserWhoisAsync)] = (g, ct) => g.GetUserWhoisAsync("@alice:example.com", ct),
     };
 
@@ -2269,7 +2269,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
 
     private const string RedactTarget = "/_synapse/admin/v1/user/%40alice%3aexample.com/redact";
 
-    private static SynapseAdminUserRedactRequest RedactInUserRooms() =>
+    private static GatewayUserRedactRequest RedactInUserRooms() =>
         new() { Rooms = [], Limit = 1000, UseAdmin = false };
 
     /// <summary>
@@ -2296,7 +2296,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { redact_id = "redact-2" });
 
-        await _gateway.RedactUserEventsAsync("@alice:example.com", new SynapseAdminUserRedactRequest
+        await _gateway.RedactUserEventsAsync("@alice:example.com", new GatewayUserRedactRequest
         {
             Rooms = ["!a:example.com", "!b:example.com"],
             Reason = "spam",

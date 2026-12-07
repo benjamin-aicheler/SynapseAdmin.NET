@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminUserListResult
+public class GatewayUserListResult
 {
     [JsonPropertyName("offset")]
     public int Offset { get; set; }
@@ -14,9 +14,9 @@ public class SynapseAdminUserListResult
     public string? NextToken { get; set; }
 
     [JsonPropertyName("users")]
-    public List<SynapseAdminUserListResultUser> Users { get; set; } = [];
+    public List<GatewayUserListResultUser> Users { get; set; } = [];
 
-    public class SynapseAdminUserListResultUser
+    public class GatewayUserListResultUser
     {
         [JsonPropertyName("name")]
         public string Name { get; set; } = null!;

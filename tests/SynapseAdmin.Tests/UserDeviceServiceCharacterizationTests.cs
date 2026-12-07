@@ -12,7 +12,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using Device = SynapseAdmin.Gateways.Models.Responses.SynapseAdminUserDeviceListResult.SynapseAdminUserDevice;
+using Device = SynapseAdmin.Gateways.Models.Responses.GatewayUserDeviceListResult.GatewayUserDevice;
 
 namespace SynapseAdmin.Tests;
 
@@ -61,7 +61,7 @@ public sealed class UserDeviceServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal((UserId, DeviceId), (args[0], args[1]));
-                Assert.Equal(DeviceName, Assert.IsType<SynapseAdminDeviceUpdateRequest>(args[2]).DisplayName);
+                Assert.Equal(DeviceName, Assert.IsType<GatewayDeviceUpdateRequest>(args[2]).DisplayName);
                 Assert.Equal(ct, args[3]);
             },
             "ErrorRenamingDevice", "Error renaming device {DeviceId} of user {UserId}",
@@ -72,7 +72,7 @@ public sealed class UserDeviceServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(UserId, args[0]);
-                Assert.Equal(DeviceIds, Assert.IsType<SynapseAdminDeleteDevicesRequest>(args[1]).Devices);
+                Assert.Equal(DeviceIds, Assert.IsType<GatewayDeleteDevicesRequest>(args[1]).Devices);
                 Assert.Equal(ct, args[2]);
             },
             "ErrorDeletingDevices", "Error deleting devices {DeviceIds} of user {UserId}",
@@ -196,7 +196,7 @@ public sealed class UserDeviceServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Devices_MapsTheAnswer_WithoutLoggingPersonalData()
     {
-        var gateway = Gateway(s => s.On("GetUserDevicesAsync", _ => Task.FromResult<SynapseAdminUserDeviceListResult?>(new()
+        var gateway = Gateway(s => s.On("GetUserDevicesAsync", _ => Task.FromResult<GatewayUserDeviceListResult?>(new()
         {
             Devices = [new Device { DeviceId = DeviceId, DisplayName = DeviceName, LastSeenIp = Ip, LastSeenUserAgent = UserAgent, LastSeenTs = 1000 }],
             Total = 1
@@ -212,7 +212,7 @@ public sealed class UserDeviceServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Connections_MapsTheAnswer()
     {
-        var gateway = Gateway(s => s.On("GetUserWhoisAsync", _ => Task.FromResult<SynapseAdminWhoisResponse?>(new()
+        var gateway = Gateway(s => s.On("GetUserWhoisAsync", _ => Task.FromResult<GatewayWhoisResponse?>(new()
         {
             Devices = new() { [""] = new() { Sessions = [new() { Connections = [new() { Ip = Ip, UserAgent = UserAgent, LastSeen = 1000 }] }] } }
         })));
