@@ -1,6 +1,6 @@
 using SynapseAdmin.Models.ViewModels;
-using SynapseAdmin.Models.Responses;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Extensions.Mapping;
 using SynapseAdmin.Infrastructure.Helpers;

@@ -3,14 +3,14 @@ using MudBlazor;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using Xunit;
-using Device = SynapseAdmin.Models.Responses.SynapseAdminUserDeviceListResult.SynapseAdminUserDevice;
+using Device = SynapseAdmin.Gateways.Models.Responses.SynapseAdminUserDeviceListResult.SynapseAdminUserDevice;
 
 namespace SynapseAdmin.Tests;
 

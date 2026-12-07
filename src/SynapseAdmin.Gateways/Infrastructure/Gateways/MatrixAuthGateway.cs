@@ -10,7 +10,7 @@ using LibMatrix.Services;
 using Microsoft.Extensions.Caching.Memory;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 
 namespace SynapseAdmin.Infrastructure.Gateways;
 

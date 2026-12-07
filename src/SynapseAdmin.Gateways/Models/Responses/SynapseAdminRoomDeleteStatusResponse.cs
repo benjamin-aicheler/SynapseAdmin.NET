@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// The status of one room deletion job, from <c>/_synapse/admin/v2/rooms/delete_status/{deleteId}</c> or as an entry of

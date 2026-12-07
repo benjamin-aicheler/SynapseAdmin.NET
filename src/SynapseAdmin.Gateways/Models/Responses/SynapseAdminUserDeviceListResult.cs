@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// Answer to <c>GET /_synapse/admin/v2/users/{userId}/devices</c> (#598). Synapse leaves <c>display_name</c> out for a

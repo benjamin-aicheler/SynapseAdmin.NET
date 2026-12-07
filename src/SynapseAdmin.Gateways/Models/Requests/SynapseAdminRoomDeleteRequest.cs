@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// The body of <c>DELETE /_synapse/admin/v2/rooms/{roomId}</c>. The Admin API documents <c>new_room_user_id</c>,

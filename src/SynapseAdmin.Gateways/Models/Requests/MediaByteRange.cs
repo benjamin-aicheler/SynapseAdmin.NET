@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// A single HTTP byte range (RFC 9110, section 14.1.2), forwarded to the homeserver when media is downloaded.

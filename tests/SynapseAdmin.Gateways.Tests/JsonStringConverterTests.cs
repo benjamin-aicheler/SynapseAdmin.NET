@@ -1,6 +1,6 @@
 using System.Text.Json;
 using SynapseAdmin.Infrastructure.Serialization;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

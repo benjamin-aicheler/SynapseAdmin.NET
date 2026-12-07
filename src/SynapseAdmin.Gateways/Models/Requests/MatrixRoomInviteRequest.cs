@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// The body of the Client-Server <c>POST /_matrix/client/v3/rooms/{roomId}/invite</c>, which the Tuwunel gateway sends

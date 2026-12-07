@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// Body of <c>POST /_synapse/admin/v1/users/{userId}/login</c>. Synapse reads the expiry only from the body, as an

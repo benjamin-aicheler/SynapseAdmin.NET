@@ -12,8 +12,8 @@ public class AppBoundaryTests
     [
         "SynapseAdmin.Infrastructure.Gateways",
         "SynapseAdmin.Interfaces.Gateways",
-        "SynapseAdmin.Models.Requests",
-        "SynapseAdmin.Models.Responses",
+        "SynapseAdmin.Gateways.Models.Requests",
+        "SynapseAdmin.Gateways.Models.Responses",
     ];
 
     private static readonly string[] SdkAssemblies = ["LibMatrix", "LibMatrix.EventTypes", "ArcaneLibs"];

@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// Policy-validated homeserver endpoints produced by discovery.

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// The answer of <c>GET /_synapse/admin/v1/rooms/{roomId}/hierarchy</c> (#588). The first page starts with the requested

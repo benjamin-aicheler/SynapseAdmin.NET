@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// The answer of <c>GET /_synapse/admin/v1/event_reports/{reportId}</c> (#588): the list entry's fields and the reported

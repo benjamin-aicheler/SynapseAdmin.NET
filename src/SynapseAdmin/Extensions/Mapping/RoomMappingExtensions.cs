@@ -1,6 +1,6 @@
 using System.Text.Json;
 using SynapseAdmin.Models.ViewModels;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 
 namespace SynapseAdmin.Extensions.Mapping;
 

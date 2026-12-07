@@ -1,4 +1,4 @@
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 
 namespace SynapseAdmin.Interfaces.Gateways;
 

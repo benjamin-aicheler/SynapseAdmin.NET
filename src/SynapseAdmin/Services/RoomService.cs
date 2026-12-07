@@ -11,8 +11,8 @@ using SynapseAdmin.Infrastructure.Helpers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 
 namespace SynapseAdmin.Services;
 

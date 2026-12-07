@@ -26,8 +26,6 @@ public class GatewayNamingTests
         "SynapseAdmin.Interfaces",
         "SynapseAdmin.Interfaces.Gateways",
         "SynapseAdmin.Models",
-        "SynapseAdmin.Models.Requests",
-        "SynapseAdmin.Models.Responses",
     ];
 
     private static readonly string[] PendingDtoNames =
