@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [3.3] Review of the phase 3 PR (`ai/feature/gateway-naming-ns-dto`) – owner
+- [ ] [4.3] Review of the phase 4 PR (`ai/feature/gateway-naming-ns-infra`) – owner
 
 ## ⏭️ Next Up
 
@@ -45,7 +45,7 @@ Branch `ai/feature/gateway-naming-ns-dto`. Dry run: 128 files, 155 insertions, 1
 
 - [x] [3.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
 - [x] [3.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
-- [ ] [3.3] One commit, push, PR into `feature/gateway-naming`, review
+- [x] [3.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
 
@@ -184,8 +184,8 @@ Branch `ai/feature/gateway-naming-ns-dto`. Dry run: 128 files, 155 insertions, 1
 
 Branch `ai/feature/gateway-naming-ns-infra`. Dry run: 77 files, 96 insertions, 99 deletions.
 
-- [ ] [4.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
-- [ ] [4.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
+- [x] [4.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
+- [x] [4.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
 - [ ] [4.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
@@ -775,7 +775,8 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 - [x] 2026-12-07 – [0] Plan and dry run (PLAN.md §10), merged (#659)
 - [x] 2026-12-07 – [1] Skipped: no CI trigger for the integration branch (owner)
 - [x] 2026-12-07 – [2] `GatewayNamingTests` added; build 0 errors, tests 564 + 1,985 pass; merged (#660)
-- [x] 2026-12-07 – [3.1–3.2] DTO namespaces moved by script; 128 files, identical to the list; build 0 errors, tests 564 + 1,985 pass
+- [x] 2026-12-07 – [3] DTO namespaces moved by script; 128 files, identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#661)
+- [x] 2026-12-07 – [4.1–4.2] Gateway and interface folders up one level, namespaces moved by script; 77 files (12 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass
 
 ## Definition of Done (applies to every task)
 

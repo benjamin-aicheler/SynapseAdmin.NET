@@ -5,7 +5,7 @@ using Microsoft.Extensions.Localization;
 using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;

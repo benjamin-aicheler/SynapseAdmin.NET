@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Caching.Memory;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;

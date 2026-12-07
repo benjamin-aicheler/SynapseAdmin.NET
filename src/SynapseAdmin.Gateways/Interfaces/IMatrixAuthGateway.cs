@@ -1,6 +1,6 @@
 using SynapseAdmin.Gateways.Models.Responses;
 
-namespace SynapseAdmin.Interfaces.Gateways;
+namespace SynapseAdmin.Gateways.Interfaces;
 
 /// <summary>
 /// Defines the contract for unauthenticated Matrix operations like login and homeserver resolution.

@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

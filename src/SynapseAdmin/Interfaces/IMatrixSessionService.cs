@@ -1,5 +1,5 @@
 using SynapseAdmin.Models;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 
 namespace SynapseAdmin.Interfaces;
 

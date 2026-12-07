@@ -10,8 +10,8 @@ public class AppBoundaryTests
 {
     private static readonly string[] GatewayNamespaces =
     [
-        "SynapseAdmin.Infrastructure.Gateways",
-        "SynapseAdmin.Interfaces.Gateways",
+        "SynapseAdmin.Gateways.Infrastructure",
+        "SynapseAdmin.Gateways.Interfaces",
         "SynapseAdmin.Gateways.Models.Requests",
         "SynapseAdmin.Gateways.Models.Responses",
     ];

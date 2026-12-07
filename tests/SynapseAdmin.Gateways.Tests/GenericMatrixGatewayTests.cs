@@ -1,7 +1,7 @@
 using System.Reflection;
 using LibMatrix.Homeservers;
 using LibMatrix.Services;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Models;
 using Xunit;
 

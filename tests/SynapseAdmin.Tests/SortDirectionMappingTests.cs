@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using MudBlazor;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;

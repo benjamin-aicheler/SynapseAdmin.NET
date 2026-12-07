@@ -2,7 +2,7 @@ using System.Reflection;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Infrastructure.Helpers;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using Xunit;

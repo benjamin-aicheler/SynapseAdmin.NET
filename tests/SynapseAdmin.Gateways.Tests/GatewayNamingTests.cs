@@ -1,6 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -20,11 +20,8 @@ public class GatewayNamingTests
     private static readonly string[] PendingNamespaces =
     [
         "SynapseAdmin.Extensions",
-        "SynapseAdmin.Infrastructure.Gateways",
         "SynapseAdmin.Infrastructure.Helpers",
-        "SynapseAdmin.Infrastructure.Serialization",
         "SynapseAdmin.Interfaces",
-        "SynapseAdmin.Interfaces.Gateways",
         "SynapseAdmin.Models",
     ];
 

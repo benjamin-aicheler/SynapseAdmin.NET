@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;

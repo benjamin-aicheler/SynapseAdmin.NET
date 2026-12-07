@@ -1,7 +1,7 @@
 using MudBlazor;
 using Microsoft.Extensions.Localization;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Resources;
 

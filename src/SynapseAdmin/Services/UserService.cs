@@ -5,7 +5,7 @@ using SynapseAdmin.Extensions;
 using SynapseAdmin.Extensions.Mapping;
 using SynapseAdmin.Infrastructure.Helpers;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Resources;
 using Microsoft.Extensions.Localization;

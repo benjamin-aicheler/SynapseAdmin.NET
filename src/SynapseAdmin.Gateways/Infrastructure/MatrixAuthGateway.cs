@@ -8,11 +8,11 @@ using LibMatrix;
 using LibMatrix.Homeservers;
 using LibMatrix.Services;
 using Microsoft.Extensions.Caching.Memory;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Responses;
 
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// Implementation of IMatrixAuthGateway. Centralizes unauthenticated "wire-level" entry points.

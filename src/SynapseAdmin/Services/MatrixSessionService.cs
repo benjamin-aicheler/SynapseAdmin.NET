@@ -3,8 +3,8 @@ using SynapseAdmin.Models;
 using SynapseAdmin.Resources;
 using Microsoft.Extensions.Localization;
 using SynapseAdmin.Extensions;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Infrastructure;
 
 namespace SynapseAdmin.Services;
 

@@ -1,6 +1,6 @@
 using SynapseAdmin.Gateways.Models.Responses;
 
-namespace SynapseAdmin.Interfaces.Gateways;
+namespace SynapseAdmin.Gateways.Interfaces;
 
 /// <summary>
 /// Policy-checked wire client for the unauthenticated part of the Matrix flow: homeserver discovery

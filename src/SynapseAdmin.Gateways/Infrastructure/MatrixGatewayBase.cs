@@ -6,11 +6,11 @@ using ArcaneLibs.Extensions;
 using LibMatrix.Homeservers;
 using LibMatrix.RoomTypes;
 using LibMatrix.StructuredData;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Gateways.Models.Requests;
 
-namespace SynapseAdmin.Infrastructure.Gateways;
+namespace SynapseAdmin.Gateways.Infrastructure;
 
 /// <summary>
 /// Provides a base implementation for standard Matrix Client-Server API calls.
