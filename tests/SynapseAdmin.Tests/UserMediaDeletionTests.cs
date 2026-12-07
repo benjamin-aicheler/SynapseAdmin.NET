@@ -34,9 +34,9 @@ public sealed class UserMediaDeletionTests
         {
             var count = calls < perRequest.Length ? perRequest[calls] : 0;
             calls++;
-            return Task.FromResult<SynapseAdminDeleteMediaResponse?>(new() { Total = count, DeletedMedia = Enumerable.Range(0, count).Select(i => $"m{i}").ToList() });
+            return Task.FromResult<GatewayDeleteMediaResponse?>(new() { Total = count, DeletedMedia = Enumerable.Range(0, count).Select(i => $"m{i}").ToList() });
         });
-        stub.On(nameof(IMatrixGateway.GetUserMediaAsync), _ => Task.FromResult<SynapseAdminUserMediaResult?>(new() { Total = remaining }));
+        stub.On(nameof(IMatrixGateway.GetUserMediaAsync), _ => Task.FromResult<GatewayUserMediaResult?>(new() { Total = remaining }));
         return gateway;
     }
 
@@ -174,8 +174,8 @@ public sealed class UserMediaDeletionTests
         var gateway = Stub.Create<IMatrixGateway>(out var stub);
         var calls = 0;
         stub.On(nameof(IMatrixGateway.DeleteUserMediaAsync), _ => ++calls == 1
-            ? Task.FromResult<SynapseAdminDeleteMediaResponse?>(new() { Total = 100 })
-            : Task.FromException<SynapseAdminDeleteMediaResponse?>(error));
+            ? Task.FromResult<GatewayDeleteMediaResponse?>(new() { Total = 100 })
+            : Task.FromException<GatewayDeleteMediaResponse?>(error));
 
         var result = await Run(gateway);
 

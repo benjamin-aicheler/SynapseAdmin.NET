@@ -447,7 +447,7 @@ public class MappingExtensionsTests
     [InlineData("null")]
     public async Task UserMediaPage_UserServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<SynapseAdminUserMediaResult>(json);
+        var dto = JsonSerializer.Deserialize<GatewayUserMediaResult>(json);
 
         var result = await CreateUserService(nameof(IMatrixGateway.GetUserMediaAsync), dto).GetUserMediaPageAsync("@alice:example.com", 3, 10);
 
@@ -462,7 +462,7 @@ public class MappingExtensionsTests
     [InlineData("null")]
     public async Task TopMediaUsers_UserServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<UserMediaStatisticsResponse>(json);
+        var dto = JsonSerializer.Deserialize<GatewayUserMediaStatisticsResponse>(json);
 
         var result = await CreateUserService(nameof(IMatrixGateway.GetUserMediaStatisticsAsync), dto).GetTopMediaUsersAsync();
 
@@ -487,7 +487,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMediaItemMapping_MapsAllProperties()
     {
-        var dto = JsonSerializer.Deserialize<SynapseAdminUserMediaResult>(UserMediaJson)!;
+        var dto = JsonSerializer.Deserialize<GatewayUserMediaResult>(UserMediaJson)!;
 
         AssertMapsUserMedia(dto.Media, dto.Media.Select(m => m.ToViewModel()));
     }
@@ -495,7 +495,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMediaStatisticMapping_MapsAllProperties()
     {
-        var dto = JsonSerializer.Deserialize<UserMediaStatisticsResponse>(UserMediaStatisticsJson)!;
+        var dto = JsonSerializer.Deserialize<GatewayUserMediaStatisticsResponse>(UserMediaStatisticsJson)!;
 
         AssertMapsMediaStatistics(dto.Users, dto.Users.Select(u => u.ToViewModel()));
     }
@@ -518,12 +518,12 @@ public class MappingExtensionsTests
         return new UserService(session, NullLogger<UserService>.Instance, localizer);
     }
 
-    private static void AssertMapsUserMedia(IEnumerable<SynapseAdminUserMediaResult.MediaInfo> dto, IEnumerable<UserMediaItemViewModel> vm) =>
+    private static void AssertMapsUserMedia(IEnumerable<GatewayUserMediaResult.MediaInfo> dto, IEnumerable<UserMediaItemViewModel> vm) =>
         Assert.Equal(
             dto.Select(m => (m.MediaId, m.UploadName, m.MediaType, m.MediaLength, m.CreatedTimestamp, m.QuarantinedBy, m.SafeFromQuarantine)),
             vm.Select(m => (m.MediaId, m.UploadName, m.MediaType, m.MediaLength, m.CreatedTimestamp, m.QuarantinedBy, m.SafeFromQuarantine)));
 
-    private static void AssertMapsMediaStatistics(IEnumerable<UserMediaStatisticsResponse.UserMediaStatistic> dto, IEnumerable<UserMediaStatisticsViewModel> vm) =>
+    private static void AssertMapsMediaStatistics(IEnumerable<GatewayUserMediaStatisticsResponse.UserMediaStatistic> dto, IEnumerable<UserMediaStatisticsViewModel> vm) =>
         Assert.Equal(dto.Select(u => (u.UserId, u.DisplayName, u.MediaCount, u.MediaLength)), vm.Select(u => (u.UserId, u.DisplayName, u.MediaCount, u.TotalSize)));
 
     private static void AssertMapsMemberships(Dictionary<string, string> dto, IEnumerable<UserMembershipViewModel> vm) =>

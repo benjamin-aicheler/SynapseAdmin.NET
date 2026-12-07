@@ -34,7 +34,7 @@ public class RoomGalleryNullMediaTests : DetailPageTestBase
                 new() { RoomId = RoomId, Name = "Alpha Lounge" }))
             .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<GatewayRoomMemberListResult?>(new()))
             .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<GatewayRoomStateResult?>(new()))
-            .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ => Task.FromResult<SynapseAdminRoomMediaListResult?>(null));
+            .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ => Task.FromResult<GatewayRoomMediaListResult?>(null));
         var session = Stub.Create<IMatrixSessionService>(s => s
             .On("get_Gateway", _ => gateway)
             .On("get_IsLoggedIn", _ => true));

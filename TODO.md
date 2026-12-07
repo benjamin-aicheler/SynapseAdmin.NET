@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [8.3] Review of the phase 8 PR (`ai/feature/gateway-naming-dto-rooms`) – owner
+- [ ] [9.3] Review of the phase 9 PR (`ai/feature/gateway-naming-dto-media`) – owner
 
 ## ⏭️ Next Up
 
@@ -494,7 +494,7 @@ Branch `ai/feature/gateway-naming-dto-rooms`. Dry run: 46 files, 291 insertions,
 
 - [x] [8.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
 - [x] [8.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
-- [ ] [8.3] One commit, push, PR into `feature/gateway-naming`, review
+- [x] [8.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
 
@@ -563,8 +563,8 @@ Branch `ai/feature/gateway-naming-dto-media`. Dry run: 37 files, 179 insertions,
 | `MediaDownloadStatus` | `GatewayMediaDownloadStatus` |
 | `MediaByteRange` | `GatewayMediaByteRange` |
 
-- [ ] [9.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
-- [ ] [9.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
+- [x] [9.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
+- [x] [9.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
 - [ ] [9.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
@@ -780,7 +780,8 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 - [x] 2026-12-07 – [5] Formerly shared namespaces and root namespace moved by script; 56 files, identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#663)
 - [x] 2026-12-07 – [6] Test namespaces moved by script; 34 files, identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#664)
 - [x] 2026-12-07 – [7] User DTOs renamed by script; 35 files (15 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#665)
-- [x] 2026-12-07 – [8.1–8.2] Room DTOs renamed by script; 46 files (21 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass
+- [x] 2026-12-07 – [8] Room DTOs renamed by script; 46 files (21 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#666)
+- [x] 2026-12-07 – [9.1–9.2] Media DTOs renamed by script; 37 files (7 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass
 
 ## Definition of Done (applies to every task)
 

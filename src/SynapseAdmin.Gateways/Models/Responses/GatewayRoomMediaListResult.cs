@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminRoomMediaListResult
+public class GatewayRoomMediaListResult
 {
     [JsonPropertyName("local")]
     public List<string> Local { get; set; } = [];

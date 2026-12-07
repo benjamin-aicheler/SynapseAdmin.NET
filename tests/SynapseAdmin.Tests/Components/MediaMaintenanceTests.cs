@@ -28,7 +28,7 @@ public class MediaMaintenanceTests : DetailPageTestBase
 {
     private readonly Stub _gateway;
     private Func<object?[], object?> _deleteLocalMedia = _ =>
-        Task.FromResult<SynapseAdminDeleteMediaResponse?>(new SynapseAdminDeleteMediaResponse { Total = 2, DeletedMedia = ["a", "b"] });
+        Task.FromResult<GatewayDeleteMediaResponse?>(new GatewayDeleteMediaResponse { Total = 2, DeletedMedia = ["a", "b"] });
 
     public MediaMaintenanceTests()
     {
@@ -97,7 +97,7 @@ public class MediaMaintenanceTests : DetailPageTestBase
     [Fact]
     public async Task RefusedDeletion_ShowsTheNotSupportedWarning()
     {
-        _deleteLocalMedia = _ => Task.FromException<SynapseAdminDeleteMediaResponse?>(
+        _deleteLocalMedia = _ => Task.FromException<GatewayDeleteMediaResponse?>(
             new OperationNotSupportedByHomeserverException(nameof(IMatrixGateway.DeleteLocalMediaAsync)));
         var cut = Render<MediaMaintenance>();
 

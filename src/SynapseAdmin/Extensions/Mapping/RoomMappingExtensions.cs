@@ -176,7 +176,7 @@ public static class RoomMappingExtensions
         };
     }
 
-    public static void ApplyMetadata(this RoomMediaItemViewModel vm, SynapseAdminMediaMetadataResponse.MediaInfo meta)
+    public static void ApplyMetadata(this RoomMediaItemViewModel vm, GatewayMediaMetadataResponse.MediaInfo meta)
     {
         vm.UploadName = meta.UploadName;
         vm.MediaType = meta.MediaType;

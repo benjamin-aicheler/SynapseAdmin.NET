@@ -45,7 +45,7 @@ internal sealed class TuwunelAdminGateway(
     /// Synapse keeps. It honors <c>keep_profiles</c>, but no correction in the gateway can make the selection match, so
     /// nothing is sent.
     /// </summary>
-    public override Task<SynapseAdminDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     // Room deletion is refused with both of its status reads (#559). Tuwunel (1.8.1, 2.0.0) serves the three routes with
@@ -345,7 +345,7 @@ internal sealed class TuwunelAdminGateway(
     /// Refused. Tuwunel selects cached remote media for <c>POST /_synapse/admin/v1/purge_media_cache</c> by when the file
     /// was stored instead of when it was last accessed, so it would also remove recently used media that Synapse keeps.
     /// </summary>
-    public override Task<SynapseAdminPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     private static bool IsInThePast(long? unixMs) =>

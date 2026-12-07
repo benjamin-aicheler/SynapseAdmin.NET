@@ -47,7 +47,7 @@ public static class UserMappingExtensions
         };
     }
 
-    public static UserMediaItemViewModel ToViewModel(this SynapseAdminUserMediaResult.MediaInfo media)
+    public static UserMediaItemViewModel ToViewModel(this GatewayUserMediaResult.MediaInfo media)
     {
         return new UserMediaItemViewModel
         {
@@ -61,7 +61,7 @@ public static class UserMappingExtensions
         };
     }
 
-    public static UserMediaStatisticsViewModel ToViewModel(this UserMediaStatisticsResponse.UserMediaStatistic user)
+    public static UserMediaStatisticsViewModel ToViewModel(this GatewayUserMediaStatisticsResponse.UserMediaStatistic user)
     {
         return new UserMediaStatisticsViewModel
         {

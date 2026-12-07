@@ -201,7 +201,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
                 var capReached = false;
                 while (true)
                 {
-                    SynapseAdminDeleteMediaResponse? response;
+                    GatewayDeleteMediaResponse? response;
                     try
                     {
                         token.ThrowIfCancellationRequested();

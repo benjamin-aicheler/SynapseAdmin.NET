@@ -29,29 +29,20 @@ public class GatewayNamingTests
         "MatrixEventResponse",
         "MatrixPublicRoomDirectoryResult",
         "MatrixRoomInviteRequest",
-        "MediaByteRange",
-        "MediaDownload",
-        "MediaDownloadStatus",
         "SendServerNoticeRequest",
         "SendServerNoticeResponse",
         "SynapseAdminBackgroundUpdatesEnabledResponse",
         "SynapseAdminBackgroundUpdatesStatusResponse",
-        "SynapseAdminDeleteMediaResponse",
         "SynapseAdminDestinationListResult",
         "SynapseAdminDestinationListResultDestination",
         "SynapseAdminEventReportDetailsResponse",
         "SynapseAdminEventReportListResult",
         "SynapseAdminEventReportListResultReport",
-        "SynapseAdminMediaMetadataResponse",
-        "SynapseAdminPurgeMediaCacheResponse",
         "SynapseAdminRegistrationTokenCreateRequest",
         "SynapseAdminRegistrationTokenListResult",
         "SynapseAdminRegistrationTokenListResultToken",
         "SynapseAdminRegistrationTokenUpdateRequest",
-        "SynapseAdminRoomMediaListResult",
-        "SynapseAdminUserMediaResult",
         "SynapseVersionResponse",
-        "UserMediaStatisticsResponse",
     ];
 
     private static readonly string[] PendingSdkClashes =
@@ -63,8 +54,6 @@ public class GatewayNamingTests
         "SynapseAdminRegistrationTokenCreateRequest",
         "SynapseAdminRegistrationTokenListResult",
         "SynapseAdminRegistrationTokenUpdateRequest",
-        "SynapseAdminRoomMediaListResult",
-        "SynapseAdminUserMediaResult",
     ];
 
     /// <summary>No gateway type is in a namespace of the app's: every one is under <c>SynapseAdmin.Gateways</c>.</summary>

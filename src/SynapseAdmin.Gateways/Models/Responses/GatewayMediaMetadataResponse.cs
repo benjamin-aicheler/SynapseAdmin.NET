@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminMediaMetadataResponse
+public class GatewayMediaMetadataResponse
 {
     [JsonPropertyName("media_info")]
     public MediaInfo? Info { get; set; }
