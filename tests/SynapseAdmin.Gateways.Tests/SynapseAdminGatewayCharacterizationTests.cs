@@ -184,7 +184,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
             new("DELETE", "/_synapse/admin/v2/rooms/!room%3aexample.com", "application/json; charset=utf-8",
                 """{"new_room_user_id":"@admin:example.com","block":true,"purge":false,"message":"Moved"}"""),
             g => g.DeleteRoomAsync("!room:example.com",
-                new SynapseAdminRoomDeleteRequest { NewRoomUserId = "@admin:example.com", Block = true, Purge = false, Message = "Moved" })),
+                new GatewayRoomDeleteRequest { NewRoomUserId = "@admin:example.com", Block = true, Purge = false, Message = "Moved" })),
         nameof(SynapseAdminGateway.DeleteEventReportAsync) => (
             new("DELETE", "/_synapse/admin/v1/event_reports/42", null, ""),
             g => g.DeleteEventReportAsync("42")),
@@ -1428,8 +1428,8 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
 
     // ---- Room deletion (#518) ------------------------------------------------------------------------
 
-    private static Task<SynapseAdminRoomDeleteResponse?> DeleteRoom(SynapseAdminGateway gateway) =>
-        gateway.DeleteRoomAsync("!room:example.com", new SynapseAdminRoomDeleteRequest { Block = true, Purge = true });
+    private static Task<GatewayRoomDeleteResponse?> DeleteRoom(SynapseAdminGateway gateway) =>
+        gateway.DeleteRoomAsync("!room:example.com", new GatewayRoomDeleteRequest { Block = true, Purge = true });
 
     [Fact]
     public async Task DeleteRoom_ReturnsTheDeleteId()
@@ -1448,7 +1448,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     /// </summary>
     [Theory]
     [MemberData(nameof(RoomDeleteBodies))]
-    public async Task DeleteRoom_SendsOnlyTheSetOptionalStrings(SynapseAdminRoomDeleteRequest request, string expectedBody)
+    public async Task DeleteRoom_SendsOnlyTheSetOptionalStrings(GatewayRoomDeleteRequest request, string expectedBody)
     {
         _homeserver.Respond = () => Results.Json(new { delete_id = "delete-1" });
 
@@ -1457,12 +1457,12 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         Assert.Equal(expectedBody, Assert.Single(_homeserver.Requests).Body);
     }
 
-    public static TheoryData<SynapseAdminRoomDeleteRequest, string> RoomDeleteBodies => new()
+    public static TheoryData<GatewayRoomDeleteRequest, string> RoomDeleteBodies => new()
     {
         // What RoomService sends.
-        { new SynapseAdminRoomDeleteRequest { Block = false, Purge = true }, """{"block":false,"purge":true}""" },
+        { new GatewayRoomDeleteRequest { Block = false, Purge = true }, """{"block":false,"purge":true}""" },
         {
-            new SynapseAdminRoomDeleteRequest
+            new GatewayRoomDeleteRequest
             {
                 NewRoomUserId = "@admin:example.com", RoomName = "Notice", Block = true, Purge = false, Message = "Moved"
             },
@@ -1470,7 +1470,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         },
         // An empty string is a value, not a missing one.
         {
-            new SynapseAdminRoomDeleteRequest { RoomName = "", Block = true, Purge = true },
+            new GatewayRoomDeleteRequest { RoomName = "", Block = true, Purge = true },
             """{"room_name":"","block":true,"purge":true}"""
         },
     };
@@ -1610,7 +1610,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() =>
-            gateway.DeleteRoomAsync("!room:example.com", new SynapseAdminRoomDeleteRequest { Block = block, Purge = true }));
+            gateway.DeleteRoomAsync("!room:example.com", new GatewayRoomDeleteRequest { Block = block, Purge = true }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.DeleteRoomAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);

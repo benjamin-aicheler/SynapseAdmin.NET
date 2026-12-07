@@ -6,7 +6,7 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 /// The status of one room deletion job, from <c>/_synapse/admin/v2/rooms/delete_status/{deleteId}</c> or as an entry of
 /// <c>/_synapse/admin/v2/rooms/{roomId}/delete_status</c> (#518). <c>shutdown_room</c> isn't read.
 /// </summary>
-public class SynapseAdminRoomDeleteStatusResponse
+public class GatewayRoomDeleteStatusResponse
 {
     [JsonPropertyName("delete_id")]
     public string? DeleteId { get; set; }

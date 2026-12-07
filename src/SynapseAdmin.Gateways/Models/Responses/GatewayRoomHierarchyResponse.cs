@@ -5,21 +5,21 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// The answer of <c>GET /_synapse/admin/v1/rooms/{roomId}/hierarchy</c> (#588). The first page starts with the requested
-/// room's own entry, whose <see cref="SynapseAdminRoomHierarchyRoom.ChildrenState"/> names its children. Rooms this
+/// room's own entry, whose <see cref="GatewayRoomHierarchyRoom.ChildrenState"/> names its children. Rooms this
 /// server isn't in have no entry. <see cref="NextBatch"/> is opaque and valid only with the same room and
 /// <c>max_depth</c>.
 /// </summary>
-public class SynapseAdminRoomHierarchyResponse
+public class GatewayRoomHierarchyResponse
 {
     [JsonPropertyName("rooms")]
-    public List<SynapseAdminRoomHierarchyRoom> Rooms { get; set; } = [];
+    public List<GatewayRoomHierarchyRoom> Rooms { get; set; } = [];
 
     [JsonPropertyName("next_batch")]
     public string? NextBatch { get; set; }
 }
 
 /// <summary>A room's summary in the space hierarchy, as the Client-Server API's hierarchy chunk.</summary>
-public class SynapseAdminRoomHierarchyRoom
+public class GatewayRoomHierarchyRoom
 {
     [JsonPropertyName("room_id")]
     public string RoomId { get; set; } = string.Empty;
@@ -40,11 +40,11 @@ public class SynapseAdminRoomHierarchyRoom
     public string? RoomType { get; set; }
 
     [JsonPropertyName("children_state")]
-    public List<SynapseAdminSpaceChildEvent> ChildrenState { get; set; } = [];
+    public List<GatewaySpaceChildEvent> ChildrenState { get; set; } = [];
 }
 
 /// <summary>An <c>m.space.child</c> state event of a space: <see cref="StateKey"/> is the child's room ID.</summary>
-public class SynapseAdminSpaceChildEvent
+public class GatewaySpaceChildEvent
 {
     [JsonPropertyName("type")]
     public string Type { get; set; } = string.Empty;

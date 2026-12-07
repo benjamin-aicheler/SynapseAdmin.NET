@@ -66,7 +66,7 @@ public sealed class EventForensicsServiceTests
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_SupportsAdminApi", _ => true)
-            .On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<SynapseAdminFetchEventResponse>(FetchEventJson))));
+            .On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<GatewayFetchEventResponse>(FetchEventJson))));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
 

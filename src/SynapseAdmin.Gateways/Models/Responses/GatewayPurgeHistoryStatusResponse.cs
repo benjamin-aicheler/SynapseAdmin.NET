@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminPurgeHistoryStatusResponse
+public class GatewayPurgeHistoryStatusResponse
 {
     [JsonPropertyName("status")]
     public string Status { get; set; } = string.Empty; // active, complete, failed

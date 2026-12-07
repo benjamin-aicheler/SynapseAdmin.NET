@@ -30,10 +30,10 @@ public class RoomGalleryNullMediaTests : DetailPageTestBase
         _gateway
             .On("get_SupportsAdminApi", _ => true)
             .On("get_HomeserverUrl", _ => "https://hs")
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom?>(
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<GatewayRoomListResult.GatewayRoomListResultRoom?>(
                 new() { RoomId = RoomId, Name = "Alpha Lounge" }))
-            .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<SynapseAdminRoomMemberListResult?>(new()))
-            .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<SynapseAdminRoomStateResult?>(new()))
+            .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<GatewayRoomMemberListResult?>(new()))
+            .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<GatewayRoomStateResult?>(new()))
             .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ => Task.FromResult<SynapseAdminRoomMediaListResult?>(null));
         var session = Stub.Create<IMatrixSessionService>(s => s
             .On("get_Gateway", _ => gateway)

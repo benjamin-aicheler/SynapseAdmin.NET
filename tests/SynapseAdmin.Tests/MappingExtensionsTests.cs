@@ -130,7 +130,7 @@ public class MappingExtensionsTests
         }
         """;
 
-        var roomDto = JsonSerializer.Deserialize<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom>(json);
+        var roomDto = JsonSerializer.Deserialize<GatewayRoomListResult.GatewayRoomListResultRoom>(json);
         Assert.NotNull(roomDto);
 
         var listVm = roomDto.ToViewModel();
@@ -157,7 +157,7 @@ public class MappingExtensionsTests
     [InlineData(null, false)]
     public void SpaceChild_MapsTheRoomAndWhetherItIsSuggested(string? content, bool suggested)
     {
-        var link = new SynapseAdminSpaceChildEvent
+        var link = new GatewaySpaceChildEvent
         {
             Type = "m.space.child", StateKey = "!c:hs",
             Content = content == null ? null : JsonDocument.Parse(content).RootElement,
@@ -171,7 +171,7 @@ public class MappingExtensionsTests
     [Fact]
     public void SpaceChildSummary_MapsEveryProperty()
     {
-        var room = new SynapseAdminRoomHierarchyRoom
+        var room = new GatewayRoomHierarchyRoom
         {
             RoomId = "!c:hs", Name = "Child", CanonicalAlias = "#c:hs", NumJoinedMembers = 4, JoinRule = "invite", RoomType = "m.space",
         };
@@ -184,7 +184,7 @@ public class MappingExtensionsTests
     [Fact]
     public void SpaceChildSummary_NullFields_StayNull()
     {
-        var vm = new SynapseAdminRoomHierarchyRoom { RoomId = "!c:hs" }.ToSpaceChildSummaryViewModel();
+        var vm = new GatewayRoomHierarchyRoom { RoomId = "!c:hs" }.ToSpaceChildSummaryViewModel();
 
         Assert.Equal(("!c:hs", (string?)null, (string?)null, (int?)null, (string?)null, (string?)null),
             (vm.RoomId, vm.Name, vm.CanonicalAlias, vm.JoinedMembers, vm.JoinRule, vm.RoomType));
@@ -193,7 +193,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomMessage_MapsEveryProperty()
     {
-        var evt = new SynapseAdminEvent
+        var evt = new GatewayEvent
         {
             EventId = "$e", Sender = "@u:hs", OriginServerTs = 1432735824653, Type = "m.room.message", StateKey = "",
             Content = JsonDocument.Parse("""{"body":"hi","msgtype":"m.text"}""").RootElement,
@@ -209,8 +209,8 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomMessageContext_NewestFirst_ListsAfterReversedThenTheEventThenBefore()
     {
-        static SynapseAdminEvent E(string id) => new() { EventId = id };
-        var context = new SynapseAdminRoomMessageContextResponse
+        static GatewayEvent E(string id) => new() { EventId = id };
+        var context = new GatewayRoomMessageContextResponse
         {
             EventsBefore = [E("$b1"), E("$b2")],
             Event = E("$e"),
@@ -218,7 +218,7 @@ public class MappingExtensionsTests
         };
 
         Assert.Equal(["$a2", "$a1", "$e", "$b1", "$b2"], context.NewestFirst().Select(e => e.EventId));
-        Assert.Empty(new SynapseAdminRoomMessageContextResponse().NewestFirst());
+        Assert.Empty(new GatewayRoomMessageContextResponse().NewestFirst());
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public class MappingExtensionsTests
     public void EventContext_ListsBothSidesOldestFirst()
     {
         static JsonObject Event(string id) => new() { ["event_id"] = id };
-        var context = new SynapseAdminEventContextResponse
+        var context = new GatewayEventContextResponse
         {
             EventsBefore = [Event("$b3"), Event("$b2"), Event("$b1")],
             Event = Event("$e"),
@@ -274,7 +274,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventContext_Empty_MapsToEmptyLists()
     {
-        var vm = new SynapseAdminEventContextResponse().ToContextViewModel();
+        var vm = new GatewayEventContextResponse().ToContextViewModel();
 
         Assert.Equal((0, (EventContextItemViewModel?)null, 0), (vm.Before.Count, vm.Event, vm.After.Count));
     }
@@ -587,7 +587,7 @@ public class MappingExtensionsTests
     [InlineData(null, RoomDeletionState.Unknown, false)]
     public void RoomDeletionStatusMapping_MapsAllProperties(string? status, RoomDeletionState state, bool running)
     {
-        var dto = new SynapseAdminRoomDeleteStatusResponse { DeleteId = "delete-1", RoomId = "!room:example.com", Status = status!, Error = "boom" };
+        var dto = new GatewayRoomDeleteStatusResponse { DeleteId = "delete-1", RoomId = "!room:example.com", Status = status!, Error = "boom" };
 
         var vm = dto.ToViewModel();
 
@@ -597,7 +597,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomDeletionStatusMapping_MissingFields_BecomeEmpty()
     {
-        var vm = JsonSerializer.Deserialize<SynapseAdminRoomDeleteStatusResponse>("{}")!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<GatewayRoomDeleteStatusResponse>("{}")!.ToViewModel();
 
         Assert.Equal((string.Empty, string.Empty, RoomDeletionState.Unknown), (vm.DeleteId, vm.RoomId, vm.State));
     }
@@ -648,7 +648,7 @@ public class MappingExtensionsTests
     [InlineData(false, "@admin:example.com")]
     public void RoomBlockStatusMapping_MapsAllProperties(bool block, string userId)
     {
-        var vm = new SynapseAdminRoomBlockStatusResponse { Block = block, UserId = userId }.ToViewModel();
+        var vm = new GatewayRoomBlockStatusResponse { Block = block, UserId = userId }.ToViewModel();
 
         Assert.Equal((block, userId), (vm.IsBlocked, vm.BlockedBy));
     }
@@ -656,7 +656,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomBlockStatusMapping_MissingFields_BecomeEmpty()
     {
-        var vm = JsonSerializer.Deserialize<SynapseAdminRoomBlockStatusResponse>("{}")!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<GatewayRoomBlockStatusResponse>("{}")!.ToViewModel();
 
         Assert.Equal((false, string.Empty), (vm.IsBlocked, vm.BlockedBy));
     }

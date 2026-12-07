@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Requests;
 /// when <c>null</c> (<c>PostAsJsonAsync</c> drops nulls), so the body is <c>{}</c> and Synapse grants the power to the
 /// calling admin, its documented default.
 /// </summary>
-public class SynapseAdminMakeRoomAdminRequest
+public class GatewayMakeRoomAdminRequest
 {
     /// <summary>The user to grant the power to; any server, as Synapse doesn't check it.</summary>
     [JsonPropertyName("user_id")]

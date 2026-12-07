@@ -111,7 +111,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
                 return OperationResult<RoomDetailViewModel>.Ok(vm);
             });
 
-    private static void ApplyTombstone(RoomDetailViewModel vm, SynapseAdminRoomStateResult? stateEvents)
+    private static void ApplyTombstone(RoomDetailViewModel vm, GatewayRoomStateResult? stateEvents)
     {
         if (!vm.IsTombstoned || string.IsNullOrEmpty(vm.ReplacementRoom))
         {
@@ -128,7 +128,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
         }
     }
 
-    private static List<RoomMemberViewModel> MapMembers(SynapseAdminRoomMemberListResult? members, SynapseAdminRoomStateResult? stateEvents)
+    private static List<RoomMemberViewModel> MapMembers(GatewayRoomMemberListResult? members, GatewayRoomStateResult? stateEvents)
     {
         var memberStateEvents = stateEvents?.Events
             .Where(e => e.Type == "m.room.member" && !string.IsNullOrEmpty(e.StateKey))
@@ -159,7 +159,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
         }).ToList() ?? [];
     }
 
-    private static List<RoomStateEventViewModel> MapStateEvents(SynapseAdminRoomStateResult? stateEvents) =>
+    private static List<RoomStateEventViewModel> MapStateEvents(GatewayRoomStateResult? stateEvents) =>
         stateEvents?.Events.Select(e => new RoomStateEventViewModel
         {
             Type = e.Type,
@@ -233,7 +233,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
             ex => logger.LogError(ex, "Error deleting room {RoomId}", roomId.SanitizeForLogging()),
             async gateway =>
             {
-                var req = new SynapseAdminRoomDeleteRequest
+                var req = new GatewayRoomDeleteRequest
                 {
                     Block = block,
                     Purge = purge
@@ -249,7 +249,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
     /// Sends the deletion and returns its <c>delete_id</c>, or <c>null</c> (logged) if the homeserver accepted it without
     /// one or with an answer that isn't JSON. Both are still a requested deletion, not an error.
     /// </summary>
-    private async Task<string?> RequestRoomDeletionAsync(IMatrixGateway gateway, string roomId, SynapseAdminRoomDeleteRequest req, CancellationToken token)
+    private async Task<string?> RequestRoomDeletionAsync(IMatrixGateway gateway, string roomId, GatewayRoomDeleteRequest req, CancellationToken token)
     {
         try
         {
@@ -579,7 +579,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
     /// A valid link to a child: an <c>m.space.child</c> event whose <c>via</c> names at least one server. An event without
     /// one removes the link in the Matrix spec.
     /// </summary>
-    private static bool IsSpaceChildLink(SynapseAdminSpaceChildEvent link) =>
+    private static bool IsSpaceChildLink(GatewaySpaceChildEvent link) =>
         link.Type == "m.space.child"
         && !string.IsNullOrEmpty(link.StateKey)
         && link.Content is { ValueKind: JsonValueKind.Object } content
@@ -588,7 +588,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
         && via.GetArrayLength() > 0;
 
     /// <summary>The Messages tab lists room messages only, not state or other events.</summary>
-    private static bool IsRoomMessage(SynapseAdminEvent evt) => evt.Type == "m.room.message";
+    private static bool IsRoomMessage(GatewayEvent evt) => evt.Type == "m.room.message";
 
     private string GetActivePurgeCacheKey(string roomId) =>
         $"active_purge:{HomeserverCacheScope}:{roomId}";
@@ -632,7 +632,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
             ex => logger.LogError(ex, "Error purging history for room {RoomId}", roomId.SanitizeForLogging()),
             async gateway =>
             {
-                var gatewayReq = new SynapseAdminPurgeHistoryRequest
+                var gatewayReq = new GatewayPurgeHistoryRequest
                 {
                     DeleteLocalEvents = request.DeleteLocalEvents,
                     PurgeUpToEventId = request.PurgeUpToEventId,
@@ -650,19 +650,19 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
                 return OperationResult<string>.Ok(result.PurgeId, L["PurgeStarted"]);
             });
 
-    public Task<OperationResult<SynapseAdminPurgeHistoryStatusResponse>> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken token = default) =>
+    public Task<OperationResult<GatewayPurgeHistoryStatusResponse>> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken token = default) =>
         sessionService.RunGatewayCallAsync(L, "ErrorFetchingPurgeStatus",
             ex => logger.LogError(ex, "Error getting purge status for purge {PurgeId}", purgeId.SanitizeForLogging()),
             async gateway =>
             {
                 var result = await gateway.GetPurgeHistoryStatusAsync(purgeId, token);
-                if (result == null) return OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Failure(L["ErrorFetchingPurgeStatus"]);
+                if (result == null) return OperationResult<GatewayPurgeHistoryStatusResponse>.Failure(L["ErrorFetchingPurgeStatus"]);
                 if (result.Status == "failed")
                 {
                     // The homeserver's error text goes only to the log; the room page shows a localized message (#518).
                     logger.LogWarning("History purge {PurgeId} failed: {Error}", purgeId.SanitizeForLogging(), result.Error?.SanitizeForLogging());
                 }
-                return OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Ok(result);
+                return OperationResult<GatewayPurgeHistoryStatusResponse>.Ok(result);
             });
 
     public Task<OperationResult<PublicRoomDirectoryViewModel>> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken token = default) =>

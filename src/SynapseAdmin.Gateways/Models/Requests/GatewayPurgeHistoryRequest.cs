@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Requests;
 
-public class SynapseAdminPurgeHistoryRequest
+public class GatewayPurgeHistoryRequest
 {
     [JsonPropertyName("delete_local_events")]
     public bool? DeleteLocalEvents { get; set; }

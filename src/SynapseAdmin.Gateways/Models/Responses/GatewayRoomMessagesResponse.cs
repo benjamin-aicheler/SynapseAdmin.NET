@@ -3,10 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminRoomMessagesResponse
+public class GatewayRoomMessagesResponse
 {
     [JsonPropertyName("chunk")]
-    public List<SynapseAdminEvent> Chunk { get; set; } = [];
+    public List<GatewayEvent> Chunk { get; set; } = [];
 
     [JsonPropertyName("start")]
     public string? Start { get; set; }
@@ -15,10 +15,10 @@ public class SynapseAdminRoomMessagesResponse
     public string? End { get; set; }
 
     [JsonPropertyName("state")]
-    public List<SynapseAdminEvent> State { get; set; } = [];
+    public List<GatewayEvent> State { get; set; } = [];
 }
 
-public class SynapseAdminEvent
+public class GatewayEvent
 {
     [JsonPropertyName("event_id")]
     public string EventId { get; set; } = string.Empty;
