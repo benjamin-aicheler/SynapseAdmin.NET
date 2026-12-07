@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>The status of a redaction of a user's events, from <c>/_synapse/admin/v1/user/redact_status/{redactId}</c> (#600).</summary>
-public class SynapseAdminUserRedactStatusResponse
+public class GatewayUserRedactStatusResponse
 {
     [JsonPropertyName("status")]
     public string Status { get; set; } = string.Empty; // scheduled, active, complete, failed

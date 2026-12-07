@@ -6,7 +6,7 @@ namespace SynapseAdmin.Gateways.Models.Requests;
 /// The body of <c>POST /_synapse/admin/v1/reset_password/{userId}</c>. Both fields are always sent: Synapse defaults
 /// <c>logout_devices</c> to <c>true</c>, while the page defaults it to <c>false</c> (#584).
 /// </summary>
-public class SynapseAdminResetPasswordRequest
+public class GatewayResetPasswordRequest
 {
     [JsonPropertyName("new_password")]
     public required string NewPassword { get; init; }

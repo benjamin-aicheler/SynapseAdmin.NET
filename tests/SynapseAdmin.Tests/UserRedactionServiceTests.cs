@@ -138,7 +138,7 @@ public sealed class UserRedactionServiceTests : IDisposable
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_HomeserverUrl", _ => Homeserver)
-            .On("RedactUserEventsAsync", _ => Task.FromResult(answered ? new SynapseAdminUserRedactResponse { RedactId = redactId } : null)));
+            .On("RedactUserEventsAsync", _ => Task.FromResult(answered ? new GatewayUserRedactResponse { RedactId = redactId } : null)));
         var service = CreateService(gateway);
 
         var result = await service.StartRedactionAsync(UserId, new() { Reason = Reason });
@@ -280,18 +280,18 @@ public sealed class UserRedactionServiceTests : IDisposable
     {
         var gateway = Stub.Create<IMatrixGateway>(out stub);
         stub.On("get_HomeserverUrl", _ => Homeserver)
-            .On("RedactUserEventsAsync", _ => Task.FromResult<SynapseAdminUserRedactResponse?>(new() { RedactId = redactId }));
+            .On("RedactUserEventsAsync", _ => Task.FromResult<GatewayUserRedactResponse?>(new() { RedactId = redactId }));
         return gateway;
     }
 
-    private static IMatrixGateway StatusGateway(SynapseAdminUserRedactStatusResponse? status) => Stub.Create<IMatrixGateway>(s => s
+    private static IMatrixGateway StatusGateway(GatewayUserRedactStatusResponse? status) => Stub.Create<IMatrixGateway>(s => s
         .On("get_HomeserverUrl", _ => Homeserver)
         .On("GetUserRedactionStatusAsync", _ => Task.FromResult(status)));
 
     private static List<string> GatewayCalls(Stub stub) => stub.Calls.Select(c => c.Method).Where(m => !m.StartsWith("get_", StringComparison.Ordinal)).ToList();
 
-    private static SynapseAdminUserRedactRequest SentRequest(Stub stub) =>
-        Assert.IsType<SynapseAdminUserRedactRequest>(Assert.Single(stub.CallsTo("RedactUserEventsAsync"))[1]);
+    private static GatewayUserRedactRequest SentRequest(Stub stub) =>
+        Assert.IsType<GatewayUserRedactRequest>(Assert.Single(stub.CallsTo("RedactUserEventsAsync"))[1]);
 
     private void AssertNeverLogged(string text) =>
         Assert.DoesNotContain(_logger.Entries, e => e.Template?.Contains(text) == true

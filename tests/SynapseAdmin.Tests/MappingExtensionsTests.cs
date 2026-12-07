@@ -21,7 +21,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v3/users returns creation_ts in milliseconds
         const long creationTsMs = 1700000000123L;
-        var dto = new SynapseAdminUserListResult.SynapseAdminUserListResultUser
+        var dto = new GatewayUserListResult.GatewayUserListResultUser
         {
             Name = "@alice:example.com",
             DisplayName = "Alice",
@@ -51,7 +51,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMappers_UnknownCreationTs_StaysNull()
     {
-        var dto = new SynapseAdminUserListResult.SynapseAdminUserListResultUser { Name = "@carol:example.com", CreationTs = null };
+        var dto = new GatewayUserListResult.GatewayUserListResultUser { Name = "@carol:example.com", CreationTs = null };
 
         var list = dto.ToViewModel();
         var details = dto.ToDetailViewModel();
@@ -67,7 +67,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v2/users/{userId} returns creation_ts in seconds
         const long creationTsSeconds = 1700000000L;
-        var dto = new SynapseAdminUserListResult.SynapseAdminUserListResultUser
+        var dto = new GatewayUserListResult.GatewayUserListResultUser
         {
             Name = "@bob:example.com",
             DisplayName = "Bob",
@@ -106,7 +106,7 @@ public class MappingExtensionsTests
     public void UserToDetailViewModel_MapsSuspended(bool? suspended, bool expected)
     {
         // Synapse reports `suspended` on the v2 user details; a homeserver that leaves it out means not suspended.
-        var dto = new SynapseAdminUserListResult.SynapseAdminUserListResultUser { Name = "@bob:example.com", Suspended = suspended };
+        var dto = new GatewayUserListResult.GatewayUserListResultUser { Name = "@bob:example.com", Suspended = suspended };
 
         Assert.Equal(expected, dto.ToDetailViewModel().Suspended);
     }
@@ -476,7 +476,7 @@ public class MappingExtensionsTests
     [InlineData("null")]
     public async Task UserMemberships_UserServiceMapsAllEntries(string json)
     {
-        var dto = JsonSerializer.Deserialize<SynapseAdminUserMembershipsResponse>(json);
+        var dto = JsonSerializer.Deserialize<GatewayUserMembershipsResponse>(json);
 
         var result = await CreateUserService(nameof(IMatrixGateway.GetUserMembershipsAsync), dto).GetUserMembershipsAsync("@alice:example.com");
 
@@ -505,7 +505,7 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public void UserMembershipsMapping_MapsAllEntries(string json)
     {
-        var dto = JsonSerializer.Deserialize<SynapseAdminUserMembershipsResponse>(json)!;
+        var dto = JsonSerializer.Deserialize<GatewayUserMembershipsResponse>(json)!;
 
         AssertMapsMemberships(dto.Memberships, dto.ToViewModels());
     }
@@ -614,7 +614,7 @@ public class MappingExtensionsTests
     [InlineData(null, UserRedactionState.Unknown, false)]
     public void UserRedactionStatusMapping_MapsAllProperties(string? status, UserRedactionState state, bool running)
     {
-        var dto = new SynapseAdminUserRedactStatusResponse
+        var dto = new GatewayUserRedactStatusResponse
         {
             Status = status!,
             FailedRedactions = new Dictionary<string, string> { ["$event1"] = "Not allowed", ["$event2"] = "Timeout" },
@@ -629,7 +629,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserRedactionStatusMapping_MissingFields_BecomeDefaults()
     {
-        var vm = JsonSerializer.Deserialize<SynapseAdminUserRedactStatusResponse>("{}")!.ToViewModel("redact-1");
+        var vm = JsonSerializer.Deserialize<GatewayUserRedactStatusResponse>("{}")!.ToViewModel("redact-1");
 
         Assert.Equal(("redact-1", UserRedactionState.Unknown, 0), (vm.RedactId, vm.State, vm.FailedRedactionCount));
     }
@@ -637,7 +637,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserRedactionStatusMapping_EmptyFailures_CountZero()
     {
-        var vm = new SynapseAdminUserRedactStatusResponse { Status = "complete", FailedRedactions = [] }.ToViewModel("redact-1");
+        var vm = new GatewayUserRedactStatusResponse { Status = "complete", FailedRedactions = [] }.ToViewModel("redact-1");
 
         Assert.Equal((UserRedactionState.Complete, 0), (vm.State, vm.FailedRedactionCount));
     }
@@ -666,7 +666,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDeviceToViewModel_CopiesEveryField()
     {
-        var dto = new SynapseAdminUserDeviceListResult.SynapseAdminUserDevice
+        var dto = new GatewayUserDeviceListResult.GatewayUserDevice
         {
             DeviceId = "QBUAZIFURK",
             DisplayName = "android",
@@ -696,7 +696,7 @@ public class MappingExtensionsTests
     [InlineData("""{"device_id":"NEW","display_name":null,"last_seen_ip":null,"last_seen_user_agent":null,"last_seen_ts":0,"dehydrated":null}""")]
     public void UserDeviceToViewModel_MissingFields_AreNullOrFalse(string json)
     {
-        var vm = JsonSerializer.Deserialize<SynapseAdminUserDeviceListResult.SynapseAdminUserDevice>(json)!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<GatewayUserDeviceListResult.GatewayUserDevice>(json)!.ToViewModel();
 
         Assert.Equal(("NEW", (string?)null, (string?)null, (string?)null, (DateTimeOffset?)null, false),
             (vm.DeviceId, vm.DisplayName, vm.LastSeenIp, vm.LastSeenUserAgent, vm.LastSeen, vm.Dehydrated));
@@ -705,7 +705,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDevicesToViewModels_KeepsTheOrder()
     {
-        var vms = new[] { new SynapseAdminUserDeviceListResult.SynapseAdminUserDevice { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
+        var vms = new[] { new GatewayUserDeviceListResult.GatewayUserDevice { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
 
         Assert.Equal(["B", "A"], vms.Select(v => v.DeviceId));
     }
@@ -713,7 +713,7 @@ public class MappingExtensionsTests
     [Fact]
     public void WhoisConnectionToViewModel_CopiesEveryField()
     {
-        var vm = new SynapseAdminWhoisResponse.WhoisConnection { Ip = "192.0.2.1", LastSeen = 1417222374433, UserAgent = "Mozilla/5.0" }.ToViewModel();
+        var vm = new GatewayWhoisResponse.WhoisConnection { Ip = "192.0.2.1", LastSeen = 1417222374433, UserAgent = "Mozilla/5.0" }.ToViewModel();
 
         Assert.Equal(("192.0.2.1", "Mozilla/5.0", (DateTimeOffset?)DateTimeOffset.FromUnixTimeMilliseconds(1417222374433)),
             (vm.Ip, vm.UserAgent, vm.LastSeen));
@@ -722,7 +722,7 @@ public class MappingExtensionsTests
     [Fact]
     public void WhoisConnectionToViewModel_MissingFields_AreNull()
     {
-        var vm = JsonSerializer.Deserialize<SynapseAdminWhoisResponse.WhoisConnection>("""{"last_seen":0}""")!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<GatewayWhoisResponse.WhoisConnection>("""{"last_seen":0}""")!.ToViewModel();
 
         Assert.Equal(((string?)null, (string?)null, (DateTimeOffset?)null), (vm.Ip, vm.UserAgent, vm.LastSeen));
     }
@@ -731,7 +731,7 @@ public class MappingExtensionsTests
     [Fact]
     public void WhoisToConnectionViewModels_FlattensAndSortsNewestFirst()
     {
-        var whois = JsonSerializer.Deserialize<SynapseAdminWhoisResponse>("""
+        var whois = JsonSerializer.Deserialize<GatewayWhoisResponse>("""
             {"user_id":"@alice:example.com","devices":{
               "":{"sessions":[{"connections":[{"ip":"192.0.2.1","last_seen":1000},{"ip":"192.0.2.2"}]},
                               {"connections":[{"ip":"192.0.2.3","last_seen":3000}]}]},
@@ -750,6 +750,6 @@ public class MappingExtensionsTests
     [InlineData("""{"devices":null}""")]
     public void WhoisToConnectionViewModels_NoConnections_IsEmpty(string json)
     {
-        Assert.Empty(JsonSerializer.Deserialize<SynapseAdminWhoisResponse>(json)!.ToConnectionViewModels());
+        Assert.Empty(JsonSerializer.Deserialize<GatewayWhoisResponse>(json)!.ToConnectionViewModels());
     }
 }

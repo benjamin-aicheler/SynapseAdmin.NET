@@ -26,22 +26,22 @@ public interface IMatrixGateway
     string ServerVersion { get; }
 
     // --- User Management (Admin/Synapse) ---
-    Task<SynapseAdminUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default);
-    Task<SynapseAdminUserListResult.SynapseAdminUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
+    Task<GatewayUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default);
+    Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
     Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default);
     Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default);
     Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
     Task<SendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
     /// <param name="searchTerm">Optional substring filter on user ID or display name (Synapse <c>search_term</c>).</param>
     Task<UserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
-    Task<SynapseAdminUserListResult.SynapseAdminUserListResultUser?> UpdateUserAsync(string userId, SynapseAdminUserUpsertRequest request, CancellationToken cancellationToken = default);
+    Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default);
     /// <summary>Suspends or unsuspends a local account (<c>PUT /_synapse/admin/v1/suspend/{userId}</c>).</summary>
     Task SetUserSuspendedAsync(string userId, bool suspend, CancellationToken cancellationToken = default);
     /// <summary>Shadow-bans a local account or lifts the ban (<c>POST</c> or <c>DELETE /_synapse/admin/v1/users/{userId}/shadow_ban</c>).</summary>
     Task SetUserShadowBannedAsync(string userId, bool shadowBanned, CancellationToken cancellationToken = default);
     /// <summary>Sets a new password for a local account (<c>POST /_synapse/admin/v1/reset_password/{userId}</c>).</summary>
-    Task ResetPasswordAsync(string userId, SynapseAdminResetPasswordRequest request, CancellationToken cancellationToken = default);
-    Task<SynapseAdminUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default);
+    Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default);
+    Task<GatewayUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>One page of media uploaded by a local user. <paramref name="from"/> is the item offset.</summary>
     Task<SynapseAdminUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default);
     /// <summary>
@@ -50,30 +50,30 @@ public interface IMatrixGateway
     /// number this call deleted.
     /// </summary>
     Task<SynapseAdminDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default);
-    Task<SynapseAdminExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default);
-    Task SetUserExperimentalFeaturesAsync(string userId, SynapseAdminExperimentalFeaturesRequest request, CancellationToken cancellationToken = default);
-    Task<SynapseAdminAccountValidityResponse?> RenewAccountValidityAsync(SynapseAdminAccountValidityRequest request, CancellationToken cancellationToken = default);
+    Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default);
+    Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default);
+    Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default);
     /// <summary>A local user's devices (<c>GET /_synapse/admin/v2/users/{userId}/devices</c>, #598).</summary>
-    Task<SynapseAdminUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default);
+    Task<GatewayUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>Renames one of a local user's devices (<c>PUT /_synapse/admin/v2/users/{userId}/devices/{deviceId}</c>, #598).</summary>
-    Task RenameUserDeviceAsync(string userId, string deviceId, SynapseAdminDeviceUpdateRequest request, CancellationToken cancellationToken = default);
+    Task RenameUserDeviceAsync(string userId, string deviceId, GatewayDeviceUpdateRequest request, CancellationToken cancellationToken = default);
     /// <summary>
     /// Deletes some of a local user's devices and invalidates their access tokens
     /// (<c>POST /_synapse/admin/v2/users/{userId}/delete_devices</c>, #598).
     /// </summary>
-    Task DeleteUserDevicesAsync(string userId, SynapseAdminDeleteDevicesRequest request, CancellationToken cancellationToken = default);
+    Task DeleteUserDevicesAsync(string userId, GatewayDeleteDevicesRequest request, CancellationToken cancellationToken = default);
     /// <summary>A local user's recent connections (<c>GET /_synapse/admin/v1/whois/{userId}</c>, #598).</summary>
-    Task<SynapseAdminWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default);
+    Task<GatewayWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>
     /// Starts redacting a user's events as a background task (<c>POST /_synapse/admin/v1/user/{userId}/redact</c>, #600)
     /// and returns its <c>redact_id</c>.
     /// </summary>
-    Task<SynapseAdminUserRedactResponse?> RedactUserEventsAsync(string userId, SynapseAdminUserRedactRequest request, CancellationToken cancellationToken = default);
+    Task<GatewayUserRedactResponse?> RedactUserEventsAsync(string userId, GatewayUserRedactRequest request, CancellationToken cancellationToken = default);
     /// <summary>
     /// The status of a redaction (<c>GET /_synapse/admin/v1/user/redact_status/{redactId}</c>, #600); <c>null</c> for a
     /// redaction the homeserver doesn't know (any more).
     /// </summary>
-    Task<SynapseAdminUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default);
+    Task<GatewayUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default);
 
     // --- Room Management (Admin/Synapse) ---
     Task<SynapseAdminRoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default);

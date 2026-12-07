@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Requests;
 /// Declare only the parameters that endpoint documents (#546). <c>MatrixHttpClient</c> omits every <c>null</c> field,
 /// and the endpoint reads an omitted field as "unchanged".
 /// </summary>
-public class SynapseAdminUserUpsertRequest
+public class GatewayUserUpsertRequest
 {
     [JsonPropertyName("password")]
     public string? Password { get; set; }

@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Gateways.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminExperimentalFeaturesRequest
+public class GatewayExperimentalFeaturesResponse
 {
     [JsonPropertyName("features")]
     public Dictionary<string, bool> Features { get; set; } = [];

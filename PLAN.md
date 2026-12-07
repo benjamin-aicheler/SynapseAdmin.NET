@@ -115,7 +115,7 @@ Each phase is one branch `ai/feature/gateway-naming-<phase>` from the integratio
 | 4 | `ns-infra` | `Infrastructure/Gateways/` and `Interfaces/Gateways/` up one level; `SynapseAdmin.Infrastructure.Gateways`, `.Interfaces.Gateways`, `.Infrastructure.Serialization` → `SynapseAdmin.Gateways.…` | 77 files (12 renames), +96 −99 |
 | 5 | `ns-shared` | `LoggingExtensions`, `RoomSortKeys`, `IHomeserverDestinationPolicy` and the three exceptions to `SynapseAdmin.Gateways.…`; `RootNamespace` | 56 files, +63 −44 |
 | 6 | `ns-tests` | Gateway tests → `SynapseAdmin.Gateways.Tests`; shared test support → `SynapseAdmin.TestSupport` | 34 files, +36 −24 |
-| 7 | `dto-users` | User, device, redaction, account validity, experimental features DTOs | 35 files (16 renames), +215 −234 |
+| 7 | `dto-users` | User, device, redaction, account validity, experimental features DTOs | 35 files (15 renames), +215 −234 |
 | 8 | `dto-rooms` | Room list, deletion, members, state, hierarchy, messages, events, purge, join, make admin, statistics | 46 files, +291 −321 |
 | 9 | `dto-media` | User and room media, media deletion, metadata, cache purge, statistics, download, byte range | 37 files, +179 −190 |
 | 10 | `dto-server` | Registration tokens, event reports, federation, server notices, background updates, server version | 36 files, +168 −188 |

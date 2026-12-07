@@ -8,7 +8,7 @@ namespace SynapseAdmin.Gateways.Models.Requests;
 /// <c>null</c> (<c>PostAsJsonAsync</c> drops nulls). There is deliberately no <c>after_ts</c> or <c>before_ts</c>: a
 /// Synapse older than 1.157 ignores them and would redact events of any age (SPEC.md §10).
 /// </summary>
-public class SynapseAdminUserRedactRequest
+public class GatewayUserRedactRequest
 {
     [JsonPropertyName("rooms")]
     public required IReadOnlyList<string> Rooms { get; init; }

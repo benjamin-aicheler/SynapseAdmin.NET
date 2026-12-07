@@ -76,7 +76,7 @@ internal class SynapseAdminGateway(
 
     // --- User Management ---
 
-    public override async Task<SynapseAdminUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         // locked defaults to false, which leaves locked users out of the rows and the total (#547). Without
         // deactivated, v3 includes deactivated users, so the list is every account.
@@ -92,7 +92,7 @@ internal class SynapseAdminGateway(
                 url += $"&name={searchTerm.UrlEncode()}";
             }
         }
-        return await GetWithCompatibilityOptionsAsync<SynapseAdminUserListResult>(url, cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<GatewayUserListResult>(url, cancellationToken);
     }
 
     /// <summary>
@@ -100,11 +100,11 @@ internal class SynapseAdminGateway(
     /// error propagates, including <c>M_UNRECOGNIZED</c> and a bare 404, which don't say whether the user exists:
     /// <c>UserService.CreateUserAsync</c> relies on this before it sends a <c>PUT</c> that would modify an account.
     /// </summary>
-    public override async Task<SynapseAdminUserListResult.SynapseAdminUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminUserListResult.SynapseAdminUserListResultUser>($"/_synapse/admin/v2/users/{userId.UrlEncode()}", cancellationToken: cancellationToken);
+            return await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayUserListResult.GatewayUserListResultUser>($"/_synapse/admin/v2/users/{userId.UrlEncode()}", cancellationToken: cancellationToken);
         }
         catch (LibMatrix.MatrixException ex) when (ex.ErrorCode == "M_NOT_FOUND")
         {
@@ -128,7 +128,7 @@ internal class SynapseAdminGateway(
     public override async Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/users/{userId.UrlEncode()}/login";
-        var request = new SynapseAdminLoginAsUserRequest
+        var request = new GatewayLoginAsUserRequest
         {
             ValidUntilMs = DateTimeOffset.UtcNow.Add(expireIn).ToUnixTimeMilliseconds()
         };
@@ -167,11 +167,11 @@ internal class SynapseAdminGateway(
         return await GetWithCompatibilityOptionsAsync<UserMediaStatisticsResponse>(url, cancellationToken);
     }
 
-    public override async Task<SynapseAdminUserListResult.SynapseAdminUserListResultUser?> UpdateUserAsync(string userId, SynapseAdminUserUpsertRequest request, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default)
     {
         using var resp = await Homeserver.ClientHttpClient.PutAsJsonAsync($"/_synapse/admin/v2/users/{userId.UrlEncode()}", request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<SynapseAdminUserListResult.SynapseAdminUserListResultUser>(cancellationToken: cancellationToken);
+        return await resp.Content.ReadFromJsonAsync<GatewayUserListResult.GatewayUserListResultUser>(cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -202,16 +202,16 @@ internal class SynapseAdminGateway(
     /// Not <c>LibMatrix</c>'s <c>ResetPasswordAsync</c>: it defaults <c>logout_devices</c> to <c>false</c>, doesn't encode
     /// the user ID and takes no <c>CancellationToken</c>. Synapse answers <c>{}</c>, which isn't read.
     /// </summary>
-    public override async Task ResetPasswordAsync(string userId, SynapseAdminResetPasswordRequest request, CancellationToken cancellationToken = default)
+    public override async Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/reset_password/{userId.UrlEncode()}";
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
     }
 
-    public override async Task<SynapseAdminUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminUserMembershipsResponse>($"/_synapse/admin/v1/users/{userId.UrlEncode()}/memberships", cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayUserMembershipsResponse>($"/_synapse/admin/v1/users/{userId.UrlEncode()}/memberships", cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -237,25 +237,25 @@ internal class SynapseAdminGateway(
         return await SendDeleteAsync<SynapseAdminDeleteMediaResponse>(url, null, cancellationToken);
     }
 
-    public override async Task<SynapseAdminExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/experimental_features/{userId.UrlEncode()}";
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminExperimentalFeaturesResponse>(url, cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayExperimentalFeaturesResponse>(url, cancellationToken: cancellationToken);
     }
 
-    public override async Task SetUserExperimentalFeaturesAsync(string userId, SynapseAdminExperimentalFeaturesRequest request, CancellationToken cancellationToken = default)
+    public override async Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/experimental_features/{userId.UrlEncode()}";
         using var resp = await Homeserver.ClientHttpClient.PutAsJsonAsync(url, request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
     }
 
-    public override async Task<SynapseAdminAccountValidityResponse?> RenewAccountValidityAsync(SynapseAdminAccountValidityRequest request, CancellationToken cancellationToken = default)
+    public override async Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default)
     {
         const string url = "/_synapse/admin/v1/account_validity/validity";
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<SynapseAdminAccountValidityResponse>(cancellationToken: cancellationToken);
+        return await resp.Content.ReadFromJsonAsync<GatewayAccountValidityResponse>(cancellationToken: cancellationToken);
     }
 
     // --- User Devices (#598) ---
@@ -270,13 +270,13 @@ internal class SynapseAdminGateway(
     internal static string BuildUserDeviceUrl(string userId, string deviceId) =>
         $"/_synapse/admin/v2/users/{userId.UrlEncode()}/devices/{Uri.EscapeDataString(deviceId)}";
 
-    public override async Task<SynapseAdminUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminUserDeviceListResult>(BuildUserDevicesUrl(userId), cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayUserDeviceListResult>(BuildUserDevicesUrl(userId), cancellationToken: cancellationToken);
     }
 
     /// <summary>Synapse and Tuwunel answer <c>{}</c>, which isn't read, and <c>404</c> for a device the user doesn't have.</summary>
-    public override async Task RenameUserDeviceAsync(string userId, string deviceId, SynapseAdminDeviceUpdateRequest request, CancellationToken cancellationToken = default)
+    public override async Task RenameUserDeviceAsync(string userId, string deviceId, GatewayDeviceUpdateRequest request, CancellationToken cancellationToken = default)
     {
         using var resp = await Homeserver.ClientHttpClient.PutAsJsonAsync(BuildUserDeviceUrl(userId, deviceId), request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
@@ -286,37 +286,37 @@ internal class SynapseAdminGateway(
     /// Used for one device as well: Synapse's single-device <c>DELETE</c> calls the same handler. Synapse and Tuwunel
     /// answer <c>{}</c>, which isn't read, also for device IDs the user doesn't have.
     /// </summary>
-    public override async Task DeleteUserDevicesAsync(string userId, SynapseAdminDeleteDevicesRequest request, CancellationToken cancellationToken = default)
+    public override async Task DeleteUserDevicesAsync(string userId, GatewayDeleteDevicesRequest request, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v2/users/{userId.UrlEncode()}/delete_devices";
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
     }
 
-    public override async Task<SynapseAdminWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/whois/{userId.UrlEncode()}";
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminWhoisResponse>(url, cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayWhoisResponse>(url, cancellationToken: cancellationToken);
     }
 
     /// <summary>
     /// Our own call instead of <c>LibMatrix</c>'s <c>DeleteAllMessages</c>, which leaves out an empty <c>rooms</c>
     /// although Synapse requires it (#600).
     /// </summary>
-    public override async Task<SynapseAdminUserRedactResponse?> RedactUserEventsAsync(string userId, SynapseAdminUserRedactRequest request, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserRedactResponse?> RedactUserEventsAsync(string userId, GatewayUserRedactRequest request, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/user/{userId.UrlEncode()}/redact";
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<SynapseAdminUserRedactResponse>(cancellationToken: cancellationToken);
+        return await resp.Content.ReadFromJsonAsync<GatewayUserRedactResponse>(cancellationToken: cancellationToken);
     }
 
     /// <summary>
     /// Synapse answers <c>404</c> for a redaction it doesn't know: its docs keep the status 24 hours after the task
     /// ends, or until Synapse restarts (#600).
     /// </summary>
-    public override Task<SynapseAdminUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) =>
-        GetOptionalStatusAsync<SynapseAdminUserRedactStatusResponse>(
+    public override Task<GatewayUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) =>
+        GetOptionalStatusAsync<GatewayUserRedactStatusResponse>(
             $"/_synapse/admin/v1/user/redact_status/{redactId.UrlEncode()}", cancellationToken);
 
     // --- Room Management ---

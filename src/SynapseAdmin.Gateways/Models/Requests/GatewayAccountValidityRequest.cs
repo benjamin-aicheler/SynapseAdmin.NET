@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Requests;
 
-public class SynapseAdminAccountValidityRequest
+public class GatewayAccountValidityRequest
 {
     [JsonPropertyName("user_id")]
     public string UserId { get; set; } = string.Empty;

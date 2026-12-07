@@ -28,14 +28,14 @@ public class UserExperimentalFeaturesTests
         }
         """;
 
-        var response = JsonSerializer.Deserialize<SynapseAdminExperimentalFeaturesResponse>(json);
+        var response = JsonSerializer.Deserialize<GatewayExperimentalFeaturesResponse>(json);
         Assert.NotNull(response);
         Assert.Equal(3, response.Features.Count);
         Assert.True(response.Features["msc3026"]);
         Assert.False(response.Features["msc3881"]);
         Assert.True(response.Features["msc3967"]);
 
-        var request = new SynapseAdminExperimentalFeaturesRequest
+        var request = new GatewayExperimentalFeaturesRequest
         {
             Features = new Dictionary<string, bool>
             {
@@ -52,7 +52,7 @@ public class UserExperimentalFeaturesTests
     {
         var gateway = new FakeExperimentalFeaturesGateway
         {
-            ExperimentalFeaturesResult = new SynapseAdminExperimentalFeaturesResponse
+            ExperimentalFeaturesResult = new GatewayExperimentalFeaturesResponse
             {
                 Features = new Dictionary<string, bool>
                 {
@@ -119,7 +119,7 @@ public class UserExperimentalFeaturesTests
     [Fact]
     public void AccountValidityDtos_SerializeAndOmitNullFieldsCorrectly()
     {
-        var defaultPeriodReq = new SynapseAdminAccountValidityRequest
+        var defaultPeriodReq = new GatewayAccountValidityRequest
         {
             UserId = "@alice:example.com",
             ExpirationTs = null,
@@ -131,7 +131,7 @@ public class UserExperimentalFeaturesTests
         Assert.Contains("\"enable_renewal_emails\":true", defaultJson);
         Assert.DoesNotContain("expiration_ts", defaultJson);
 
-        var customTsReq = new SynapseAdminAccountValidityRequest
+        var customTsReq = new GatewayAccountValidityRequest
         {
             UserId = "@alice:example.com",
             ExpirationTs = 1785542400000L,
@@ -142,7 +142,7 @@ public class UserExperimentalFeaturesTests
         Assert.Contains("\"expiration_ts\":1785542400000", customJson);
         Assert.Contains("\"enable_renewal_emails\":false", customJson);
 
-        var resp = JsonSerializer.Deserialize<SynapseAdminAccountValidityResponse>("{\"expiration_ts\":1785542400000}");
+        var resp = JsonSerializer.Deserialize<GatewayAccountValidityResponse>("{\"expiration_ts\":1785542400000}");
         Assert.NotNull(resp);
         Assert.Equal(1785542400000L, resp.ExpirationTs);
     }
@@ -152,7 +152,7 @@ public class UserExperimentalFeaturesTests
     {
         var gateway = new FakeExperimentalFeaturesGateway
         {
-            AccountValidityResponse = new SynapseAdminAccountValidityResponse
+            AccountValidityResponse = new GatewayAccountValidityResponse
             {
                 ExpirationTs = 1785542400000L
             }
@@ -218,12 +218,12 @@ public class UserExperimentalFeaturesTests
 
     private sealed class FakeExperimentalFeaturesGateway : IMatrixGateway
     {
-        public SynapseAdminExperimentalFeaturesResponse? ExperimentalFeaturesResult { get; set; }
+        public GatewayExperimentalFeaturesResponse? ExperimentalFeaturesResult { get; set; }
         public bool ThrowOnGetExperimentalFeatures { get; set; }
         public string? LastUpdatedUserId { get; private set; }
-        public SynapseAdminExperimentalFeaturesRequest? LastUpdatedFeaturesRequest { get; private set; }
-        public SynapseAdminAccountValidityResponse? AccountValidityResponse { get; set; }
-        public SynapseAdminAccountValidityRequest? LastAccountValidityRequest { get; private set; }
+        public GatewayExperimentalFeaturesRequest? LastUpdatedFeaturesRequest { get; private set; }
+        public GatewayAccountValidityResponse? AccountValidityResponse { get; set; }
+        public GatewayAccountValidityRequest? LastAccountValidityRequest { get; private set; }
 
         public string UserId => "@admin:example.com";
         public string Username => "admin";
@@ -235,35 +235,35 @@ public class UserExperimentalFeaturesTests
         public string ServerBrand => "Synapse";
         public string ServerVersion => "1.120.0";
 
-        public Task<SynapseAdminExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default)
+        public Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default)
         {
             if (ThrowOnGetExperimentalFeatures)
                 throw new HttpRequestException("Endpoint not supported");
             return Task.FromResult(ExperimentalFeaturesResult);
         }
 
-        public Task SetUserExperimentalFeaturesAsync(string userId, SynapseAdminExperimentalFeaturesRequest request, CancellationToken cancellationToken = default)
+        public Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default)
         {
             LastUpdatedUserId = userId;
             LastUpdatedFeaturesRequest = request;
             return Task.CompletedTask;
         }
 
-        public Task<SynapseAdminAccountValidityResponse?> RenewAccountValidityAsync(SynapseAdminAccountValidityRequest request, CancellationToken cancellationToken = default)
+        public Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default)
         {
             LastAccountValidityRequest = request;
             return Task.FromResult(AccountValidityResponse);
         }
         public Task<SynapseAdminDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<SynapseAdminUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task RenameUserDeviceAsync(string userId, string deviceId, SynapseAdminDeviceUpdateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task DeleteUserDevicesAsync(string userId, SynapseAdminDeleteDevicesRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<SynapseAdminUserRedactResponse?> RedactUserEventsAsync(string userId, SynapseAdminUserRedactRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<SynapseAdminUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<SynapseAdminWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<GatewayUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task RenameUserDeviceAsync(string userId, string deviceId, GatewayDeviceUpdateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task DeleteUserDevicesAsync(string userId, GatewayDeleteDevicesRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<GatewayUserRedactResponse?> RedactUserEventsAsync(string userId, GatewayUserRedactRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<GatewayUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<GatewayWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
-        public Task<SynapseAdminUserListResult.SynapseAdminUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<SynapseAdminUserListResult.SynapseAdminUserListResultUser?>(new()
+        public Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<GatewayUserListResult.GatewayUserListResultUser?>(new()
             {
                 Name = userId,
                 DisplayName = "Alice",
@@ -273,19 +273,19 @@ public class UserExperimentalFeaturesTests
         public Task<SynapseAdminUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default) =>
             Task.FromResult<SynapseAdminUserMediaResult?>(new() { Total = 0, Media = [] });
 
-        public Task<SynapseAdminUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<SynapseAdminUserMembershipsResponse?>(new() { Memberships = [] });
+        public Task<GatewayUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<GatewayUserMembershipsResponse?>(new() { Memberships = [] });
 
-        public Task<SynapseAdminUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<GatewayUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<SendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<UserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<SynapseAdminUserListResult.SynapseAdminUserListResultUser?> UpdateUserAsync(string userId, SynapseAdminUserUpsertRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task SetUserSuspendedAsync(string userId, bool suspend, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task SetUserShadowBannedAsync(string userId, bool shadowBanned, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task ResetPasswordAsync(string userId, SynapseAdminResetPasswordRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<SynapseAdminRoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<SynapseAdminRoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();

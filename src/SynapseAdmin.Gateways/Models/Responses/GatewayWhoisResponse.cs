@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 /// and Tuwunel put every connection under the empty device key. Synapse lists the user's recorded IP and user agent
 /// combinations; Tuwunel (1.8.2, 2.0.0) lists each device's last IP and time once, without a user agent.
 /// </summary>
-public class SynapseAdminWhoisResponse
+public class GatewayWhoisResponse
 {
     [JsonPropertyName("user_id")]
     public string? UserId { get; set; }
