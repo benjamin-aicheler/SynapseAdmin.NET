@@ -20,27 +20,23 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [0] Review of PLAN.md and TODO.md (branch `ai/feature/gateway-naming-plan`) – owner
+- [ ] [2.3] Review of the phase 2 PR (`ai/feature/gateway-naming-guards`) – owner
 
 ## ⏭️ Next Up
 
 ### Phase 1: CI trigger for the integration branch (`ci`)
 
-Branch `ai/feature/gateway-naming-ci`. 2 files, 2 lines. Changes `.github/workflows/` (Ask first in AGENTS.md: approved with delivery option 2 on 2026-12-07; confirm when the phase starts).
-
-- [ ] [1.1] `.github/workflows/dotnet.yml`: `pull_request` `branches: [ "main" ]` → `branches: [ "main", "feature/gateway-naming" ]`
-- [ ] [1.2] `.github/workflows/docker-image.yml`: the same (`codeql.yml` stays on `main`)
-- [ ] [1.3] One commit, push, PR into `feature/gateway-naming`, review; CI runs on the PR
+Skipped (owner's decision, 2026-12-07): the workflows stay unchanged. The phase PRs into `feature/gateway-naming` run no CI; each phase's local `dotnet build` and `dotnet test` are its check, and CI runs on the final PR into `main`.
 
 ### Phase 2: Guard tests (`guards`)
 
 Branch `ai/feature/gateway-naming-guards`. 1 new file, +183 lines (PLAN.md §4.3).
 
-- [ ] [2.1] New `tests/SynapseAdmin.Gateways.Tests/GatewayNamingTests.cs` (namespace `SynapseAdmin.Tests`, like the other gateway tests until phase 6) with three tests, each asserting that what it finds equals its pending list:
+- [x] [2.1] New `tests/SynapseAdmin.Gateways.Tests/GatewayNamingTests.cs` (namespace `SynapseAdmin.Tests`, like the other gateway tests until phase 6) with three tests, each asserting that what it finds equals its pending list:
   - `EveryType_LivesUnderSynapseAdminGateways`, pending `PendingNamespaces` (9): `SynapseAdmin.Extensions`, `SynapseAdmin.Infrastructure.Gateways`, `SynapseAdmin.Infrastructure.Helpers`, `SynapseAdmin.Infrastructure.Serialization`, `SynapseAdmin.Interfaces`, `SynapseAdmin.Interfaces.Gateways`, `SynapseAdmin.Models`, `SynapseAdmin.Models.Requests`, `SynapseAdmin.Models.Responses`
   - `EveryDto_IsNamedForTheGateway`, pending `PendingDtoNames` (72): the old names of the rename tables in phases 7–11
   - `NoPublicType_SharesANameWithTheSdk`, pending `PendingSdkClashes` (15): `LoginResponse`, `MatrixEventResponse`, `SynapseAdminDestinationListResult`, `SynapseAdminEventReportListResult`, `SynapseAdminRegistrationTokenCreateRequest`, `SynapseAdminRegistrationTokenListResult`, `SynapseAdminRegistrationTokenUpdateRequest`, `SynapseAdminRoomDeleteRequest`, `SynapseAdminRoomDeleteResponse`, `SynapseAdminRoomListResult`, `SynapseAdminRoomMediaListResult`, `SynapseAdminRoomMemberListResult`, `SynapseAdminRoomStateResult`, `SynapseAdminUserListResult`, `SynapseAdminUserMediaResult`
-- [ ] [2.2] `dotnet build`, `dotnet test` (the three tests pass on the unchanged code)
+- [x] [2.2] `dotnet build`, `dotnet test` (the three tests pass on the unchanged code)
 - [ ] [2.3] One commit, push, PR, review
 
 ### Phase 3: DTO namespaces (`ns-dto`)
@@ -758,7 +754,7 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 
 ### Phase F: Finish (`final`)
 
-- [ ] [F.1] Branch `ai/feature/gateway-naming-final`: `feature/gateway-naming` removed from the `pull_request` branches of `dotnet.yml` and `docker-image.yml`; PLAN.md and TODO.md reset to their templates from `main`; one commit, PR, review
+- [ ] [F.1] Branch `ai/feature/gateway-naming-final`: PLAN.md and TODO.md reset to their templates from `main`; one commit, PR, review
 - [ ] [F.2] Smoke test of `feature/gateway-naming` against a homeserver (login, user list, room details, media preview)
 - [ ] [F.3] PR `feature/gateway-naming` → `main` (`Resolves #643`), merged with a merge commit, no squash; delete the integration branch and the phase branches
 
@@ -776,7 +772,9 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 
 ## ✅ Done
 
-- [x] 2026-12-07 – [0] Plan and dry run (PLAN.md §10)
+- [x] 2026-12-07 – [0] Plan and dry run (PLAN.md §10), merged (#659)
+- [x] 2026-12-07 – [1] Skipped: no CI trigger for the integration branch (owner)
+- [x] 2026-12-07 – [2.1–2.2] `GatewayNamingTests` added; build 0 errors, tests 564 + 1,985 pass
 
 ## Definition of Done (applies to every task)
 
