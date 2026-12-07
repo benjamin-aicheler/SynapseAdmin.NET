@@ -16,7 +16,7 @@ Severity measures impact, not category: a bug can be High or Low. AGENTS.md requ
 | Severity | Meaning | Examples |
 |---|---|---|
 | **High** | Blocks merging. Exploitable security flaw, data loss, an action on the wrong entity, a crash or broken core feature, or a broken "🚫 Never" rule in AGENTS.md. | Token in a URL or log, SSRF past the destination policy, delete applied to a room the admin didn't confirm |
-| **Medium** | Wrong behavior in a realistic case, a resource leak, or a broken AGENTS.md convention that leads to bugs. Changed logic without tests. | Missing `CancellationToken`, undisposed `MediaDownload`, a cache key without the homeserver, an error snackbar on cancellation, a key missing from `SharedResources.resx` |
+| **Medium** | Wrong behavior in a realistic case, a resource leak, or a broken AGENTS.md convention that leads to bugs. Changed logic without tests. | Missing `CancellationToken`, undisposed `GatewayMediaDownload`, a cache key without the homeserver, an error snackbar on cancellation, a key missing from `SharedResources.resx` |
 | **Low** | No wrong behavior. Readability, naming, small duplication, comments, a doc gap. | An unused parameter, a copy of a shared helper, an outdated comment |
 
 The review status follows from the findings:
