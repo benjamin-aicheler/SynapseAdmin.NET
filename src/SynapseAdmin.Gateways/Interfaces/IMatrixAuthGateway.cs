@@ -18,7 +18,7 @@ public interface IMatrixAuthGateway
     /// Performs a standard Matrix login.
     /// Throws <see cref="Models.HomeserverRateLimitedException"/> when the homeserver rate-limits the login.
     /// </summary>
-    Task<LoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default);
+    Task<GatewayLoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Creates an authenticated homeserver session from an existing access token.

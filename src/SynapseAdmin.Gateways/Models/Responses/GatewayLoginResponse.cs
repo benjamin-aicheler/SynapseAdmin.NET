@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class LoginResponse
+public class GatewayLoginResponse
 {
     [JsonPropertyName("access_token")]
     public string AccessToken { get; set; } = null!;

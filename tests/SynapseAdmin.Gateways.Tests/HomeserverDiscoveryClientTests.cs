@@ -82,7 +82,7 @@ public class HomeserverDiscoveryClientTests
 
         var endpoints = await discovery.DiscoverAsync($"{entry.BaseUrl}/?via=entry");
 
-        Assert.Equal(new HomeserverEndpoints($"{target.BaseUrl}/client", $"{target.BaseUrl}/fed", "Synapse", "1.120.0"), endpoints);
+        Assert.Equal(new GatewayHomeserverEndpoints($"{target.BaseUrl}/client", $"{target.BaseUrl}/fed", "Synapse", "1.120.0"), endpoints);
         Assert.Equal(["/.well-known/matrix/client", "/.well-known/matrix/server"], entry.Requests.Select(r => r.Path));
         Assert.Equal(["/fed/_matrix/federation/v1/version"], target.Requests.Select(r => r.Path));
     }

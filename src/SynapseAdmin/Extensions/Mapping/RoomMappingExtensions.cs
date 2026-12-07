@@ -55,7 +55,7 @@ public static class RoomMappingExtensions
         return rooms.Select(ToViewModel).ToList();
     }
 
-    public static PublicRoomDirectoryViewModel ToViewModel(this MatrixPublicRoomDirectoryResult result)
+    public static PublicRoomDirectoryViewModel ToViewModel(this GatewayMatrixPublicRoomDirectoryResult result)
     {
         return new PublicRoomDirectoryViewModel
         {

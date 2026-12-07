@@ -184,7 +184,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
 
     private static JsonElement Json(string json) => JsonSerializer.Deserialize<JsonElement>(json);
 
-    private static MatrixEventResponse StateEvent(string type, string stateKey, string? content) => new()
+    private static GatewayMatrixEventResponse StateEvent(string type, string stateKey, string? content) => new()
     {
         Type = type,
         StateKey = stateKey,

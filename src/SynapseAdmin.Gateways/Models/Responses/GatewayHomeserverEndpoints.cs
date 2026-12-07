@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 /// <param name="ServerUrl">Federation base URL, or <c>null</c> if federation is not reachable.</param>
 /// <param name="ServerSoftwareName">Software name reported by <c>/_matrix/federation/v1/version</c>, if available.</param>
 /// <param name="ServerSoftwareVersion">Software version reported by <c>/_matrix/federation/v1/version</c>, if available.</param>
-public sealed record HomeserverEndpoints(
+public sealed record GatewayHomeserverEndpoints(
     string ClientUrl,
     string? ServerUrl,
     string? ServerSoftwareName,

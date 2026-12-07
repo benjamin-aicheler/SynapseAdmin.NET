@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [10.3] Review of the phase 10 PR (`ai/feature/gateway-naming-dto-server`) – owner
+- [ ] [11.3] Review of the phase 11 PR (`ai/feature/gateway-naming-dto-client`) – owner
 
 ## ⏭️ Next Up
 
@@ -633,7 +633,7 @@ Branch `ai/feature/gateway-naming-dto-server`. Dry run: 36 files, 168 insertions
 
 - [x] [10.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
 - [x] [10.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
-- [ ] [10.3] One commit, push, PR into `feature/gateway-naming`, review
+- [x] [10.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
 
@@ -688,8 +688,8 @@ Branch `ai/feature/gateway-naming-dto-client`. Dry run: 26 files, 48 insertions,
 | `MatrixPublicRoomDirectoryResult` | `GatewayMatrixPublicRoomDirectoryResult` |
 | `MatrixRoomInviteRequest` | `GatewayMatrixRoomInviteRequest` |
 
-- [ ] [11.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
-- [ ] [11.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
+- [x] [11.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
+- [x] [11.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
 - [ ] [11.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
@@ -782,7 +782,8 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 - [x] 2026-12-07 – [7] User DTOs renamed by script; 35 files (15 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#665)
 - [x] 2026-12-07 – [8] Room DTOs renamed by script; 46 files (21 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#666)
 - [x] 2026-12-07 – [9] Media DTOs renamed by script; 37 files (7 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#667)
-- [x] 2026-12-07 – [10.1–10.2] Server administration DTOs renamed by script; 36 files (11 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass
+- [x] 2026-12-07 – [10] Server administration DTOs renamed by script; 36 files (11 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#668)
+- [x] 2026-12-07 – [11.1–11.2] Login, discovery and Client-Server DTOs renamed by script; 26 files (5 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass
 
 ## Definition of Done (applies to every task)
 

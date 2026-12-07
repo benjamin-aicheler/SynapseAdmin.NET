@@ -309,10 +309,10 @@ public sealed class MatrixAuthGatewayProbeTests : IAsyncLifetime
 
     private sealed class FixedDiscoveryClient(string clientUrl, string? serverSoftwareName) : IHomeserverDiscoveryClient
     {
-        public Task<HomeserverEndpoints> DiscoverAsync(string homeserverUrl, CancellationToken cancellationToken = default) =>
-            Task.FromResult(new HomeserverEndpoints(clientUrl, null, serverSoftwareName, null));
+        public Task<GatewayHomeserverEndpoints> DiscoverAsync(string homeserverUrl, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new GatewayHomeserverEndpoints(clientUrl, null, serverSoftwareName, null));
 
-        public Task<LoginResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default) =>
+        public Task<GatewayLoginResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }
 

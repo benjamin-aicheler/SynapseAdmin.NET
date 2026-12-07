@@ -192,7 +192,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default);
     public abstract Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default);
-    public abstract Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayLoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
     public abstract Task<GatewaySendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
     public abstract Task<GatewayUserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
     public abstract Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default);
@@ -309,7 +309,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     /// search term as a filter. The token is opaque and can contain '+' and '/' (Synapse's is standard base64), so it is
     /// always encoded.
     /// </summary>
-    public virtual async Task<MatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public virtual async Task<GatewayMatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         const string url = "/_matrix/client/v3/publicRooms";
         PublicRoomDirectoryResult result;
@@ -332,12 +332,12 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
             result = await resp.Content.ReadFromJsonAsync<PublicRoomDirectoryResult>(cancellationToken) ?? throw new InvalidOperationException();
         }
 
-        return new MatrixPublicRoomDirectoryResult
+        return new GatewayMatrixPublicRoomDirectoryResult
         {
             NextBatch = result.NextBatch,
             PrevBatch = result.PrevBatch,
             TotalRoomCountEstimate = result.TotalRoomCountEstimate,
-            Chunk = result.Chunk.Select(c => new MatrixPublicRoomDirectoryResult.PublicRoomListItem
+            Chunk = result.Chunk.Select(c => new GatewayMatrixPublicRoomDirectoryResult.PublicRoomListItem
             {
                 AvatarUrl = c.AvatarUrl,
                 CanonicalAlias = c.CanonicalAlias,

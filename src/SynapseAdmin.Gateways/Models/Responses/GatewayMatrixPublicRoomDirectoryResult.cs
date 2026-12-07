@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class MatrixPublicRoomDirectoryResult
+public class GatewayMatrixPublicRoomDirectoryResult
 {
     [JsonPropertyName("chunk")]
     public List<PublicRoomListItem> Chunk { get; set; } = [];
