@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [12.3] Review of the phase 12 PR (`ai/feature/gateway-naming-guards-final`) – owner
+- [ ] [13.5] Review of the phase 13 PR (`ai/feature/gateway-naming-docs`) – owner
 
 ## ⏭️ Next Up
 
@@ -729,13 +729,13 @@ Branch `ai/feature/gateway-naming-guards-final`. Dry run: 2 files, +14 −31.
 
 - [x] [12.1] `tests/SynapseAdmin.Gateways.Tests/GatewayNamingTests.cs`: the three pending lists (empty by now) removed; each test asserts `Assert.Empty(…)` (the `.Order(…)` calls go with the lists); the class summary loses the paragraph about pending lists and names ADR 0008
 - [x] [12.2] `tests/SynapseAdmin.Tests/AppBoundaryTests.cs`: the `GatewayNamespaces` list (four namespaces) removed; `App_DefinesNoTypeInTheGatewayNamespaces` checks every namespace that is `SynapseAdmin.Gateways` or starts with `SynapseAdmin.Gateways.`; its summary says so
-- [ ] [12.3] `dotnet build`, `dotnet test` (full suite), one commit, push, PR, review
+- [x] [12.3] `dotnet build`, `dotnet test` (full suite), one commit, push, PR, review
 
 ### Phase 13: Documentation (`docs`)
 
 Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run (AGENTS.md "Pre-push verification").
 
-- [ ] [13.1] AGENTS.md
+- [x] [13.1] AGENTS.md
   - Project Structure, `src/SynapseAdmin.Gateways/` lines: "same folders and namespaces as in the app" → the app's folder layout under the namespace `SynapseAdmin.Gateways`; `Infrastructure/` lists the gateways, factory, discovery client and `AddMatrixGateways` directly (no `Gateways/` subfolder), plus `Helpers/RoomSortKeys`, `Serialization/JsonStringConverter`; `Interfaces/` lists `IMatrixGateway`, `IMatrixAuthGateway`, `IHomeserverDiscoveryClient`, `IHomeserverDestinationPolicy`; `Models/`: `MediaDownload` → `GatewayMediaDownload`
   - N-Tier Separation: `Infrastructure/Gateways/` → `Infrastructure/`
   - Gateway Pattern & Capability Checks: "keeps the app's folders and namespaces: a new gateway class goes in its `Infrastructure/Gateways/`, a new gateway interface member in its `Interfaces/Gateways/` …" → uses the app's folder layout under `SynapseAdmin.Gateways` (ADR 0008): a new gateway class in its `Infrastructure/`, an interface member in its `Interfaces/`, a wire DTO in `Models/Requests/` or `Models/Responses/` named `Gateway` + the rest of the name (`GatewayRoomListResult`); no gateway type in a namespace of the app's; `GatewayNamingTests` joins the boundary tests named there
@@ -744,13 +744,13 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
   - Known Pitfalls: the entry "Gateway DTO Names Shared with `LibMatrix`" removed
   - Known Pitfalls, `MatrixHttpClient` Omits Null Properties: `SynapseAdminRegistrationTokenUpdateRequest` → `GatewayRegistrationTokenUpdateRequest`, `SynapseAdminRoomDeleteRequest` → `GatewayRoomDeleteRequest`
   - Known Pitfalls, Room Recovery: `SynapseAdminMakeRoomAdminRequest` → `GatewayMakeRoomAdminRequest`
-- [ ] [13.2] ARCHITECTURE.md
+- [x] [13.2] ARCHITECTURE.md
   - §3 table, Gateway & Discovery Layer: `Infrastructure/Gateways/`, `Interfaces/Gateways/` → `Infrastructure/`, `Interfaces/`, namespace `SynapseAdmin.Gateways`
   - §3 Layering rules, Gateway library: the sentence "Folders and namespaces are the same as when the files lived in the app, so a namespace such as `SynapseAdmin.Models` spans both assemblies …" → the gateway's namespaces are its own (the app's layout under `SynapseAdmin.Gateways`, ADR 0008), no namespace spans both assemblies, DTOs are named `Gateway…`; `GatewayNamingTests` added to the boundary tests listed there
   - §5 login flow: `HomeserverEndpoints` → `GatewayHomeserverEndpoints`; §5 media flow: `MediaDownload` → `GatewayMediaDownload`
   - §9: new row ADR 0008 "Gateway namespaces and DTO names of their own" (layout C, prefix `Gateway…`, mechanical renames only, the rejected alternatives of PLAN.md §3), Accepted, date of the final merge; ADR 0007's "Renaming the namespaces to `SynapseAdmin.Gateways.*` is deferred (#643)" → "… was done by ADR 0008"
-- [ ] [13.3] CODEREVIEWTEMPLATE.md: `MediaDownload` → `GatewayMediaDownload` (severity table, Medium)
-- [ ] [13.4] Search again for every old name and namespace in the Markdown files outside `docs/archive/` and `reviews/` (those keep their history); one commit, push, PR, review
+- [x] [13.3] CODEREVIEWTEMPLATE.md: `MediaDownload` → `GatewayMediaDownload` (severity table, Medium)
+- [x] [13.4] Search again for every old name and namespace in the Markdown files outside `docs/archive/` and `reviews/` (those keep their history); one commit, push, PR, review
 
 ### Phase F: Finish (`final`)
 
@@ -784,7 +784,8 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 - [x] 2026-12-07 – [9] Media DTOs renamed by script; 37 files (7 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#667)
 - [x] 2026-12-07 – [10] Server administration DTOs renamed by script; 36 files (11 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#668)
 - [x] 2026-12-07 – [11] Login, discovery and Client-Server DTOs renamed by script; 26 files (5 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#669)
-- [x] 2026-12-07 – [12.1–12.2] Pending lists removed, `AppBoundaryTests` checks all of `SynapseAdmin.Gateways`; 2 files, +14 −34 (the dry run's +14 −31 left three blank lines where the lists were); build 0 errors, tests 564 + 1,985 pass
+- [x] 2026-12-07 – [12] Pending lists removed, `AppBoundaryTests` checks all of `SynapseAdmin.Gateways`; 2 files, +14 −34 (the dry run's +14 −31 left three blank lines where the lists were); build 0 errors, tests 564 + 1,985 pass; merged (#670)
+- [x] 2026-12-07 – [13.1–13.4] AGENTS.md, ARCHITECTURE.md (new ADR 0008), CODEREVIEWTEMPLATE.md; no old name or namespace left in the Markdown files outside `docs/archive/`, `reviews/`, PLAN.md, TODO.md and ADR 0008's examples
 
 ## Definition of Done (applies to every task)
 
