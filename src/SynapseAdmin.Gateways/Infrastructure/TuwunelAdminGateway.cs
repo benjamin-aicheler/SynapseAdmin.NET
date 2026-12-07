@@ -221,7 +221,7 @@ internal sealed class TuwunelAdminGateway(
         if (await HasJoinedLocalMemberAsync(roomId, cancellationToken) && await NeedsInviteBeforeJoinAsync(roomId, cancellationToken))
         {
             var url = $"/_matrix/client/v3/rooms/{roomId.UrlEncode()}/invite";
-            using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, new MatrixRoomInviteRequest { UserId = userId }, cancellationToken: cancellationToken);
+            using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, new GatewayMatrixRoomInviteRequest { UserId = userId }, cancellationToken: cancellationToken);
             resp.EnsureSuccessStatusCode();
         }
 

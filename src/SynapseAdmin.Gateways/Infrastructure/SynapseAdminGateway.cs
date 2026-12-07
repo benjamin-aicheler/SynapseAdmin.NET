@@ -125,7 +125,7 @@ internal class SynapseAdminGateway(
         await PostEmptyAsync(url, cancellationToken);
     }
 
-    public override async Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default)
+    public override async Task<GatewayLoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/users/{userId.UrlEncode()}/login";
         var request = new GatewayLoginAsUserRequest
@@ -134,7 +134,7 @@ internal class SynapseAdminGateway(
         };
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        var loginResp = await resp.Content.ReadFromJsonAsync<LoginResponse>(cancellationToken: cancellationToken)
+        var loginResp = await resp.Content.ReadFromJsonAsync<GatewayLoginResponse>(cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException($"Failed to deserialize shadow login response for user {userId}.");
         loginResp.UserId = userId; // Synapse only returns the access token
         return loginResp;

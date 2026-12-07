@@ -79,12 +79,12 @@ public class GatewayRoomListResult
         public string? ReplacementRoom { get; set; }
 
         [JsonPropertyName("gay.rory.synapse_admin_extensions.tombstone")]
-        public MatrixEventResponse? TombstoneEvent { get; set; }
+        public GatewayMatrixEventResponse? TombstoneEvent { get; set; }
 
         [JsonPropertyName("gay.rory.synapse_admin_extensions.create")]
-        public MatrixEventResponse? CreateEvent { get; set; }
+        public GatewayMatrixEventResponse? CreateEvent { get; set; }
 
         [JsonPropertyName("gay.rory.synapse_admin_extensions.topic")]
-        public MatrixEventResponse? TopicEvent { get; set; }
+        public GatewayMatrixEventResponse? TopicEvent { get; set; }
     }
 }

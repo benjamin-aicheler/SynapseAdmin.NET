@@ -386,9 +386,9 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public async Task PublicRoomDirectory_RoomServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResult>(json)!;
+        var dto = JsonSerializer.Deserialize<GatewayMatrixPublicRoomDirectoryResult>(json)!;
         var gateway = Stub.Create<IMatrixGateway>(s =>
-            s.On(nameof(IMatrixGateway.GetPublicRoomsAsync), _ => Task.FromResult<MatrixPublicRoomDirectoryResult?>(dto)));
+            s.On(nameof(IMatrixGateway.GetPublicRoomsAsync), _ => Task.FromResult<GatewayMatrixPublicRoomDirectoryResult?>(dto)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
         using var cache = new MemoryCache(new MemoryCacheOptions());
@@ -404,12 +404,12 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public void PublicRoomDirectoryMapping_MapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResult>(json)!;
+        var dto = JsonSerializer.Deserialize<GatewayMatrixPublicRoomDirectoryResult>(json)!;
 
         AssertMapsPublicRoomDirectory(dto, dto.ToViewModel());
     }
 
-    private static void AssertMapsPublicRoomDirectory(MatrixPublicRoomDirectoryResult dto, PublicRoomDirectoryViewModel vm)
+    private static void AssertMapsPublicRoomDirectory(GatewayMatrixPublicRoomDirectoryResult dto, PublicRoomDirectoryViewModel vm)
     {
         Assert.Equal((dto.NextBatch, dto.PrevBatch, dto.TotalRoomCountEstimate), (vm.NextBatch, vm.PrevBatch, vm.TotalRoomCountEstimate));
         Assert.Equal(

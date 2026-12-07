@@ -23,17 +23,10 @@ public class GatewayNamingTests
 
     private static readonly string[] PendingDtoNames =
     [
-        "HomeserverEndpoints",
-        "LoginResponse",
-        "MatrixEventResponse",
-        "MatrixPublicRoomDirectoryResult",
-        "MatrixRoomInviteRequest",
     ];
 
     private static readonly string[] PendingSdkClashes =
     [
-        "LoginResponse",
-        "MatrixEventResponse",
     ];
 
     /// <summary>No gateway type is in a namespace of the app's: every one is under <c>SynapseAdmin.Gateways</c>.</summary>

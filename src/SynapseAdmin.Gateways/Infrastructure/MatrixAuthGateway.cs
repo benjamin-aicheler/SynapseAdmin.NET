@@ -59,12 +59,12 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
     /// Discovers (and briefly caches) the policy-validated endpoints for a homeserver.
     /// Failures and policy rejections are never cached.
     /// </summary>
-    private async Task<HomeserverEndpoints> GetEndpointsAsync(string homeserverUrl, CancellationToken cancellationToken)
+    private async Task<GatewayHomeserverEndpoints> GetEndpointsAsync(string homeserverUrl, CancellationToken cancellationToken)
     {
         ValidateHomeserverUrl(homeserverUrl);
 
         var cacheKey = $"matrix_discovery:{NormalizeHomeserverUrl(homeserverUrl)}";
-        if (cache.TryGetValue(cacheKey, out HomeserverEndpoints? cached) && cached is not null)
+        if (cache.TryGetValue(cacheKey, out GatewayHomeserverEndpoints? cached) && cached is not null)
         {
             return cached;
         }
@@ -79,7 +79,7 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
         await GetEndpointsAsync(homeserverUrl, cancellationToken);
     }
 
-    public async Task<LoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
+    public async Task<GatewayLoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
     {
         var endpoints = await GetEndpointsAsync(homeserverUrl, cancellationToken);
         return await discoveryClient.LoginAsync(endpoints.ClientUrl, username, password, cancellationToken);

@@ -30,7 +30,7 @@ public interface IMatrixGateway
     Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
     Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default);
     Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default);
-    Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
+    Task<GatewayLoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
     Task<GatewaySendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
     /// <param name="searchTerm">Optional substring filter on user ID or display name (Synapse <c>search_term</c>).</param>
     Task<GatewayUserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
@@ -111,7 +111,7 @@ public interface IMatrixGateway
     Task<GatewayPurgeHistoryStatusResponse?> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken cancellationToken = default);
 
     // --- Room Directory (Standard CS API) ---
-    Task<MatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default);
+    Task<GatewayMatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default);
     Task<string?> GetRoomDirectoryVisibilityAsync(string roomId, CancellationToken cancellationToken = default);
     Task SetRoomDirectoryVisibilityAsync(string roomId, string visibility, CancellationToken cancellationToken = default);
     Task PutRoomAliasAsync(string roomAlias, string roomId, CancellationToken cancellationToken = default);

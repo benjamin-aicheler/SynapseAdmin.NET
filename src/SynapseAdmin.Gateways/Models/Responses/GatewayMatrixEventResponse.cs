@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class MatrixEventResponse
+public class GatewayMatrixEventResponse
 {
     [JsonPropertyName("type")]
     public string Type { get; set; } = null!;
