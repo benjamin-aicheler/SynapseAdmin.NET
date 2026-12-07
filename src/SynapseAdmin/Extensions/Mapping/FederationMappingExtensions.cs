@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class FederationMappingExtensions
 {
-    public static FederationDestinationListViewModel ToViewModel(this SynapseAdminDestinationListResult.SynapseAdminDestinationListResultDestination destination)
+    public static FederationDestinationListViewModel ToViewModel(this GatewayDestinationListResult.GatewayDestinationListResultDestination destination)
     {
         return new FederationDestinationListViewModel
         {
@@ -17,7 +17,7 @@ public static class FederationMappingExtensions
         };
     }
 
-    public static List<FederationDestinationListViewModel> ToViewModels(this IEnumerable<SynapseAdminDestinationListResult.SynapseAdminDestinationListResultDestination> destinations)
+    public static List<FederationDestinationListViewModel> ToViewModels(this IEnumerable<GatewayDestinationListResult.GatewayDestinationListResultDestination> destinations)
     {
         return destinations.Select(ToViewModel).ToList();
     }

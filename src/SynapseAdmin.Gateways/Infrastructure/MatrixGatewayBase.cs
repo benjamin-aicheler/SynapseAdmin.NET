@@ -193,7 +193,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default);
     public abstract Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
-    public abstract Task<SendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
+    public abstract Task<GatewaySendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
     public abstract Task<GatewayUserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
     public abstract Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default);
     public abstract Task SetUserSuspendedAsync(string userId, bool suspend, CancellationToken cancellationToken = default);
@@ -232,12 +232,12 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<GatewayPurgeHistoryStatusResponse?> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken cancellationToken = default);
 
     // Federation
-    public abstract Task<SynapseAdminDestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayDestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default);
     public abstract Task ResetFederationConnectionTimeoutAsync(string destination, CancellationToken cancellationToken = default);
 
     // Event Reports
-    public abstract Task<SynapseAdminEventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminEventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayEventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, GatewayEventReportListFilter? filter = null, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayEventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default);
     public abstract Task DeleteEventReportAsync(string reportId, CancellationToken cancellationToken = default);
 
     // Event Forensics
@@ -248,13 +248,13 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<GatewayTimestampToEventResponse?> GetEventForTimestampAsync(string roomId, long ts, string dir, CancellationToken cancellationToken = default);
 
     // Registration Tokens
-    public abstract Task<List<SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken?> CreateRegistrationTokenAsync(SynapseAdminRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default);
-    public abstract Task UpdateRegistrationTokenAsync(string token, SynapseAdminRegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default);
+    public abstract Task<List<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default);
+    public abstract Task<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken?> CreateRegistrationTokenAsync(GatewayRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default);
+    public abstract Task UpdateRegistrationTokenAsync(string token, GatewayRegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default);
     public abstract Task DeleteRegistrationTokenAsync(string token, CancellationToken cancellationToken = default);
 
     // --- Server Admin ---
-    public abstract Task<SynapseVersionResponse?> GetSynapseVersionAsync(CancellationToken cancellationToken = default);
+    public abstract Task<GatewayVersionResponse?> GetSynapseVersionAsync(CancellationToken cancellationToken = default);
 
     // --- Media (Standard/Admin) ---
     public abstract Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
@@ -401,7 +401,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
         $"/_matrix/client/v3/directory/room/{Uri.EscapeDataString(roomAlias)}";
 
     // --- Background Updates ---
-    public abstract Task<SynapseAdminBackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminBackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayBackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default);
+    public abstract Task<GatewayBackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default);
     public abstract Task StartBackgroundUpdatesJobAsync(string jobName, CancellationToken cancellationToken = default);
 }

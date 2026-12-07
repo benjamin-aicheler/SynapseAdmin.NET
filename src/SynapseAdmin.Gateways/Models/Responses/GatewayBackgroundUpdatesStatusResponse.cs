@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminBackgroundUpdatesStatusResponse
+public class GatewayBackgroundUpdatesStatusResponse
 {
     [JsonPropertyName("enabled")]
     public bool Enabled { get; set; }

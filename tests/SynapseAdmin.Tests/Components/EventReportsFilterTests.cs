@@ -15,7 +15,7 @@ namespace SynapseAdmin.Tests.Components;
 
 /// <summary>
 /// The event report list's filters (#588, AC-31): room ID, reporter and reported user, each sent in its own field of
-/// <see cref="EventReportListFilter"/>, combined, and reloading the list from the first page.
+/// <see cref="GatewayEventReportListFilter"/>, combined, and reloading the list from the first page.
 /// </summary>
 public class EventReportsFilterTests : DetailPageTestBase
 {
@@ -51,7 +51,7 @@ public class EventReportsFilterTests : DetailPageTestBase
 
     private object?[] LastCall() => _reports.CallsTo(nameof(IEventReportService.GetEventReportsAsync)).Last();
 
-    private EventReportListFilter? LastFilter() => (EventReportListFilter?)LastCall()[ArgFilter];
+    private GatewayEventReportListFilter? LastFilter() => (GatewayEventReportListFilter?)LastCall()[ArgFilter];
 
     private Task Type(IRenderedComponent<EventReports> cut, string labelKey, string text)
     {
@@ -64,7 +64,7 @@ public class EventReportsFilterTests : DetailPageTestBase
     {
         RenderReports();
 
-        Assert.Equal(new EventReportListFilter(), LastFilter());
+        Assert.Equal(new GatewayEventReportListFilter(), LastFilter());
     }
 
     [Theory]
@@ -77,7 +77,7 @@ public class EventReportsFilterTests : DetailPageTestBase
 
         await Type(cut, labelKey, text);
 
-        cut.WaitForAssertion(() => Assert.Equal(new EventReportListFilter(roomId, reporter, sender), LastFilter()));
+        cut.WaitForAssertion(() => Assert.Equal(new GatewayEventReportListFilter(roomId, reporter, sender), LastFilter()));
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class EventReportsFilterTests : DetailPageTestBase
         await Type(cut, "EventReportFilterReporter", "alice");
         await Type(cut, "EventReportFilterSender", "@bad:hs");
 
-        cut.WaitForAssertion(() => Assert.Equal(new EventReportListFilter("!room:hs", "alice", "@bad:hs"), LastFilter()));
+        cut.WaitForAssertion(() => Assert.Equal(new GatewayEventReportListFilter("!room:hs", "alice", "@bad:hs"), LastFilter()));
     }
 
     [Fact]

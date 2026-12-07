@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class EventReportMappingExtensions
 {
-    public static EventReportListViewModel ToViewModel(this SynapseAdminEventReportListResult.SynapseAdminEventReportListResultReport report)
+    public static EventReportListViewModel ToViewModel(this GatewayEventReportListResult.GatewayEventReportListResultReport report)
     {
         return new EventReportListViewModel
         {
@@ -22,7 +22,7 @@ public static class EventReportMappingExtensions
     }
 
     /// <summary>The report's fields; <paramref name="eventJson"/> is the reported event, already formatted.</summary>
-    public static EventReportDetailViewModel ToDetailViewModel(this SynapseAdminEventReportDetailsResponse report, string eventJson)
+    public static EventReportDetailViewModel ToDetailViewModel(this GatewayEventReportDetailsResponse report, string eventJson)
     {
         return new EventReportDetailViewModel
         {
@@ -40,7 +40,7 @@ public static class EventReportMappingExtensions
         };
     }
 
-    public static List<EventReportListViewModel> ToViewModels(this IEnumerable<SynapseAdminEventReportListResult.SynapseAdminEventReportListResultReport> reports)
+    public static List<EventReportListViewModel> ToViewModels(this IEnumerable<GatewayEventReportListResult.GatewayEventReportListResultReport> reports)
     {
         return reports.Select(ToViewModel).ToList();
     }

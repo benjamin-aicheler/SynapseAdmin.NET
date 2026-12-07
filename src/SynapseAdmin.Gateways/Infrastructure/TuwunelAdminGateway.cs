@@ -72,7 +72,7 @@ internal sealed class TuwunelAdminGateway(
     // the token invalid at once is therefore refused, so Tuwunel doesn't delete it (#548).
 
     /// <summary>Refuses a cap of 0 or an expiry in the past, which Tuwunel would answer by deleting the token (#548).</summary>
-    public override Task<SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken?> CreateRegistrationTokenAsync(SynapseAdminRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
+    public override Task<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken?> CreateRegistrationTokenAsync(GatewayRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
     {
         if (request.UsesAllowed == 0 || IsInThePast(request.ExpiryTime))
         {
@@ -86,7 +86,7 @@ internal sealed class TuwunelAdminGateway(
     /// Refuses an expiry in the past, and a cap at or below the token's uses so far, which it reads first (Tuwunel
     /// consumes a use in one step, so <c>completed</c> is every use). Only that read is sent before a refusal (#548).
     /// </summary>
-    public override async Task UpdateRegistrationTokenAsync(string token, SynapseAdminRegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default)
+    public override async Task UpdateRegistrationTokenAsync(string token, GatewayRegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default)
     {
         if (IsInThePast(request.ExpiryTime))
         {
@@ -95,7 +95,7 @@ internal sealed class TuwunelAdminGateway(
 
         if (request.UsesAllowed is { } cap)
         {
-            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken>(
+            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken>(
                 $"/_synapse/admin/v1/registration_tokens/{token.UrlEncode()}", cancellationToken: cancellationToken);
             if (cap <= current.Completed)
             {
@@ -302,11 +302,11 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>
-    public override Task<SynapseAdminEventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayEventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, GatewayEventReportListFilter? filter = null, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>
-    public override Task<SynapseAdminEventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayEventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>
@@ -326,11 +326,11 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's database (RocksDB) has no background updates.</summary>
-    public override Task<SynapseAdminBackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default) =>
+    public override Task<GatewayBackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's database (RocksDB) has no background updates.</summary>
-    public override Task<SynapseAdminBackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayBackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's database (RocksDB) has no background updates.</summary>

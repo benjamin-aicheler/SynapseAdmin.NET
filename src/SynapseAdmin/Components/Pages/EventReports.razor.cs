@@ -85,7 +85,7 @@ namespace SynapseAdmin.Components.Pages
             var offset = state.Page * state.PageSize;
 
             var result = await EventReportService.GetEventReportsAsync(offset, state.PageSize, state.SortDirection,
-                new EventReportListFilter(_roomId, _reporterUserId, _senderUserId), token);
+                new GatewayEventReportListFilter(_roomId, _reporterUserId, _senderUserId), token);
 
             // A newer load replaced this one (MudTable cancelled its token and drops its rows): its count and failure
             // no longer belong to the shown list (#624).

@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 /// The answer of <c>GET /_synapse/admin/v1/event_reports/{reportId}</c> (#588): the list entry's fields and the reported
 /// event as stored. <c>id</c> is an integer, so the gateway reads it with the compatibility options.
 /// </summary>
-public class SynapseAdminEventReportDetailsResponse
+public class GatewayEventReportDetailsResponse
 {
     [JsonPropertyName("id")]
     public string Id { get; set; } = null!;

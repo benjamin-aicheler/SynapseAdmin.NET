@@ -209,7 +209,7 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
         string synapseVersion = GatewayConstants.UnknownVersion;
         try
         {
-            var versionInfo = await synapse.ClientHttpClient.GetFromJsonAsync<SynapseVersionResponse>(
+            var versionInfo = await synapse.ClientHttpClient.GetFromJsonAsync<GatewayVersionResponse>(
                 GatewayConstants.ServerVersionPath, cancellationToken: cancellationToken);
             if (versionInfo != null && !string.IsNullOrEmpty(versionInfo.ServerVersion))
             {
@@ -285,7 +285,7 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
 
                 try
                 {
-                    var versionInfo = await response.Content.ReadFromJsonAsync<SynapseVersionResponse>(cancellationToken: cancellationToken);
+                    var versionInfo = await response.Content.ReadFromJsonAsync<GatewayVersionResponse>(cancellationToken: cancellationToken);
                     if (versionInfo != null)
                     {
                         version = versionInfo.ServerVersion;

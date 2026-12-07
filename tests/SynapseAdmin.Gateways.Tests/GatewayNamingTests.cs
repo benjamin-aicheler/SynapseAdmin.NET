@@ -23,37 +23,17 @@ public class GatewayNamingTests
 
     private static readonly string[] PendingDtoNames =
     [
-        "EventReportListFilter",
         "HomeserverEndpoints",
         "LoginResponse",
         "MatrixEventResponse",
         "MatrixPublicRoomDirectoryResult",
         "MatrixRoomInviteRequest",
-        "SendServerNoticeRequest",
-        "SendServerNoticeResponse",
-        "SynapseAdminBackgroundUpdatesEnabledResponse",
-        "SynapseAdminBackgroundUpdatesStatusResponse",
-        "SynapseAdminDestinationListResult",
-        "SynapseAdminDestinationListResultDestination",
-        "SynapseAdminEventReportDetailsResponse",
-        "SynapseAdminEventReportListResult",
-        "SynapseAdminEventReportListResultReport",
-        "SynapseAdminRegistrationTokenCreateRequest",
-        "SynapseAdminRegistrationTokenListResult",
-        "SynapseAdminRegistrationTokenListResultToken",
-        "SynapseAdminRegistrationTokenUpdateRequest",
-        "SynapseVersionResponse",
     ];
 
     private static readonly string[] PendingSdkClashes =
     [
         "LoginResponse",
         "MatrixEventResponse",
-        "SynapseAdminDestinationListResult",
-        "SynapseAdminEventReportListResult",
-        "SynapseAdminRegistrationTokenCreateRequest",
-        "SynapseAdminRegistrationTokenListResult",
-        "SynapseAdminRegistrationTokenUpdateRequest",
     ];
 
     /// <summary>No gateway type is in a namespace of the app's: every one is under <c>SynapseAdmin.Gateways</c>.</summary>
