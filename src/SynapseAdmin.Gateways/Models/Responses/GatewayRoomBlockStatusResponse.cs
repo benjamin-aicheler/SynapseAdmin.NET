@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 /// user who blocked it. Synapse and Tuwunel leave <c>user_id</c> out when the room isn't blocked, and Tuwunel also for a
 /// room blocked before it recorded the user.
 /// </summary>
-public class SynapseAdminRoomBlockStatusResponse
+public class GatewayRoomBlockStatusResponse
 {
     [JsonPropertyName("block")]
     public bool Block { get; set; }

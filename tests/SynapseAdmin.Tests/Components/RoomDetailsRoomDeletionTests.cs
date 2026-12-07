@@ -522,7 +522,7 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
     [InlineData("throws")]
     public void Actions_AreDisabledWhileAPurgeRuns_AndEnabledAgainWhenItEnds(string ending)
     {
-        var status = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
+        var status = Pending<OperationResult<GatewayPurgeHistoryStatusResponse>>();
         _rooms
             .On(nameof(IRoomService.GetActivePurgeId), args => (string)args[0]! == RoomA ? "purge-a" : null)
             .On(nameof(IRoomService.GetPurgeHistoryStatusAsync), _ => status.Task);
@@ -531,7 +531,7 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
         AssertActions(cut, disabled: true);
 
         if (ending == "throws") status.SetException(new InvalidOperationException("boom"));
-        else status.SetResult(OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Ok(new SynapseAdminPurgeHistoryStatusResponse { Status = ending }));
+        else status.SetResult(OperationResult<GatewayPurgeHistoryStatusResponse>.Ok(new GatewayPurgeHistoryStatusResponse { Status = ending }));
         AssertActions(cut, disabled: false);
     }
 }

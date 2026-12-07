@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminRoomListResult
+public class GatewayRoomListResult
 {
     [JsonPropertyName("offset")]
     public int Offset { get; set; }
@@ -17,9 +17,9 @@ public class SynapseAdminRoomListResult
     public int? PrevBatch { get; set; }
 
     [JsonPropertyName("rooms")]
-    public List<SynapseAdminRoomListResultRoom> Rooms { get; set; } = [];
+    public List<GatewayRoomListResultRoom> Rooms { get; set; } = [];
 
-    public class SynapseAdminRoomListResultRoom
+    public class GatewayRoomListResultRoom
     {
         [JsonPropertyName("room_id")]
         public string RoomId { get; set; } = null!;

@@ -29,7 +29,7 @@ internal sealed class TuwunelAdminGateway(
     /// rooms. Both filter by directory visibility for <c>public_rooms</c>, and both count and page after filtering.
     /// </para>
     /// </summary>
-    public override Task<SynapseAdminRoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
+    public override Task<GatewayRoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
     {
         if (RoomSortKeys.IsLargestFirst(orderBy))
         {
@@ -55,15 +55,15 @@ internal sealed class TuwunelAdminGateway(
     // in another tool isn't reported as done either.
 
     /// <summary>Refused (#559): Tuwunel's deletion can purge after failed evictions and hide failed purge steps.</summary>
-    public override Task<SynapseAdminRoomDeleteResponse?> DeleteRoomAsync(string roomId, SynapseAdminRoomDeleteRequest request, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayRoomDeleteResponse?> DeleteRoomAsync(string roomId, GatewayRoomDeleteRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused (#559): Tuwunel's <c>complete</c> doesn't mean what Synapse's does.</summary>
-    public override Task<SynapseAdminRoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayRoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused (#559): Tuwunel's <c>complete</c> doesn't mean what Synapse's does.</summary>
-    public override Task<SynapseAdminRoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default) =>
+    public override Task<GatewayRoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     // Tuwunel (1.8.1 to 2.0.0) deletes a registration token as soon as it is invalid, the next time tokens are listed or
@@ -215,7 +215,7 @@ internal sealed class TuwunelAdminGateway(
     /// </list>
     /// A failed read or invite propagates, so nothing more is sent.
     /// </summary>
-    public override async Task<SynapseAdminJoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default)
+    public override async Task<GatewayJoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default)
     {
         var roomId = roomIdOrAlias.StartsWith('#') ? await ResolveAliasAsync(roomIdOrAlias, cancellationToken) : roomIdOrAlias;
         if (await HasJoinedLocalMemberAsync(roomId, cancellationToken) && await NeedsInviteBeforeJoinAsync(roomId, cancellationToken))
@@ -338,7 +338,7 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: the room size estimate is PostgreSQL-only, even in Synapse.</summary>
-    public override Task<RoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default) =>
+    public override Task<GatewayRoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>

@@ -9,7 +9,7 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 /// <c>state</c> isn't read. <see cref="Start"/> and <see cref="End"/> are opaque tokens for the room's messages API.
 /// Never log the events.
 /// </summary>
-public class SynapseAdminEventContextResponse
+public class GatewayEventContextResponse
 {
     [JsonPropertyName("start")]
     public string? Start { get; set; }

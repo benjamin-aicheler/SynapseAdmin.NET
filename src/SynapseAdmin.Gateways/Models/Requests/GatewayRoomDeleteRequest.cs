@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Requests;
 /// <c>room_name</c> and <c>message</c> as optional strings, so a null one is left out instead of sent as <c>null</c>
 /// (#543). <c>block</c> and <c>purge</c> are always sent, which keeps the body from being empty.
 /// </summary>
-public class SynapseAdminRoomDeleteRequest
+public class GatewayRoomDeleteRequest
 {
     [JsonPropertyName("new_room_user_id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

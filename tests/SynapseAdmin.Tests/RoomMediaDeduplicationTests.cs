@@ -37,7 +37,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
         _gateway
             .On("get_HomeserverUrl", _ => "https://example.com")
             .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ =>
-                Task.FromResult<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom?>(new() { RoomId = RoomId }))
+                Task.FromResult<GatewayRoomListResult.GatewayRoomListResultRoom?>(new() { RoomId = RoomId }))
             .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ =>
                 Task.FromResult<SynapseAdminRoomMediaListResult?>(_roomMedia))
             .On(nameof(IMatrixGateway.GetMediaMetadataAsync), args =>

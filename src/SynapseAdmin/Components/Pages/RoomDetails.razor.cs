@@ -630,7 +630,7 @@ namespace SynapseAdmin.Components.Pages
             _pollingCts = new CancellationTokenSource();
             var token = _pollingCts.Token;
             var purgeId = activePurgeId;
-            var poller = new StatusPoller<SynapseAdminPurgeHistoryStatusResponse>
+            var poller = new StatusPoller<GatewayPurgeHistoryStatusResponse>
             {
                 FetchAsync = t => RoomService.GetPurgeHistoryStatusAsync(purgeId, t),
                 InvokeAsync = InvokeAsync,

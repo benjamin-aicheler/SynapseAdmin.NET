@@ -6,7 +6,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class RoomMappingExtensions
 {
-    public static RoomListViewModel ToViewModel(this SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom room)
+    public static RoomListViewModel ToViewModel(this GatewayRoomListResult.GatewayRoomListResultRoom room)
     {
         return new RoomListViewModel
         {
@@ -30,7 +30,7 @@ public static class RoomMappingExtensions
     /// Synapse sends the status in lower case; any other value is <see cref="RoomDeletionState.Unknown"/>, because the
     /// status API is experimental (#518). The error text isn't copied: it goes only to the log.
     /// </summary>
-    public static RoomDeletionStatusViewModel ToViewModel(this SynapseAdminRoomDeleteStatusResponse status) => new()
+    public static RoomDeletionStatusViewModel ToViewModel(this GatewayRoomDeleteStatusResponse status) => new()
     {
         DeleteId = status.DeleteId ?? string.Empty,
         RoomId = status.RoomId ?? string.Empty,
@@ -44,13 +44,13 @@ public static class RoomMappingExtensions
         }
     };
 
-    public static RoomBlockStatusViewModel ToViewModel(this SynapseAdminRoomBlockStatusResponse status) => new()
+    public static RoomBlockStatusViewModel ToViewModel(this GatewayRoomBlockStatusResponse status) => new()
     {
         IsBlocked = status.Block,
         BlockedBy = status.UserId ?? string.Empty
     };
 
-    public static List<RoomListViewModel> ToViewModels(this IEnumerable<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom> rooms)
+    public static List<RoomListViewModel> ToViewModels(this IEnumerable<GatewayRoomListResult.GatewayRoomListResultRoom> rooms)
     {
         return rooms.Select(ToViewModel).ToList();
     }
@@ -77,7 +77,7 @@ public static class RoomMappingExtensions
         };
     }
 
-    public static RoomDetailViewModel ToDetailViewModel(this SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom room)
+    public static RoomDetailViewModel ToDetailViewModel(this GatewayRoomListResult.GatewayRoomListResultRoom room)
     {
         return new RoomDetailViewModel
         {
@@ -110,7 +110,7 @@ public static class RoomMappingExtensions
     /// A room event as a message row: <c>Content</c> is the raw JSON of <c>content</c>, and <c>Body</c> its <c>body</c>.
     /// A <c>body</c> that isn't a string throws, as <see cref="JsonElement.GetString"/> does.
     /// </summary>
-    public static RoomMessageItemViewModel ToMessageItemViewModel(this SynapseAdminEvent evt)
+    public static RoomMessageItemViewModel ToMessageItemViewModel(this GatewayEvent evt)
     {
         string? content = null;
         string? body = null;
@@ -135,7 +135,7 @@ public static class RoomMappingExtensions
         };
     }
 
-    public static List<RoomMessageItemViewModel> ToMessageItemViewModels(this IEnumerable<SynapseAdminEvent> events)
+    public static List<RoomMessageItemViewModel> ToMessageItemViewModels(this IEnumerable<GatewayEvent> events)
     {
         return events.Select(ToMessageItemViewModel).ToList();
     }
@@ -144,7 +144,7 @@ public static class RoomMappingExtensions
     /// A context's events newest first, as the Messages tab lists them: the events after (which the API returns oldest
     /// first) in reverse, the event itself, then the events before (which it returns newest first).
     /// </summary>
-    public static IEnumerable<SynapseAdminEvent> NewestFirst(this SynapseAdminRoomMessageContextResponse context)
+    public static IEnumerable<GatewayEvent> NewestFirst(this GatewayRoomMessageContextResponse context)
     {
         var events = context.EventsAfter.AsEnumerable().Reverse();
         if (context.Event != null) events = events.Append(context.Event);
@@ -152,7 +152,7 @@ public static class RoomMappingExtensions
     }
 
     /// <summary>A space's link to a child (#588): <c>state_key</c> is the child's room ID; <c>suggested</c> only when <c>true</c>.</summary>
-    public static SpaceChildViewModel ToSpaceChildViewModel(this SynapseAdminSpaceChildEvent link)
+    public static SpaceChildViewModel ToSpaceChildViewModel(this GatewaySpaceChildEvent link)
     {
         return new SpaceChildViewModel
         {
@@ -163,7 +163,7 @@ public static class RoomMappingExtensions
         };
     }
 
-    public static SpaceChildSummaryViewModel ToSpaceChildSummaryViewModel(this SynapseAdminRoomHierarchyRoom room)
+    public static SpaceChildSummaryViewModel ToSpaceChildSummaryViewModel(this GatewayRoomHierarchyRoom room)
     {
         return new SpaceChildSummaryViewModel
         {
