@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Localization;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Gateways.Models.Requests;

@@ -4,6 +4,7 @@ using MudBlazor;
 using SynapseAdmin.Components.Shared;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Infrastructure.Helpers;

@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
-using SynapseAdmin.Interfaces;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models;
 using IPNetwork = System.Net.IPNetwork;
 
 namespace SynapseAdmin.Infrastructure.Security;

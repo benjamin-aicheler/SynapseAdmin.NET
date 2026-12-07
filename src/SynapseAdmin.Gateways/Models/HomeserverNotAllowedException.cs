@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Models;
+namespace SynapseAdmin.Gateways.Models;
 
 /// <summary>
 /// Raised when a homeserver URL (entered, delegated or redirected) or the address it resolves to

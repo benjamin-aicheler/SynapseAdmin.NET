@@ -3,10 +3,9 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using SynapseAdmin.Extensions;
-using SynapseAdmin.Interfaces;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Gateways.Interfaces;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Gateways.Models.Responses;
 
 namespace SynapseAdmin.Gateways.Infrastructure;

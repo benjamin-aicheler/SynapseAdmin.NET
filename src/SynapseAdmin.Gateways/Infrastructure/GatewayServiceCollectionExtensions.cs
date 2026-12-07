@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using SynapseAdmin.Interfaces;
 using SynapseAdmin.Gateways.Interfaces;
 
 namespace SynapseAdmin.Gateways.Infrastructure;

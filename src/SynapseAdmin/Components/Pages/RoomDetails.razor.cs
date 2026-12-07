@@ -6,6 +6,7 @@ using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Infrastructure.Helpers;
 
 namespace SynapseAdmin.Components.Pages

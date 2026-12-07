@@ -2,8 +2,8 @@ using System.Text.Json.Nodes;
 using ArcaneLibs.Extensions;
 using LibMatrix.Homeservers;
 using LibMatrix.RoomTypes;
-using SynapseAdmin.Infrastructure.Helpers;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Infrastructure.Helpers;
+using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;
 

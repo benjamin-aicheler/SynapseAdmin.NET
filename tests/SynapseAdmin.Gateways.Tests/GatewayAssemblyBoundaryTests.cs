@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using SynapseAdmin.Gateways.Infrastructure;
-using SynapseAdmin.Interfaces;
+using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
