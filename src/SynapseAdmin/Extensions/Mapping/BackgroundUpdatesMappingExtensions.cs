@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class BackgroundUpdatesMappingExtensions
 {
-    public static BackgroundUpdatesStatusViewModel ToViewModel(this SynapseAdminBackgroundUpdatesStatusResponse status)
+    public static BackgroundUpdatesStatusViewModel ToViewModel(this GatewayBackgroundUpdatesStatusResponse status)
     {
         return new BackgroundUpdatesStatusViewModel
         {

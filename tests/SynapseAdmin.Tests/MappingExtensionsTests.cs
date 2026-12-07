@@ -282,7 +282,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportDetails_MapsEveryProperty()
     {
-        var report = new SynapseAdminEventReportDetailsResponse
+        var report = new GatewayEventReportDetailsResponse
         {
             Id = "42",
             ReceivedTs = 1570897107409L,
@@ -308,7 +308,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportDetails_NullFields_MapToEmptyDefaults()
     {
-        var report = new SynapseAdminEventReportDetailsResponse { Id = "1", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
+        var report = new GatewayEventReportDetailsResponse { Id = "1", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
 
         var vm = report.ToDetailViewModel(string.Empty);
 
@@ -319,7 +319,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportFederationAndRegistrationTokenMappings_MapAllProperties()
     {
-        var report = new SynapseAdminEventReportListResult.SynapseAdminEventReportListResultReport
+        var report = new GatewayEventReportListResult.GatewayEventReportListResultReport
         {
             Id = "99",
             EventId = "$ev1",
@@ -337,7 +337,7 @@ public class MappingExtensionsTests
         Assert.Equal(string.Empty, reportVm.Reason);
         Assert.Equal(-100, reportVm.Score);
 
-        var dest = new SynapseAdminDestinationListResult.SynapseAdminDestinationListResultDestination
+        var dest = new GatewayDestinationListResult.GatewayDestinationListResultDestination
         {
             Destination = "matrix.org",
             RetryLastTs = 1000L,
@@ -351,7 +351,7 @@ public class MappingExtensionsTests
         Assert.Equal(60000L, destVm.RetryInterval);
         Assert.Equal(42L, destVm.LastSuccessfulStreamOrdering);
 
-        var regToken = new SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken
+        var regToken = new GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken
         {
             Token = "invite-2026",
             UsesAllowed = 5,
@@ -545,9 +545,9 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public async Task BackgroundUpdatesStatus_ServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<SynapseAdminBackgroundUpdatesStatusResponse>(json)!;
+        var dto = JsonSerializer.Deserialize<GatewayBackgroundUpdatesStatusResponse>(json)!;
         var gateway = Stub.Create<IMatrixGateway>(s => s.On(nameof(IMatrixGateway.GetBackgroundUpdatesStatusAsync),
-            _ => Task.FromResult<SynapseAdminBackgroundUpdatesStatusResponse?>(dto)));
+            _ => Task.FromResult<GatewayBackgroundUpdatesStatusResponse?>(dto)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
 
@@ -562,12 +562,12 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public void BackgroundUpdatesStatusMapping_MapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<SynapseAdminBackgroundUpdatesStatusResponse>(json)!;
+        var dto = JsonSerializer.Deserialize<GatewayBackgroundUpdatesStatusResponse>(json)!;
 
         AssertMapsBackgroundUpdatesStatus(dto, dto.ToViewModel());
     }
 
-    private static void AssertMapsBackgroundUpdatesStatus(SynapseAdminBackgroundUpdatesStatusResponse dto, BackgroundUpdatesStatusViewModel vm)
+    private static void AssertMapsBackgroundUpdatesStatus(GatewayBackgroundUpdatesStatusResponse dto, BackgroundUpdatesStatusViewModel vm)
     {
         Assert.Equal(dto.Enabled, vm.Enabled);
         Assert.Equal(

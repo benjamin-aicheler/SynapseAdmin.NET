@@ -8,4 +8,4 @@ namespace SynapseAdmin.Gateways.Models.Requests;
 /// <param name="RoomId">Sent as <c>room_id</c>.</param>
 /// <param name="ReporterUserId">Sent as <c>user_id</c>: the user who reported the event and wrote the reason.</param>
 /// <param name="SenderUserId">Sent as <c>event_sender_user_id</c>: the user the report was made against.</param>
-public sealed record EventReportListFilter(string? RoomId = null, string? ReporterUserId = null, string? SenderUserId = null);
+public sealed record GatewayEventReportListFilter(string? RoomId = null, string? ReporterUserId = null, string? SenderUserId = null);

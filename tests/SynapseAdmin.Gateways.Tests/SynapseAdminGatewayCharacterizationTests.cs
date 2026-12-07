@@ -93,7 +93,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
             async g => (await g.GetFederationDestinationListAsync("100", 50, "b"))?.NextToken),
         nameof(SynapseAdminGateway.GetEventReportListAsync) => (
             "/_synapse/admin/v1/event_reports?from=5&limit=10&dir=b&room_id=!room%3aexample.com",
-            async g => (await g.GetEventReportListAsync(5, 10, "b", new EventReportListFilter(RoomId: "!room:example.com")))?.NextToken),
+            async g => (await g.GetEventReportListAsync(5, 10, "b", new GatewayEventReportListFilter(RoomId: "!room:example.com")))?.NextToken),
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, null)
     };
 
@@ -714,7 +714,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
         await _gateway.UpdateRegistrationTokenAsync("abcd",
-            new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
+            new GatewayRegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
 
         Assert.Equal(
             new CapturedRequest("PUT", "/_synapse/admin/v1/registration_tokens/abcd", "application/json; charset=utf-8", body),
@@ -727,7 +727,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await _gateway.CreateRegistrationTokenAsync(new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = 1 });
+        await _gateway.CreateRegistrationTokenAsync(new GatewayRegistrationTokenCreateRequest { UsesAllowed = 1 });
 
         Assert.Equal(
             new CapturedRequest("POST", "/_synapse/admin/v1/registration_tokens/new", "application/json; charset=utf-8", """{"uses_allowed":1}"""),
@@ -740,7 +740,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await _gateway.CreateRegistrationTokenAsync(new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = 0 });
+        await _gateway.CreateRegistrationTokenAsync(new GatewayRegistrationTokenCreateRequest { UsesAllowed = 0 });
 
         Assert.Equal("""{"uses_allowed":0}""", Assert.Single(_homeserver.Requests).Body);
     }
@@ -767,7 +767,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.CreateRegistrationTokenAsync(
-            new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime }));
+            new GatewayRegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.CreateRegistrationTokenAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);
@@ -781,7 +781,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await gateway.CreateRegistrationTokenAsync(new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
+        await gateway.CreateRegistrationTokenAsync(new GatewayRegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
 
         Assert.Equal(new CapturedRequest("POST", "/_synapse/admin/v1/registration_tokens/new", "application/json; charset=utf-8", body),
             Assert.Single(_homeserver.Requests));
@@ -793,7 +793,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.UpdateRegistrationTokenAsync("abcd",
-            new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = PastExpiry }));
+            new GatewayRegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = PastExpiry }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.UpdateRegistrationTokenAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);
@@ -810,7 +810,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { token = "abcd", uses_allowed = 10, pending = 0, completed = 3 });
 
         await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.UpdateRegistrationTokenAsync("abcd",
-            new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = null }));
+            new GatewayRegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = null }));
 
         Assert.Equal(new CapturedRequest("GET", "/_synapse/admin/v1/registration_tokens/abcd", null, ""), Assert.Single(_homeserver.Requests));
     }
@@ -821,7 +821,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
         _homeserver.Respond = () => Results.Json(new { token = "abcd", uses_allowed = 10, pending = 0, completed = 3 });
 
-        await gateway.UpdateRegistrationTokenAsync("abcd", new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = 4, ExpiryTime = FutureExpiry });
+        await gateway.UpdateRegistrationTokenAsync("abcd", new GatewayRegistrationTokenUpdateRequest { UsesAllowed = 4, ExpiryTime = FutureExpiry });
 
         Assert.Equal(new[]
         {
@@ -838,7 +838,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await gateway.UpdateRegistrationTokenAsync("abcd", new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = null });
+        await gateway.UpdateRegistrationTokenAsync("abcd", new GatewayRegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = null });
 
         Assert.Equal(
             new CapturedRequest("PUT", "/_synapse/admin/v1/registration_tokens/abcd", "application/json; charset=utf-8",
@@ -989,7 +989,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     {
         _homeserver.Respond = () => Results.Json(new { total = 0, event_reports = Array.Empty<object>() });
 
-        await _gateway.GetEventReportListAsync(0, 10, "b", new EventReportListFilter(roomId, reporter, sender));
+        await _gateway.GetEventReportListAsync(0, 10, "b", new GatewayEventReportListFilter(roomId, reporter, sender));
 
         Assert.Equal($"/_synapse/admin/v1/event_reports?from=0&limit=10&dir=b{expectedFilters}", Assert.Single(_homeserver.RequestTargets));
     }

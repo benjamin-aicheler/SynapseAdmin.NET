@@ -16,7 +16,7 @@ public class EventReportService(IMatrixSessionService sessionService, ILogger<Ev
 {
     private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
 
-    public Task<OperationResult<(int Total, List<EventReportListViewModel> Reports)>> GetEventReportsAsync(int offset, int limit, SortDirection direction, EventReportListFilter? filter = null, CancellationToken token = default)
+    public Task<OperationResult<(int Total, List<EventReportListViewModel> Reports)>> GetEventReportsAsync(int offset, int limit, SortDirection direction, GatewayEventReportListFilter? filter = null, CancellationToken token = default)
     {
         var sent = Normalize(filter);
         return sessionService.RunGatewayCallAsync(L, "ErrorFetchingEventReports",
@@ -57,12 +57,12 @@ public class EventReportService(IMatrixSessionService sessionService, ILogger<Ev
             });
 
     /// <summary>Trims each field and drops blank ones; <c>null</c> when none is left.</summary>
-    private static EventReportListFilter? Normalize(EventReportListFilter? filter)
+    private static GatewayEventReportListFilter? Normalize(GatewayEventReportListFilter? filter)
     {
         static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
         if (filter == null) return null;
-        var cleaned = new EventReportListFilter(Clean(filter.RoomId), Clean(filter.ReporterUserId), Clean(filter.SenderUserId));
+        var cleaned = new GatewayEventReportListFilter(Clean(filter.RoomId), Clean(filter.ReporterUserId), Clean(filter.SenderUserId));
         return cleaned is { RoomId: null, ReporterUserId: null, SenderUserId: null } ? null : cleaned;
     }
 

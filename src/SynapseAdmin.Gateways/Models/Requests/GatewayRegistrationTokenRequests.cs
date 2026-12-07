@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Models.Requests;
 /// and treats an explicit <c>null</c> as "unlimited uses" or "never expires", so both fields are always sent, even
 /// though LibMatrix's <c>MatrixHttpClient</c> otherwise omits null properties (#519).
 /// </summary>
-public class SynapseAdminRegistrationTokenUpdateRequest
+public class GatewayRegistrationTokenUpdateRequest
 {
     [JsonPropertyName("uses_allowed")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
@@ -21,9 +21,9 @@ public class SynapseAdminRegistrationTokenUpdateRequest
 /// <summary>
 /// Body of <c>POST /_synapse/admin/v1/registration_tokens/new</c>. Null fields are omitted, so Synapse's defaults
 /// apply (a generated token, unlimited uses, no expiry). Deliberately not derived from
-/// <see cref="SynapseAdminRegistrationTokenUpdateRequest"/>, whose fields are always sent.
+/// <see cref="GatewayRegistrationTokenUpdateRequest"/>, whose fields are always sent.
 /// </summary>
-public class SynapseAdminRegistrationTokenCreateRequest
+public class GatewayRegistrationTokenCreateRequest
 {
     [JsonPropertyName("token")]
     public string? Token { get; set; }

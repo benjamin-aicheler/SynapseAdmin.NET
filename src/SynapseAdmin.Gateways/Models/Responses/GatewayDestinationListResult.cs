@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminDestinationListResult
+public class GatewayDestinationListResult
 {
     [JsonPropertyName("total")]
     public int Total { get; set; }
@@ -11,9 +11,9 @@ public class SynapseAdminDestinationListResult
     public string? NextToken { get; set; }
 
     [JsonPropertyName("destinations")]
-    public List<SynapseAdminDestinationListResultDestination> Destinations { get; set; } = [];
+    public List<GatewayDestinationListResultDestination> Destinations { get; set; } = [];
 
-    public class SynapseAdminDestinationListResultDestination
+    public class GatewayDestinationListResultDestination
     {
         [JsonPropertyName("destination")]
         public string Destination { get; set; } = null!;

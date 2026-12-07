@@ -2,12 +2,12 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminRegistrationTokenListResult
+public class GatewayRegistrationTokenListResult
 {
     [JsonPropertyName("registration_tokens")]
-    public List<SynapseAdminRegistrationTokenListResultToken> RegistrationTokens { get; set; } = [];
+    public List<GatewayRegistrationTokenListResultToken> RegistrationTokens { get; set; } = [];
 
-    public class SynapseAdminRegistrationTokenListResultToken
+    public class GatewayRegistrationTokenListResultToken
     {
         [JsonPropertyName("token")]
         public string Token { get; set; } = null!;

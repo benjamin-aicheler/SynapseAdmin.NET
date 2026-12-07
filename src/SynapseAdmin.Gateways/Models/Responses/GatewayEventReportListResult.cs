@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class SynapseAdminEventReportListResult
+public class GatewayEventReportListResult
 {
     [JsonPropertyName("total")]
     public int Total { get; set; }
@@ -11,9 +11,9 @@ public class SynapseAdminEventReportListResult
     public string? NextToken { get; set; }
 
     [JsonPropertyName("event_reports")]
-    public List<SynapseAdminEventReportListResultReport> Reports { get; set; } = [];
+    public List<GatewayEventReportListResultReport> Reports { get; set; } = [];
 
-    public class SynapseAdminEventReportListResultReport
+    public class GatewayEventReportListResultReport
     {
         [JsonPropertyName("event_id")]
         public string EventId { get; set; } = null!;

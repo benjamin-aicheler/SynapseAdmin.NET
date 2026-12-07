@@ -27,7 +27,7 @@ public class GatewayUserUpsertRequest
     /// <summary>
     /// <c>null</c> is omitted and leaves the type unchanged, so this request can't clear it: the endpoint clears the type
     /// only for an explicit <c>null</c>. To add that, represent omit, set and clear separately and assert all three on
-    /// the wire, as <c>SynapseAdminRegistrationTokenUpdateRequest</c> does (#519). Never send <c>null</c> on every
+    /// the wire, as <c>GatewayRegistrationTokenUpdateRequest</c> does (#519). Never send <c>null</c> on every
     /// request, which would clear the type of an existing account.
     /// </summary>
     [JsonPropertyName("user_type")]
