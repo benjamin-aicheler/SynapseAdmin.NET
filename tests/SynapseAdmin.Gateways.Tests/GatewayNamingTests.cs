@@ -19,10 +19,6 @@ public class GatewayNamingTests
 
     private static readonly string[] PendingNamespaces =
     [
-        "SynapseAdmin.Extensions",
-        "SynapseAdmin.Infrastructure.Helpers",
-        "SynapseAdmin.Interfaces",
-        "SynapseAdmin.Models",
     ];
 
     private static readonly string[] PendingDtoNames =

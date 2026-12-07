@@ -1,5 +1,5 @@
 using LibMatrix.Homeservers;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Gateways.Models.Requests;
 

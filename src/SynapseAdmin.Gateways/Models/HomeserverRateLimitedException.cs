@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Models;
+namespace SynapseAdmin.Gateways.Models;
 
 /// <summary>
 /// Raised by <see cref="Interfaces.Gateways.IMatrixAuthGateway"/> when the homeserver refuses a login because of its

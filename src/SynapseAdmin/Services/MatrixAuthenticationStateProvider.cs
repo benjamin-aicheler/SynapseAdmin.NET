@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using SynapseAdmin.Models;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Gateways.Interfaces;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Infrastructure.Security;
 
 namespace SynapseAdmin.Services;

@@ -2,7 +2,6 @@ using System.Net;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using SynapseAdmin.Gateways.Infrastructure;
-using SynapseAdmin.Interfaces;
 using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 

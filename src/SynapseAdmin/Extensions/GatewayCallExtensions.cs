@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Resources;
 
 namespace SynapseAdmin.Extensions;

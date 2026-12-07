@@ -2,7 +2,7 @@ using System.Reflection;
 using LibMatrix.Homeservers;
 using LibMatrix.Services;
 using SynapseAdmin.Gateways.Infrastructure;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Models;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

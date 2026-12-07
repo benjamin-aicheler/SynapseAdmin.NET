@@ -13,7 +13,7 @@ using Serilog;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Infrastructure.DataProtection;
 using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Infrastructure.Security;

@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SynapseAdmin.Gateways.Infrastructure;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;

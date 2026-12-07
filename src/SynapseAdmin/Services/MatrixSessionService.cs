@@ -1,8 +1,9 @@
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Resources;
 using Microsoft.Extensions.Localization;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Gateways.Infrastructure;
 

@@ -2,8 +2,8 @@ using System.Collections.Concurrent;
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Gateways.Infrastructure;
-using SynapseAdmin.Interfaces;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Tests.TestSupport;
 using Xunit;
 

@@ -3,7 +3,7 @@ using LibMatrix;
 using Microsoft.Extensions.Caching.Memory;
 using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Gateways.Interfaces;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Models;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

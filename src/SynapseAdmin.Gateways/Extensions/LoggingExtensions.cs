@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Extensions;
+namespace SynapseAdmin.Gateways.Extensions;
 
 public static class LoggingExtensions
 {

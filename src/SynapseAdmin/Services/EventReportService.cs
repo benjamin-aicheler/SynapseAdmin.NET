@@ -7,6 +7,7 @@ using SynapseAdmin.Resources;
 using Microsoft.Extensions.Localization;
 using MudBlazor;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Extensions.Mapping;
 
 namespace SynapseAdmin.Services;

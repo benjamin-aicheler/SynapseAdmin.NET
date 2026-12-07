@@ -3,7 +3,7 @@ using MudBlazor;
 using SynapseAdmin.Infrastructure.Themes;
 using SynapseAdmin.Interfaces;
 using System.Reflection;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 
 namespace SynapseAdmin.Services;
 
