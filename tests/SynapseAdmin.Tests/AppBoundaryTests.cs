@@ -8,22 +8,18 @@ namespace SynapseAdmin.Tests;
 /// </summary>
 public class AppBoundaryTests
 {
-    private static readonly string[] GatewayNamespaces =
-    [
-        "SynapseAdmin.Gateways.Infrastructure",
-        "SynapseAdmin.Gateways.Interfaces",
-        "SynapseAdmin.Gateways.Models.Requests",
-        "SynapseAdmin.Gateways.Models.Responses",
-    ];
-
     private static readonly string[] SdkAssemblies = ["LibMatrix", "LibMatrix.EventTypes", "ArcaneLibs"];
 
-    /// <summary>Gateway code lives in the gateway project: the app defines no type in the gateway's namespaces.</summary>
+    /// <summary>
+    /// Gateway code lives in the gateway project: the app defines no type in the gateway's namespace,
+    /// <c>SynapseAdmin.Gateways</c>, or in one below it.
+    /// </summary>
     [Fact]
     public void App_DefinesNoTypeInTheGatewayNamespaces()
     {
         var misplaced = typeof(Program).Assembly.GetTypes()
-            .Where(t => t.Namespace is { } ns && GatewayNamespaces.Contains(ns))
+            .Where(t => t.Namespace is { } ns
+                && (ns == "SynapseAdmin.Gateways" || ns.StartsWith("SynapseAdmin.Gateways.", StringComparison.Ordinal)))
             .Select(t => t.FullName)
             .ToList();
 

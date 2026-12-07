@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [11.3] Review of the phase 11 PR (`ai/feature/gateway-naming-dto-client`) – owner
+- [ ] [12.3] Review of the phase 12 PR (`ai/feature/gateway-naming-guards-final`) – owner
 
 ## ⏭️ Next Up
 
@@ -690,7 +690,7 @@ Branch `ai/feature/gateway-naming-dto-client`. Dry run: 26 files, 48 insertions,
 
 - [x] [11.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
 - [x] [11.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
-- [ ] [11.3] One commit, push, PR into `feature/gateway-naming`, review
+- [x] [11.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
 
@@ -727,8 +727,8 @@ Branch `ai/feature/gateway-naming-dto-client`. Dry run: 26 files, 48 insertions,
 
 Branch `ai/feature/gateway-naming-guards-final`. Dry run: 2 files, +14 −31.
 
-- [ ] [12.1] `tests/SynapseAdmin.Gateways.Tests/GatewayNamingTests.cs`: the three pending lists (empty by now) removed; each test asserts `Assert.Empty(…)` (the `.Order(…)` calls go with the lists); the class summary loses the paragraph about pending lists and names ADR 0008
-- [ ] [12.2] `tests/SynapseAdmin.Tests/AppBoundaryTests.cs`: the `GatewayNamespaces` list (four namespaces) removed; `App_DefinesNoTypeInTheGatewayNamespaces` checks every namespace that is `SynapseAdmin.Gateways` or starts with `SynapseAdmin.Gateways.`; its summary says so
+- [x] [12.1] `tests/SynapseAdmin.Gateways.Tests/GatewayNamingTests.cs`: the three pending lists (empty by now) removed; each test asserts `Assert.Empty(…)` (the `.Order(…)` calls go with the lists); the class summary loses the paragraph about pending lists and names ADR 0008
+- [x] [12.2] `tests/SynapseAdmin.Tests/AppBoundaryTests.cs`: the `GatewayNamespaces` list (four namespaces) removed; `App_DefinesNoTypeInTheGatewayNamespaces` checks every namespace that is `SynapseAdmin.Gateways` or starts with `SynapseAdmin.Gateways.`; its summary says so
 - [ ] [12.3] `dotnet build`, `dotnet test` (full suite), one commit, push, PR, review
 
 ### Phase 13: Documentation (`docs`)
@@ -783,7 +783,8 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 - [x] 2026-12-07 – [8] Room DTOs renamed by script; 46 files (21 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#666)
 - [x] 2026-12-07 – [9] Media DTOs renamed by script; 37 files (7 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#667)
 - [x] 2026-12-07 – [10] Server administration DTOs renamed by script; 36 files (11 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#668)
-- [x] 2026-12-07 – [11.1–11.2] Login, discovery and Client-Server DTOs renamed by script; 26 files (5 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass
+- [x] 2026-12-07 – [11] Login, discovery and Client-Server DTOs renamed by script; 26 files (5 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#669)
+- [x] 2026-12-07 – [12.1–12.2] Pending lists removed, `AppBoundaryTests` checks all of `SynapseAdmin.Gateways`; 2 files, +14 −34 (the dry run's +14 −31 left three blank lines where the lists were); build 0 errors, tests 564 + 1,985 pass
 
 ## Definition of Done (applies to every task)
 
