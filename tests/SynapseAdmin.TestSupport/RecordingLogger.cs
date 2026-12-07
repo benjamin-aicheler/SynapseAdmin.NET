@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 
-namespace SynapseAdmin.Tests.TestSupport;
+namespace SynapseAdmin.TestSupport;
 
 /// <summary>One recorded log call: the message template (<c>{OriginalFormat}</c>) and the named arguments.</summary>
 internal sealed record RecordedLog(LogLevel Level, string? Template, IReadOnlyDictionary<string, object?> Arguments, Exception? Exception);

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Infrastructure.Security;
 using SynapseAdmin.Gateways.Models;
-using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

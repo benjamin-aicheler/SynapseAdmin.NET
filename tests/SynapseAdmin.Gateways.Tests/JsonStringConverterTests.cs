@@ -3,7 +3,7 @@ using SynapseAdmin.Gateways.Infrastructure.Serialization;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 public class JsonStringConverterTests
 {

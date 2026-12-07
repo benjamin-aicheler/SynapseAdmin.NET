@@ -5,7 +5,7 @@ using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// <see cref="GatewayServiceCollectionExtensions.AddMatrixGateways"/> in a plain <see cref="ServiceCollection"/>, without

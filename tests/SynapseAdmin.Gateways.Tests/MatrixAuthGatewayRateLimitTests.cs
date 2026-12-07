@@ -6,7 +6,7 @@ using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Gateways.Models;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// <see cref="MatrixAuthGateway.GetAuthenticatedAsync"/> reports the homeserver's rate limit as

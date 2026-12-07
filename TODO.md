@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [5.3] Review of the phase 5 PR (`ai/feature/gateway-naming-ns-shared`) – owner
+- [ ] [6.3] Review of the phase 6 PR (`ai/feature/gateway-naming-ns-tests`) – owner
 
 ## ⏭️ Next Up
 
@@ -276,7 +276,7 @@ Branch `ai/feature/gateway-naming-ns-shared`. Dry run: 56 files, 63 insertions, 
 
 - [x] [5.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
 - [x] [5.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
-- [ ] [5.3] One commit, push, PR into `feature/gateway-naming`, review
+- [x] [5.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
 
@@ -348,8 +348,8 @@ Left unchanged on purpose:
 
 Branch `ai/feature/gateway-naming-ns-tests`. Dry run: 34 files, 36 insertions, 24 deletions.
 
-- [ ] [6.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
-- [ ] [6.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
+- [x] [6.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
+- [x] [6.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
 - [ ] [6.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
@@ -777,7 +777,8 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 - [x] 2026-12-07 – [2] `GatewayNamingTests` added; build 0 errors, tests 564 + 1,985 pass; merged (#660)
 - [x] 2026-12-07 – [3] DTO namespaces moved by script; 128 files, identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#661)
 - [x] 2026-12-07 – [4] Gateway and interface folders up one level, namespaces moved by script; 77 files (12 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#662)
-- [x] 2026-12-07 – [5.1–5.2] Formerly shared namespaces and root namespace moved by script; 56 files, identical to the list; build 0 errors, tests 564 + 1,985 pass
+- [x] 2026-12-07 – [5] Formerly shared namespaces and root namespace moved by script; 56 files, identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#663)
+- [x] 2026-12-07 – [6.1–6.2] Test namespaces moved by script; 34 files, identical to the list; build 0 errors, tests 564 + 1,985 pass
 
 ## Definition of Done (applies to every task)
 
