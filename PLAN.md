@@ -88,7 +88,7 @@ Each test asserts that the set it finds **equals** its pending list, so a phase 
 
 ### Components affected
 
-- `src/SynapseAdmin.Gateways` (all files), `src/SynapseAdmin` (the files that use gateway types), `tests/SynapseAdmin.Gateways.Tests`, `tests/SynapseAdmin.Tests`, `tests/SynapseAdmin.TestSupport`, `.github/workflows/dotnet.yml` and `docker-image.yml` (temporary trigger), AGENTS.md, ARCHITECTURE.md, CODEREVIEWTEMPLATE.md.
+- `src/SynapseAdmin.Gateways` (all files), `src/SynapseAdmin` (the files that use gateway types), `tests/SynapseAdmin.Gateways.Tests`, `tests/SynapseAdmin.Tests`, `tests/SynapseAdmin.TestSupport`, AGENTS.md, ARCHITECTURE.md, CODEREVIEWTEMPLATE.md.
 
 ### Data model changes
 
@@ -109,7 +109,7 @@ Each phase is one branch `ai/feature/gateway-naming-<phase>` from the integratio
 | # | Phase (branch suffix) | Content | Size in the dry run |
 |---|---|---|---|
 | 0 | `plan` | PLAN.md, TODO.md | Markdown only |
-| 1 | `ci` | `feature/gateway-naming` added to the `pull_request` branches of `dotnet.yml` and `docker-image.yml` (AGENTS.md "Integration Branches"; CodeQL stays on `main`) | 2 files |
+| 1 | `ci` | Skipped (owner's decision, 2026-12-07): no CI trigger; the phase PRs are checked by the local build and test, CI runs on the final PR into `main` | — |
 | 2 | `guards` | `GatewayNamingTests` with the full pending lists (§4.3) | 1 new file, +183 |
 | 3 | `ns-dto` | `SynapseAdmin.Models.Requests` / `.Responses` → `SynapseAdmin.Gateways.Models.Requests` / `.Responses` | 128 files, +155 −157 |
 | 4 | `ns-infra` | `Infrastructure/Gateways/` and `Interfaces/Gateways/` up one level; `SynapseAdmin.Infrastructure.Gateways`, `.Interfaces.Gateways`, `.Infrastructure.Serialization` → `SynapseAdmin.Gateways.…` | 77 files (12 renames), +96 −99 |
@@ -122,9 +122,9 @@ Each phase is one branch `ai/feature/gateway-naming-<phase>` from the integratio
 | 11 | `dto-client` | Login, discovery endpoints, Matrix event, public room directory, room invite | 26 files, +48 −55 |
 | 12 | `guards-final` | Empty pending lists removed; `AppBoundaryTests` checks the whole `SynapseAdmin.Gateways` namespace | 2 files |
 | 13 | `docs` | AGENTS.md, ARCHITECTURE.md (§3, layering rules, new ADR 0008, ADR 0007 row's deferral note), CODEREVIEWTEMPLATE.md | Markdown only |
-| F | `final` | CI triggers removed, PLAN.md and TODO.md reset to their templates; then the PR `feature/gateway-naming` → `main`, merged with a merge commit (no squash) | — |
+| F | `final` | PLAN.md and TODO.md reset to their templates; then the PR `feature/gateway-naming` → `main`, merged with a merge commit (no squash) | — |
 
-Verification for every code phase (1–12):
+Verification for every code phase (2–12):
 
 - `dotnet build`: 0 errors, and no warning in `src/` or `tests/` that wasn't there before (the dry run's builds kept the warning count at 151, all from `LibMatrix/`).
 - `dotnet test`: both test projects pass; in phase 2 and later, `GatewayNamingTests` passes with the phase's lists.
@@ -168,3 +168,4 @@ Verification for every code phase (1–12):
 | Date | Note |
 |---|---|
 | 2026-12-07 | Dry run on a copy of `main` @ 9fc2472, phases 2–12 in order (3–11 by script): every phase built with 0 errors and no new warning (151, all in `LibMatrix/`), `GatewayNamingTests` and `GatewayAssemblyBoundaryTests` passed after each phase, and the full suite passed after phase 12 (564 gateway tests, 1,985 app tests). Each `using` the rules keep next to a new one was checked by deleting it and building: all are needed. No occurrence of an old name sits next to a `LibMatrix` reference, and none is in a string literal. TODO.md lists the dry run's changes per file. |
+| 2026-12-07 | Phase 1 skipped (owner): the workflows keep their `main`-only triggers, so the phase PRs run no CI. Each phase's local `dotnet build` and `dotnet test` are its check; CI runs on the final PR into `main`. |
