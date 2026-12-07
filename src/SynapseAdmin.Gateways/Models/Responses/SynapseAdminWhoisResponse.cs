@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// Answer to <c>GET /_synapse/admin/v1/whois/{userId}</c> (#598): connections grouped by device and session. Synapse

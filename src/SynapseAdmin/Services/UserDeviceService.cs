@@ -5,7 +5,7 @@ using SynapseAdmin.Extensions.Mapping;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;
 

@@ -1,7 +1,7 @@
 using LibMatrix.Homeservers;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
 
 namespace SynapseAdmin.Infrastructure.Gateways;
 

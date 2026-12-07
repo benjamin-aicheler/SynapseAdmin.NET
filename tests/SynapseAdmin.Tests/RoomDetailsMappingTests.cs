@@ -4,7 +4,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;

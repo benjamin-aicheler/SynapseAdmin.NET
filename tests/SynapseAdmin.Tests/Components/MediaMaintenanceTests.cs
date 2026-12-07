@@ -11,7 +11,7 @@ using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Resources;
 using SynapseAdmin.Services;
 using Xunit;

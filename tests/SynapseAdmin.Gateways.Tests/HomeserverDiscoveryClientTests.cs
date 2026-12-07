@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Infrastructure.Gateways;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Tests.TestSupport;
 using Xunit;
 

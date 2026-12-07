@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// Answer to <c>GET /_synapse/admin/v1/rooms/{roomId}/block</c> (#586): whether the room is blocked and, if it is, the

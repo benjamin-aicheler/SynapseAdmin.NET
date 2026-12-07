@@ -5,7 +5,7 @@ using SynapseAdmin.Resources;
 using Microsoft.Extensions.Localization;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Extensions.Mapping;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Requests;
 
 namespace SynapseAdmin.Services;
 

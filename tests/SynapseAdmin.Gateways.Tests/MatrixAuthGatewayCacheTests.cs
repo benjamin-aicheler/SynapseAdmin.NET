@@ -2,8 +2,8 @@ using Microsoft.Extensions.Caching.Memory;
 using SynapseAdmin.Infrastructure.Gateways;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

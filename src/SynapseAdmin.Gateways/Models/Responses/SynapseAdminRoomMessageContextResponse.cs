@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Responses;
+namespace SynapseAdmin.Gateways.Models.Responses;
 
 /// <summary>
 /// The Event Context API's answer read as room messages, for jumping to a date (#588): the same request as

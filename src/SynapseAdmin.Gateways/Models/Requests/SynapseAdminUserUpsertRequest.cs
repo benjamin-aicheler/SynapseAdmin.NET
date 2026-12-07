@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// The body of <c>PUT /_synapse/admin/v2/users/{userId}</c>, which creates the user or modifies an existing account.

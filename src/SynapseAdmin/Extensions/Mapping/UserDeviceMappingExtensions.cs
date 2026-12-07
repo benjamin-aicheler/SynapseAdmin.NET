@@ -1,6 +1,6 @@
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
-using Device = SynapseAdmin.Models.Responses.SynapseAdminUserDeviceListResult.SynapseAdminUserDevice;
+using Device = SynapseAdmin.Gateways.Models.Responses.SynapseAdminUserDeviceListResult.SynapseAdminUserDevice;
 
 namespace SynapseAdmin.Extensions.Mapping;
 

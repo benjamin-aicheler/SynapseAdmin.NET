@@ -1,7 +1,7 @@
 using LibMatrix.Homeservers;
 using LibMatrix.StructuredData;
-using SynapseAdmin.Models.Responses;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
 using System.Text;
 using System.Text.Json;
 using ArcaneLibs.Extensions;

@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [2.3] Review of the phase 2 PR (`ai/feature/gateway-naming-guards`) – owner
+- [ ] [3.3] Review of the phase 3 PR (`ai/feature/gateway-naming-ns-dto`) – owner
 
 ## ⏭️ Next Up
 
@@ -37,14 +37,14 @@ Branch `ai/feature/gateway-naming-guards`. 1 new file, +183 lines (PLAN.md §4.3
   - `EveryDto_IsNamedForTheGateway`, pending `PendingDtoNames` (72): the old names of the rename tables in phases 7–11
   - `NoPublicType_SharesANameWithTheSdk`, pending `PendingSdkClashes` (15): `LoginResponse`, `MatrixEventResponse`, `SynapseAdminDestinationListResult`, `SynapseAdminEventReportListResult`, `SynapseAdminRegistrationTokenCreateRequest`, `SynapseAdminRegistrationTokenListResult`, `SynapseAdminRegistrationTokenUpdateRequest`, `SynapseAdminRoomDeleteRequest`, `SynapseAdminRoomDeleteResponse`, `SynapseAdminRoomListResult`, `SynapseAdminRoomMediaListResult`, `SynapseAdminRoomMemberListResult`, `SynapseAdminRoomStateResult`, `SynapseAdminUserListResult`, `SynapseAdminUserMediaResult`
 - [x] [2.2] `dotnet build`, `dotnet test` (the three tests pass on the unchanged code)
-- [ ] [2.3] One commit, push, PR, review
+- [x] [2.3] One commit, push, PR, review
 
 ### Phase 3: DTO namespaces (`ns-dto`)
 
 Branch `ai/feature/gateway-naming-ns-dto`. Dry run: 128 files, 155 insertions, 157 deletions.
 
-- [ ] [3.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
-- [ ] [3.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
+- [x] [3.1] Branch from `feature/gateway-naming`, apply the changes below, nothing else
+- [x] [3.2] `dotnet build` (0 errors, no new warning) and `dotnet test` (all pass, `GatewayNamingTests` included)
 - [ ] [3.3] One commit, push, PR into `feature/gateway-naming`, review
 
 <details><summary>Files and changes</summary>
@@ -774,7 +774,8 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 
 - [x] 2026-12-07 – [0] Plan and dry run (PLAN.md §10), merged (#659)
 - [x] 2026-12-07 – [1] Skipped: no CI trigger for the integration branch (owner)
-- [x] 2026-12-07 – [2.1–2.2] `GatewayNamingTests` added; build 0 errors, tests 564 + 1,985 pass
+- [x] 2026-12-07 – [2] `GatewayNamingTests` added; build 0 errors, tests 564 + 1,985 pass; merged (#660)
+- [x] 2026-12-07 – [3.1–3.2] DTO namespaces moved by script; 128 files, identical to the list; build 0 errors, tests 564 + 1,985 pass
 
 ## Definition of Done (applies to every task)
 

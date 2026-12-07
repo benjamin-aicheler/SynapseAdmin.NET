@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// The body of <c>POST /_synapse/admin/v1/reset_password/{userId}</c>. Both fields are always sent: Synapse defaults

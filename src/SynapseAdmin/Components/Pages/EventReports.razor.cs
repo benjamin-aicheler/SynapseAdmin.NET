@@ -3,7 +3,7 @@ using MudBlazor;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Components.Shared;
 
 namespace SynapseAdmin.Components.Pages

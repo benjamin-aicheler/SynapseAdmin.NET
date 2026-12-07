@@ -7,15 +7,15 @@ using MudBlazor;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Interfaces.Gateways;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using Xunit;
-using Room = SynapseAdmin.Models.Responses.SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom;
+using Room = SynapseAdmin.Gateways.Models.Responses.SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom;
 
 namespace SynapseAdmin.Tests;
 

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// Body of <c>PUT /_synapse/admin/v1/registration_tokens/&lt;token&gt;</c>. Synapse leaves an omitted field unchanged
