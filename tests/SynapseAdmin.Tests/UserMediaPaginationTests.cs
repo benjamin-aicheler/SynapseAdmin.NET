@@ -19,16 +19,16 @@ public class UserMediaPaginationTests
     private readonly Stub _gateway;
     private readonly UserService _service;
     /// <summary>Users with uploads known to the simulated statistics endpoint.</summary>
-    private List<UserMediaStatisticsResponse.UserMediaStatistic> _statsUsers = [];
+    private List<GatewayUserMediaStatisticsResponse.UserMediaStatistic> _statsUsers = [];
 
     public UserMediaPaginationTests()
     {
         var gateway = Stub.Create<IMatrixGateway>(out _gateway);
         _gateway
             .On("get_ServerName", _ => "example.com")
-            .On(nameof(IMatrixGateway.GetUserMediaAsync), args => Task.FromResult<SynapseAdminUserMediaResult?>(
+            .On(nameof(IMatrixGateway.GetUserMediaAsync), args => Task.FromResult<GatewayUserMediaResult?>(
                 ServeUploads((int)args[1]!, (int)args[2]!)))
-            .On(nameof(IMatrixGateway.GetUserMediaStatisticsAsync), args => Task.FromResult<UserMediaStatisticsResponse?>(
+            .On(nameof(IMatrixGateway.GetUserMediaStatisticsAsync), args => Task.FromResult<GatewayUserMediaStatisticsResponse?>(
                 ServeStatistics((int)args[0]!, (string?)args[3])));
 
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
@@ -39,27 +39,27 @@ public class UserMediaPaginationTests
     /// Simulates Synapse's <c>get_users_media_usage_paginate</c> filter:
     /// <c>lmr.user_id LIKE '@%' || term || '%:%' OR displayname LIKE '%' || term || '%'</c>.
     /// </summary>
-    private UserMediaStatisticsResponse ServeStatistics(int limit, string? searchTerm)
+    private GatewayUserMediaStatisticsResponse ServeStatistics(int limit, string? searchTerm)
     {
         var matches = _statsUsers
             .Where(u => searchTerm is null ||
                         SqlLike(u.UserId, "@%" + searchTerm + "%:%") ||
                         SqlLike(u.DisplayName ?? string.Empty, "%" + searchTerm + "%"))
             .ToList();
-        return new UserMediaStatisticsResponse { Total = matches.Count, Users = matches.Take(limit).ToList() };
+        return new GatewayUserMediaStatisticsResponse { Total = matches.Count, Users = matches.Take(limit).ToList() };
     }
 
     private static bool SqlLike(string value, string pattern) =>
         Regex.IsMatch(value, "^" + Regex.Escape(pattern).Replace("%", ".*").Replace("_", ".") + "$", RegexOptions.Singleline);
 
-    private static UserMediaStatisticsResponse.UserMediaStatistic StatsUser(string userId, int count, long bytes, string? displayName = null) =>
+    private static GatewayUserMediaStatisticsResponse.UserMediaStatistic StatsUser(string userId, int count, long bytes, string? displayName = null) =>
         new() { UserId = userId, MediaCount = count, MediaLength = bytes, DisplayName = displayName };
 
     /// <summary>Simulates Synapse: newest first, <c>next_token</c> = from + returned items while more remain.</summary>
-    private static SynapseAdminUserMediaResult ServeUploads(int from, int limit)
+    private static GatewayUserMediaResult ServeUploads(int from, int limit)
     {
         var items = Enumerable.Range(from, Math.Max(0, Math.Min(limit, UploadCount - from)))
-            .Select(i => new SynapseAdminUserMediaResult.MediaInfo
+            .Select(i => new GatewayUserMediaResult.MediaInfo
             {
                 MediaId = $"upload{UploadCount - i:D3}", // upload150 (newest) ... upload001 (oldest)
                 MediaLength = 10,
@@ -67,7 +67,7 @@ public class UserMediaPaginationTests
             })
             .ToList();
         var next = from + items.Count;
-        return new SynapseAdminUserMediaResult
+        return new GatewayUserMediaResult
         {
             Total = UploadCount,
             Media = items,

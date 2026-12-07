@@ -35,7 +35,7 @@ public class MediaController(IMediaService mediaService, IMatrixSessionService s
     // revalidate on every use. The ETag still saves the body transfer when the media is unchanged.
     private const string ProtectedMediaCacheControl = "private, no-cache";
 
-    private readonly record struct OpenedMedia(IActionResult? EarlyResult, MediaDownload? Media, EntityTagHeaderValue ETag);
+    private readonly record struct OpenedMedia(IActionResult? EarlyResult, GatewayMediaDownload? Media, EntityTagHeaderValue ETag);
 
     /// <summary>
     /// Authorizes the request, establishes that the media still exists, and only then evaluates
@@ -82,7 +82,7 @@ public class MediaController(IMediaService mediaService, IMatrixSessionService s
             return new OpenedMedia(StatusCode(StatusCodes.Status304NotModified), null, entityTag);
         }
 
-        if (media.Status == MediaDownloadStatus.RangeNotSatisfiable)
+        if (media.Status == GatewayMediaDownloadStatus.RangeNotSatisfiable)
         {
             await media.DisposeAsync();
             if (media.CompleteLength is { } length)
@@ -97,7 +97,7 @@ public class MediaController(IMediaService mediaService, IMatrixSessionService s
     /// The byte range to forward upstream: a single <c>bytes</c> range whose <c>If-Range</c> validator (if any)
     /// matches our ETag. Anything else is not forwarded, and the full object is served, which RFC 9110 permits.
     /// </summary>
-    private MediaByteRange? GetForwardableRange(EntityTagHeaderValue entityTag)
+    private GatewayMediaByteRange? GetForwardableRange(EntityTagHeaderValue entityTag)
     {
         var headers = Request.GetTypedHeaders();
         var range = headers.Range;
@@ -110,16 +110,16 @@ public class MediaController(IMediaService mediaService, IMatrixSessionService s
             return null;
 
         var item = range.Ranges.Single();
-        return item.From == null && item.To == null ? null : new MediaByteRange(item.From, item.To);
+        return item.From == null && item.To == null ? null : new GatewayMediaByteRange(item.From, item.To);
     }
 
     /// <summary>
     /// Relays an upstream <c>206</c> as is; otherwise serves the full object. A seekable stream (in-memory callers)
     /// still gets local range processing.
     /// </summary>
-    private IActionResult MediaResult(MediaDownload media, string contentType, EntityTagHeaderValue entityTag, string? downloadFileName)
+    private IActionResult MediaResult(GatewayMediaDownload media, string contentType, EntityTagHeaderValue entityTag, string? downloadFileName)
     {
-        if (media.Status == MediaDownloadStatus.Partial)
+        if (media.Status == GatewayMediaDownloadStatus.Partial)
             return new PartialMediaResult(media, contentType, entityTag, downloadFileName);
 
         return File(

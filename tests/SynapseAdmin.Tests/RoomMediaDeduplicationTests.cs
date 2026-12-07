@@ -27,9 +27,9 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
     private readonly Stub _gateway;
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly RoomService _service;
-    private SynapseAdminRoomMediaListResult _roomMedia = new();
-    private Func<string, CancellationToken, Task<SynapseAdminMediaMetadataResponse.MediaInfo?>> _metadata =
-        (mxc, _) => Task.FromResult<SynapseAdminMediaMetadataResponse.MediaInfo?>(new() { UploadName = "name:" + mxc });
+    private GatewayRoomMediaListResult _roomMedia = new();
+    private Func<string, CancellationToken, Task<GatewayMediaMetadataResponse.MediaInfo?>> _metadata =
+        (mxc, _) => Task.FromResult<GatewayMediaMetadataResponse.MediaInfo?>(new() { UploadName = "name:" + mxc });
 
     public RoomMediaDeduplicationTests()
     {
@@ -39,7 +39,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
             .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ =>
                 Task.FromResult<GatewayRoomListResult.GatewayRoomListResultRoom?>(new() { RoomId = RoomId }))
             .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ =>
-                Task.FromResult<SynapseAdminRoomMediaListResult?>(_roomMedia))
+                Task.FromResult<GatewayRoomMediaListResult?>(_roomMedia))
             .On(nameof(IMatrixGateway.GetMediaMetadataAsync), args =>
                 _metadata((string)args[0]!, (CancellationToken)args[^1]!));
 
@@ -55,7 +55,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
     [Fact]
     public async Task RoomDetails_ListsRepeatedMxcsOnce_PreservingOrderAndOrigin()
     {
-        _roomMedia = new SynapseAdminRoomMediaListResult
+        _roomMedia = new GatewayRoomMediaListResult
         {
             Local = [LocalA, LocalB, LocalA, LocalB, LocalA],
             Remote = [RemoteA, RemoteB, RemoteA, RemoteC, RemoteA]
@@ -75,7 +75,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
     [Fact]
     public async Task RoomDetails_IgnoresEmptyEntries()
     {
-        _roomMedia = new SynapseAdminRoomMediaListResult { Local = [LocalA, "", LocalA], Remote = [null!, RemoteA] };
+        _roomMedia = new GatewayRoomMediaListResult { Local = [LocalA, "", LocalA], Remote = [null!, RemoteA] };
 
         var result = await _service.GetRoomDetailsAsync(RoomId);
 
@@ -102,7 +102,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
     [Fact]
     public async Task MetadataBatch_MissingMetadata_StillReturnsOneUnhydratedResultPerMxc()
     {
-        _metadata = (_, _) => Task.FromResult<SynapseAdminMediaMetadataResponse.MediaInfo?>(null);
+        _metadata = (_, _) => Task.FromResult<GatewayMediaMetadataResponse.MediaInfo?>(null);
 
         var result = await _service.GetMediaMetadataBatchAsync([RemoteA, RemoteA]);
 

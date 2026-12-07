@@ -554,7 +554,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("GetRoomDetailsAsync", _ => Task.FromResult<Room?>(new Room { RoomId = RoomId }))
-            .On("GetRoomMediaListAsync", _ => Task.FromResult<SynapseAdminRoomMediaListResult?>(null)));
+            .On("GetRoomMediaListAsync", _ => Task.FromResult<GatewayRoomMediaListResult?>(null)));
 
         var result = await CreateService(gateway).GetRoomDetailsAsync(RoomId, _cts.Token);
 

@@ -27,7 +27,7 @@ public sealed class MediaServiceCharacterizationTests : IDisposable
     private const string SanitizedMxc = "mxc://example.com/media id";
     private const long BeforeTs = 1_700_000_000_000;
     private const long SizeGt = 4096;
-    private static readonly MediaByteRange ByteRange = new(10, 20);
+    private static readonly GatewayMediaByteRange ByteRange = new(10, 20);
 
     private sealed record Operation(
         string GatewayMethod,
@@ -202,7 +202,7 @@ public sealed class MediaServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task OpenMedia_Success_ReturnsTheDownload_WithoutLogging()
     {
-        await using var download = new MediaDownload { Status = MediaDownloadStatus.Partial, Content = Stream.Null };
+        await using var download = new GatewayMediaDownload { Status = GatewayMediaDownloadStatus.Partial, Content = Stream.Null };
         var gateway = Stub.Create<IMatrixGateway>(s => s.On("OpenMediaAsync", _ => Task.FromResult(download)));
 
         var result = await CreateService(gateway).OpenMediaAsync(Mxc, ByteRange, _cts.Token);
@@ -215,8 +215,8 @@ public sealed class MediaServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Metadata_Success_ReturnsTheMetadata_WithoutLogging()
     {
-        var meta = new SynapseAdminMediaMetadataResponse.MediaInfo { MediaOrigin = "local" };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetMediaMetadataAsync", _ => Task.FromResult<SynapseAdminMediaMetadataResponse.MediaInfo?>(meta)));
+        var meta = new GatewayMediaMetadataResponse.MediaInfo { MediaOrigin = "local" };
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetMediaMetadataAsync", _ => Task.FromResult<GatewayMediaMetadataResponse.MediaInfo?>(meta)));
 
         var result = await CreateService(gateway).GetMediaMetadataAsync(Mxc, _cts.Token);
 
@@ -243,8 +243,8 @@ public sealed class MediaServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task PurgeRemoteCache_Success_FormatsTheDeletedCount_WithoutLogging()
     {
-        var response = new SynapseAdminPurgeMediaCacheResponse { Deleted = 7 };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("PurgeRemoteMediaCacheAsync", _ => Task.FromResult<SynapseAdminPurgeMediaCacheResponse?>(response)));
+        var response = new GatewayPurgeMediaCacheResponse { Deleted = 7 };
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("PurgeRemoteMediaCacheAsync", _ => Task.FromResult<GatewayPurgeMediaCacheResponse?>(response)));
 
         var result = await CreateService(gateway).PurgeRemoteMediaCacheAsync(BeforeTs, _cts.Token);
 
@@ -259,8 +259,8 @@ public sealed class MediaServiceCharacterizationTests : IDisposable
     [InlineData(2)]
     public async Task DeleteLocal_Success_FormatsTheReportedTotal_WithoutLogging(int total)
     {
-        var response = new SynapseAdminDeleteMediaResponse { Total = total, DeletedMedia = [.. Enumerable.Range(0, total).Select(i => $"media{i}")] };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("DeleteLocalMediaAsync", _ => Task.FromResult<SynapseAdminDeleteMediaResponse?>(response)));
+        var response = new GatewayDeleteMediaResponse { Total = total, DeletedMedia = [.. Enumerable.Range(0, total).Select(i => $"media{i}")] };
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("DeleteLocalMediaAsync", _ => Task.FromResult<GatewayDeleteMediaResponse?>(response)));
 
         var result = await CreateService(gateway).DeleteLocalMediaAsync(BeforeTs, SizeGt, true, _cts.Token);
 

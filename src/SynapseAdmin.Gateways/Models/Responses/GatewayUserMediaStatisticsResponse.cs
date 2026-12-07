@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class UserMediaStatisticsResponse
+public class GatewayUserMediaStatisticsResponse
 {
     [JsonPropertyName("users")]
     public List<UserMediaStatistic> Users { get; set; } = [];

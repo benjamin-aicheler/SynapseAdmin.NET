@@ -73,7 +73,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     /// <c>SendUnhandledAsync</c> is used so that <c>206</c> and <c>416</c> reach us instead of being turned into
     /// exceptions.
     /// </remarks>
-    public virtual async Task<MediaDownload> OpenMediaAsync(string mxcUri, MediaByteRange? range = null, CancellationToken cancellationToken = default)
+    public virtual async Task<GatewayMediaDownload> OpenMediaAsync(string mxcUri, GatewayMediaByteRange? range = null, CancellationToken cancellationToken = default)
     {
         var mxc = MxcUri.Parse(mxcUri.Trim());
 
@@ -96,7 +96,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
         }
     }
 
-    private Task<HttpResponseMessage> SendMediaRequestAsync(string relativeUri, MediaByteRange? range, CancellationToken cancellationToken)
+    private Task<HttpResponseMessage> SendMediaRequestAsync(string relativeUri, GatewayMediaByteRange? range, CancellationToken cancellationToken)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, new Uri(relativeUri, UriKind.Relative));
         if (range is { } r) request.Headers.Range = new RangeHeaderValue(r.From, r.To);
@@ -114,14 +114,14 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
                (errorCode == null && response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed);
     }
 
-    private static async Task<MediaDownload> ToMediaDownloadAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    private static async Task<GatewayMediaDownload> ToMediaDownloadAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         switch (response.StatusCode)
         {
             case HttpStatusCode.OK:
-                return new MediaDownload
+                return new GatewayMediaDownload
                 {
-                    Status = MediaDownloadStatus.Full,
+                    Status = GatewayMediaDownloadStatus.Full,
                     Content = await ResponseOwningStream.OpenAsync(response, cancellationToken),
                     ContentLength = response.Content.Headers.ContentLength
                 };
@@ -131,9 +131,9 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
                 if (contentRange is not { HasRange: true, From: not null, To: not null } || contentRange.Unit != "bytes")
                     throw new InvalidDataException("Homeserver returned 206 without a single byte range.");
 
-                return new MediaDownload
+                return new GatewayMediaDownload
                 {
-                    Status = MediaDownloadStatus.Partial,
+                    Status = GatewayMediaDownloadStatus.Partial,
                     Content = await ResponseOwningStream.OpenAsync(response, cancellationToken),
                     ContentLength = response.Content.Headers.ContentLength,
                     RangeFrom = contentRange.From,
@@ -144,9 +144,9 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
             case HttpStatusCode.RequestedRangeNotSatisfiable:
                 var completeLength = response.Content.Headers.ContentRange?.Length;
                 response.Dispose();
-                return new MediaDownload
+                return new GatewayMediaDownload
                 {
-                    Status = MediaDownloadStatus.RangeNotSatisfiable,
+                    Status = GatewayMediaDownloadStatus.RangeNotSatisfiable,
                     Content = Stream.Null,
                     CompleteLength = completeLength
                 };
@@ -194,14 +194,14 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task<LoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
     public abstract Task<SendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
-    public abstract Task<UserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayUserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
     public abstract Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default);
     public abstract Task SetUserSuspendedAsync(string userId, bool suspend, CancellationToken cancellationToken = default);
     public abstract Task SetUserShadowBannedAsync(string userId, bool shadowBanned, CancellationToken cancellationToken = default);
     public abstract Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default);
     public abstract Task<GatewayUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default);
+    public abstract Task<GatewayDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default);
     public abstract Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default);
     public abstract Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default);
@@ -217,7 +217,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<GatewayRoomListResult.GatewayRoomListResultRoom?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default);
     public abstract Task<GatewayRoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default);
     public abstract Task<GatewayRoomStateResult?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminRoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayRoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default);
     public abstract Task<GatewayRoomDeleteResponse?> DeleteRoomAsync(string roomId, GatewayRoomDeleteRequest request, CancellationToken cancellationToken = default);
     public abstract Task<GatewayRoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default);
     public abstract Task<GatewayRoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default);
@@ -257,8 +257,8 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<SynapseVersionResponse?> GetSynapseVersionAsync(CancellationToken cancellationToken = default);
 
     // --- Media (Standard/Admin) ---
-    public abstract Task<SynapseAdminMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default);
     public abstract Task QuarantineMediaAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
 
     public virtual async Task QuarantineMediaAsync(string mxcUri, CancellationToken cancellationToken = default)
@@ -297,8 +297,8 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
         await UnprotectMediaAsync(mxc.ServerName, mxc.MediaId, cancellationToken);
     }
 
-    public abstract Task<SynapseAdminPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default);
-    public abstract Task<SynapseAdminDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default);
+    public abstract Task<GatewayDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default);
 
     // --- Room Directory (Standard CS API) ---
     // LibMatrix's alias and directory methods aren't used (#580): they take no token, append the publicRooms since

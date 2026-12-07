@@ -161,10 +161,10 @@ internal class SynapseAdminGateway(
         return url;
     }
 
-    public override async Task<UserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         var url = BuildUserMediaStatisticsUrl(limit, orderBy, dir, searchTerm);
-        return await GetWithCompatibilityOptionsAsync<UserMediaStatisticsResponse>(url, cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<GatewayUserMediaStatisticsResponse>(url, cancellationToken);
     }
 
     public override async Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default)
@@ -221,20 +221,20 @@ internal class SynapseAdminGateway(
     internal static string BuildUserMediaUrl(string userId, int from, int limit, string orderBy, string dir) =>
         $"/_synapse/admin/v1/users/{userId.UrlEncode()}/media?from={from}&limit={limit}&order_by={orderBy.UrlEncode()}&dir={dir.UrlEncode()}";
 
-    public override async Task<SynapseAdminUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default)
     {
         var url = BuildUserMediaUrl(userId, from, limit, orderBy, dir);
-        return await GetWithCompatibilityOptionsAsync<SynapseAdminUserMediaResult>(url, cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<GatewayUserMediaResult>(url, cancellationToken);
     }
 
     /// <summary>
     /// Always the first page: the reference notes that the remaining media are reordered after each deletion, so a
     /// moving offset would skip some. Tuwunel (1.8.2, 2.0.0) serves the same parameters and result.
     /// </summary>
-    public override async Task<SynapseAdminDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default)
+    public override async Task<GatewayDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default)
     {
         var url = BuildUserMediaUrl(userId, 0, limit, "created_ts", "b");
-        return await SendDeleteAsync<SynapseAdminDeleteMediaResponse>(url, null, cancellationToken);
+        return await SendDeleteAsync<GatewayDeleteMediaResponse>(url, null, cancellationToken);
     }
 
     public override async Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default)
@@ -349,10 +349,10 @@ internal class SynapseAdminGateway(
         return await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayRoomStateResult>(url, cancellationToken: cancellationToken);
     }
 
-    public override async Task<SynapseAdminRoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayRoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/room/{roomId.UrlEncode()}/media";
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminRoomMediaListResult>(url, cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayRoomMediaListResult>(url, cancellationToken: cancellationToken);
     }
 
     public override async Task<GatewayRoomDeleteResponse?> DeleteRoomAsync(string roomId, GatewayRoomDeleteRequest request, CancellationToken cancellationToken = default)
@@ -648,12 +648,12 @@ internal class SynapseAdminGateway(
     /// from Synapse and Tuwunel). Every other error propagates, including <c>M_UNRECOGNIZED</c> and a bare 404, which
     /// don't say whether the media exists: the room gallery retries a failed lookup, but not a <c>null</c> one (#623).
     /// </summary>
-    public override async Task<SynapseAdminMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/media/{serverName.UrlEncode()}/{mediaId.UrlEncode()}";
         try
         {
-            var result = await Homeserver.ClientHttpClient.GetFromJsonAsync<SynapseAdminMediaMetadataResponse>(url, cancellationToken: cancellationToken);
+            var result = await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayMediaMetadataResponse>(url, cancellationToken: cancellationToken);
             return result?.Info;
         }
         catch (LibMatrix.MatrixException ex) when (ex.ErrorCode == "M_NOT_FOUND")
@@ -662,7 +662,7 @@ internal class SynapseAdminGateway(
         }
     }
 
-    public override async Task<SynapseAdminMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default)
+    public override async Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default)
     {
         var mxc = MxcUri.Parse(mxcUri);
         return await GetMediaMetadataAsync(mxc.ServerName, mxc.MediaId, cancellationToken);
@@ -704,20 +704,20 @@ internal class SynapseAdminGateway(
         await PostEmptyAsync(url, cancellationToken);
     }
 
-    public override async Task<SynapseAdminPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default)
+    public override async Task<GatewayPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/purge_media_cache?before_ts={beforeTs}";
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, new { }, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<SynapseAdminPurgeMediaCacheResponse>(cancellationToken: cancellationToken);
+        return await resp.Content.ReadFromJsonAsync<GatewayPurgeMediaCacheResponse>(cancellationToken: cancellationToken);
     }
 
-    public override async Task<SynapseAdminDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default)
+    public override async Task<GatewayDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/media/delete?before_ts={beforeTs}&size_gt={sizeGt}&keep_profiles={keepProfiles.ToString().ToLower()}";
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, new { }, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<SynapseAdminDeleteMediaResponse>(cancellationToken: cancellationToken);
+        return await resp.Content.ReadFromJsonAsync<GatewayDeleteMediaResponse>(cancellationToken: cancellationToken);
     }
 
     // --- Background Updates ---
