@@ -23,5 +23,5 @@ tests/
 keys/
 logs/
 *.md
-LICENSE
+!THIRD-PARTY-NOTICES.md
 repomix-output.xml
