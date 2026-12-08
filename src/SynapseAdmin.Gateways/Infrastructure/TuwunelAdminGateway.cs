@@ -29,7 +29,7 @@ internal sealed class TuwunelAdminGateway(
     /// rooms. Both filter by directory visibility for <c>public_rooms</c>, and both count and page after filtering.
     /// </para>
     /// </summary>
-    public override Task<RoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
+    public override Task<RoomListResponse?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
     {
         if (RoomSortKeys.IsLargestFirst(orderBy))
         {
@@ -72,7 +72,7 @@ internal sealed class TuwunelAdminGateway(
     // the token invalid at once is therefore refused, so Tuwunel doesn't delete it (#548).
 
     /// <summary>Refuses a cap of 0 or an expiry in the past, which Tuwunel would answer by deleting the token (#548).</summary>
-    public override Task<RegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
+    public override Task<RegistrationTokenListResponse.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
     {
         if (request.UsesAllowed == 0 || IsInThePast(request.ExpiryTime))
         {
@@ -95,7 +95,7 @@ internal sealed class TuwunelAdminGateway(
 
         if (request.UsesAllowed is { } cap)
         {
-            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<RegistrationTokenListResult.RegistrationToken>(
+            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<RegistrationTokenListResponse.RegistrationToken>(
                 $"/_synapse/admin/v1/registration_tokens/{token.UrlEncode()}", cancellationToken: cancellationToken);
             if (cap <= current.Completed)
             {
@@ -112,7 +112,7 @@ internal sealed class TuwunelAdminGateway(
     /// Tuwunel ignores <c>order_by</c> and always sorts users by user ID, so any other key would return a different
     /// order than requested: only <c>name</c> is sent. Its <c>creation_ts</c> of 0 is reported as unknown.
     /// </summary>
-    public override async Task<UserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public override async Task<UserListResponse?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         if (!string.Equals(orderBy, "name", StringComparison.Ordinal))
         {
@@ -128,7 +128,7 @@ internal sealed class TuwunelAdminGateway(
         return result;
     }
 
-    public override async Task<UserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<UserListResponse.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
     {
         var user = await base.GetUserDetailsAsync(userId, cancellationToken);
         if (user != null)
@@ -162,7 +162,7 @@ internal sealed class TuwunelAdminGateway(
     }
 
     /// <summary>Tuwunel stores no creation time and sends 0 for it, which would show as 1970.</summary>
-    private static void ClearUnknownCreationTs(UserListResult.User user)
+    private static void ClearUnknownCreationTs(UserListResponse.User user)
     {
         if (user.CreationTs == 0)
         {
@@ -302,7 +302,7 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>
-    public override Task<EventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default) =>
+    public override Task<EventReportListResponse?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>

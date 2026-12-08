@@ -10,7 +10,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using Token = SynapseAdmin.Gateways.Models.Responses.RegistrationTokenListResult.RegistrationToken;
+using Token = SynapseAdmin.Gateways.Models.Responses.RegistrationTokenListResponse.RegistrationToken;
 
 namespace SynapseAdmin.Tests;
 

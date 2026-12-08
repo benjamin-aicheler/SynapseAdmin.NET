@@ -26,7 +26,7 @@ public class SynapseAdminGatewayUrlTests
     {
         const string json = """{"media":[{"media_id":"abc","media_length":10,"created_ts":1}],"next_token":101,"total":150}""";
 
-        var result = JsonSerializer.Deserialize<UserMediaResult>(json, GatewayProbe.Options)!;
+        var result = JsonSerializer.Deserialize<UserMediaResponse>(json, GatewayProbe.Options)!;
 
         Assert.Equal("101", result.NextToken);
         Assert.Equal(150, result.Total);

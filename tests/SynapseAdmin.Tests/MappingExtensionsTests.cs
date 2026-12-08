@@ -21,7 +21,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v3/users returns creation_ts in milliseconds
         const long creationTsMs = 1700000000123L;
-        var dto = new UserListResult.User
+        var dto = new UserListResponse.User
         {
             Name = "@alice:example.com",
             DisplayName = "Alice",
@@ -51,7 +51,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMappers_UnknownCreationTs_StaysNull()
     {
-        var dto = new UserListResult.User { Name = "@carol:example.com", CreationTs = null };
+        var dto = new UserListResponse.User { Name = "@carol:example.com", CreationTs = null };
 
         var list = dto.ToViewModel();
         var details = dto.ToDetailViewModel();
@@ -67,7 +67,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v2/users/{userId} returns creation_ts in seconds
         const long creationTsSeconds = 1700000000L;
-        var dto = new UserListResult.User
+        var dto = new UserListResponse.User
         {
             Name = "@bob:example.com",
             DisplayName = "Bob",
@@ -106,7 +106,7 @@ public class MappingExtensionsTests
     public void UserToDetailViewModel_MapsSuspended(bool? suspended, bool expected)
     {
         // Synapse reports `suspended` on the v2 user details; a homeserver that leaves it out means not suspended.
-        var dto = new UserListResult.User { Name = "@bob:example.com", Suspended = suspended };
+        var dto = new UserListResponse.User { Name = "@bob:example.com", Suspended = suspended };
 
         Assert.Equal(expected, dto.ToDetailViewModel().Suspended);
     }
@@ -130,7 +130,7 @@ public class MappingExtensionsTests
         }
         """;
 
-        var roomDto = JsonSerializer.Deserialize<RoomListResult.Room>(json);
+        var roomDto = JsonSerializer.Deserialize<RoomListResponse.Room>(json);
         Assert.NotNull(roomDto);
 
         var listVm = roomDto.ToViewModel();
@@ -319,7 +319,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportFederationAndRegistrationTokenMappings_MapAllProperties()
     {
-        var report = new EventReportListResult.Report
+        var report = new EventReportListResponse.Report
         {
             Id = "99",
             EventId = "$ev1",
@@ -337,7 +337,7 @@ public class MappingExtensionsTests
         Assert.Equal(string.Empty, reportVm.Reason);
         Assert.Equal(-100, reportVm.Score);
 
-        var dest = new DestinationListResult.FederationDestination
+        var dest = new DestinationListResponse.FederationDestination
         {
             Destination = "matrix.org",
             RetryLastTs = 1000L,
@@ -351,7 +351,7 @@ public class MappingExtensionsTests
         Assert.Equal(60000L, destVm.RetryInterval);
         Assert.Equal(42L, destVm.LastSuccessfulStreamOrdering);
 
-        var regToken = new RegistrationTokenListResult.RegistrationToken
+        var regToken = new RegistrationTokenListResponse.RegistrationToken
         {
             Token = "invite-2026",
             UsesAllowed = 5,
@@ -386,9 +386,9 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public async Task PublicRoomDirectory_RoomServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResult>(json)!;
+        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResponse>(json)!;
         var gateway = Stub.Create<IMatrixGateway>(s =>
-            s.On(nameof(IMatrixGateway.GetPublicRoomsAsync), _ => Task.FromResult<MatrixPublicRoomDirectoryResult?>(dto)));
+            s.On(nameof(IMatrixGateway.GetPublicRoomsAsync), _ => Task.FromResult<MatrixPublicRoomDirectoryResponse?>(dto)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
         using var cache = new MemoryCache(new MemoryCacheOptions());
@@ -404,12 +404,12 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public void PublicRoomDirectoryMapping_MapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResult>(json)!;
+        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResponse>(json)!;
 
         AssertMapsPublicRoomDirectory(dto, dto.ToViewModel());
     }
 
-    private static void AssertMapsPublicRoomDirectory(MatrixPublicRoomDirectoryResult dto, PublicRoomDirectoryViewModel vm)
+    private static void AssertMapsPublicRoomDirectory(MatrixPublicRoomDirectoryResponse dto, PublicRoomDirectoryViewModel vm)
     {
         Assert.Equal((dto.NextBatch, dto.PrevBatch, dto.TotalRoomCountEstimate), (vm.NextBatch, vm.PrevBatch, vm.TotalRoomCountEstimate));
         Assert.Equal(
@@ -447,7 +447,7 @@ public class MappingExtensionsTests
     [InlineData("null")]
     public async Task UserMediaPage_UserServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<UserMediaResult>(json);
+        var dto = JsonSerializer.Deserialize<UserMediaResponse>(json);
 
         var result = await CreateUserService(nameof(IMatrixGateway.GetUserMediaAsync), dto).GetUserMediaPageAsync("@alice:example.com", 3, 10);
 
@@ -487,7 +487,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMediaItemMapping_MapsAllProperties()
     {
-        var dto = JsonSerializer.Deserialize<UserMediaResult>(UserMediaJson)!;
+        var dto = JsonSerializer.Deserialize<UserMediaResponse>(UserMediaJson)!;
 
         AssertMapsUserMedia(dto.Media, dto.Media.Select(m => m.ToViewModel()));
     }
@@ -518,7 +518,7 @@ public class MappingExtensionsTests
         return new UserService(session, NullLogger<UserService>.Instance, localizer);
     }
 
-    private static void AssertMapsUserMedia(IEnumerable<UserMediaResult.MediaInfo> dto, IEnumerable<UserMediaItemViewModel> vm) =>
+    private static void AssertMapsUserMedia(IEnumerable<UserMediaResponse.MediaInfo> dto, IEnumerable<UserMediaItemViewModel> vm) =>
         Assert.Equal(
             dto.Select(m => (m.MediaId, m.UploadName, m.MediaType, m.MediaLength, m.CreatedTimestamp, m.QuarantinedBy, m.SafeFromQuarantine)),
             vm.Select(m => (m.MediaId, m.UploadName, m.MediaType, m.MediaLength, m.CreatedTimestamp, m.QuarantinedBy, m.SafeFromQuarantine)));
@@ -666,7 +666,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDeviceToViewModel_CopiesEveryField()
     {
-        var dto = new UserDeviceListResult.Device
+        var dto = new UserDeviceListResponse.Device
         {
             DeviceId = "QBUAZIFURK",
             DisplayName = "android",
@@ -696,7 +696,7 @@ public class MappingExtensionsTests
     [InlineData("""{"device_id":"NEW","display_name":null,"last_seen_ip":null,"last_seen_user_agent":null,"last_seen_ts":0,"dehydrated":null}""")]
     public void UserDeviceToViewModel_MissingFields_AreNullOrFalse(string json)
     {
-        var vm = JsonSerializer.Deserialize<UserDeviceListResult.Device>(json)!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<UserDeviceListResponse.Device>(json)!.ToViewModel();
 
         Assert.Equal(("NEW", (string?)null, (string?)null, (string?)null, (DateTimeOffset?)null, false),
             (vm.DeviceId, vm.DisplayName, vm.LastSeenIp, vm.LastSeenUserAgent, vm.LastSeen, vm.Dehydrated));
@@ -705,7 +705,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDevicesToViewModels_KeepsTheOrder()
     {
-        var vms = new[] { new UserDeviceListResult.Device { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
+        var vms = new[] { new UserDeviceListResponse.Device { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
 
         Assert.Equal(["B", "A"], vms.Select(v => v.DeviceId));
     }

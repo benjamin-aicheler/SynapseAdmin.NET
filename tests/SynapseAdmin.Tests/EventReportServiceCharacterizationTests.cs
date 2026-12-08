@@ -165,12 +165,12 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task List_Success_ReturnsTheTotalAndTheMappedReports()
     {
-        var page = new EventReportListResult
+        var page = new EventReportListResponse
         {
             Total = 42,
             Reports = [new() { Id = "1", EventId = "$a", RoomId = "!r" }, new() { Id = "2", EventId = "$b", RoomId = "!r" }],
         };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportListAsync", _ => Task.FromResult<EventReportListResult?>(page)));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportListAsync", _ => Task.FromResult<EventReportListResponse?>(page)));
 
         var result = await CreateService(gateway).GetEventReportsAsync(0, 10, SortDirection.None, token: _cts.Token);
 

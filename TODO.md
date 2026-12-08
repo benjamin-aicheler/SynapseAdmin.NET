@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [14.5] Review of the phase 14 PR (`ai/feature/gateway-naming-no-prefix`) – owner
+- [ ] [15.3] Review of the phase 15 PR (`ai/feature/gateway-naming-response-suffix`) – owner
 
 ## ⏭️ Next Up
 
@@ -761,6 +761,13 @@ Added after phase 13 (owner, 2026-12-08): a prefix that repeats the namespace is
 - [x] [14.3] AGENTS.md, ARCHITECTURE.md (ADR 0008 rewritten: no prefix, `Gateway…` rejected), CODEREVIEWTEMPLATE.md
 - [x] [14.4] `Event` (the messages API's event, formerly `SynapseAdminEvent`) → `RoomEvent`, too generic without a prefix (owner)
 
+### Phase 15: `Response` for every response body (`response-suffix`)
+
+Added after phase 14 (owner, 2026-12-08): `…Result` and `…Response` marked no difference (every `…Result` was a list taken from `LibMatrix`'s names, but several lists were `…Response`), and a result in the app is an operation's outcome (`OperationResult`). Branch `ai/feature/gateway-naming-response-suffix`, two commits.
+
+- [x] [15.1] The 11 `…Result` DTOs renamed to `…Response` (`RoomListResult` → `RoomListResponse`, `UserMediaResult` → `UserMediaResponse`, `MatrixPublicRoomDirectoryResult` → `MatrixPublicRoomDirectoryResponse`, …), 11 files `git mv`; new `GatewayNamingTests.NoDto_IsNamedResult`
+- [x] [15.2] AGENTS.md (DTO naming rule), ARCHITECTURE.md (ADR 0008)
+
 ### Phase F: Finish (`final`)
 
 - [ ] [F.1] Branch `ai/feature/gateway-naming-final`: PLAN.md and TODO.md reset to their templates from `main`; one commit, PR, review
@@ -796,6 +803,8 @@ Added after phase 13 (owner, 2026-12-08): a prefix that repeats the namespace is
 - [x] 2026-12-07 – [12] Pending lists removed, `AppBoundaryTests` checks all of `SynapseAdmin.Gateways`; 2 files, +14 −34 (the dry run's +14 −31 left three blank lines where the lists were); build 0 errors, tests 564 + 1,985 pass; merged (#670)
 - [x] 2026-12-07 – [13.1–13.4] AGENTS.md, ARCHITECTURE.md (new ADR 0008), CODEREVIEWTEMPLATE.md; no old name or namespace left in the Markdown files outside `docs/archive/`, `reviews/`, PLAN.md, TODO.md and ADR 0008's examples; merged (#671)
 - [x] 2026-12-08 – [14.1–14.4] Prefix dropped, `Event` → `RoomEvent`, nested DTOs shortened, two lookalikes renamed; build 0 errors, tests 564 + 1,986 pass; both new guard checks fail on probe types
+- [x] 2026-12-08 – [14.5] Phase 14 reviewed and merged (#672)
+- [x] 2026-12-08 – [15.1–15.2] `…Result` → `…Response` for 11 DTOs; build 0 errors, tests 565 + 1,986 pass; the new guard fails on probe types
 
 ## Definition of Done (applies to every task)
 

@@ -26,7 +26,7 @@ public class UserMediaPaginationTests
         var gateway = Stub.Create<IMatrixGateway>(out _gateway);
         _gateway
             .On("get_ServerName", _ => "example.com")
-            .On(nameof(IMatrixGateway.GetUserMediaAsync), args => Task.FromResult<UserMediaResult?>(
+            .On(nameof(IMatrixGateway.GetUserMediaAsync), args => Task.FromResult<UserMediaResponse?>(
                 ServeUploads((int)args[1]!, (int)args[2]!)))
             .On(nameof(IMatrixGateway.GetUserMediaStatisticsAsync), args => Task.FromResult<UserMediaStatisticsResponse?>(
                 ServeStatistics((int)args[0]!, (string?)args[3])));
@@ -56,10 +56,10 @@ public class UserMediaPaginationTests
         new() { UserId = userId, MediaCount = count, MediaLength = bytes, DisplayName = displayName };
 
     /// <summary>Simulates Synapse: newest first, <c>next_token</c> = from + returned items while more remain.</summary>
-    private static UserMediaResult ServeUploads(int from, int limit)
+    private static UserMediaResponse ServeUploads(int from, int limit)
     {
         var items = Enumerable.Range(from, Math.Max(0, Math.Min(limit, UploadCount - from)))
-            .Select(i => new UserMediaResult.MediaInfo
+            .Select(i => new UserMediaResponse.MediaInfo
             {
                 MediaId = $"upload{UploadCount - i:D3}", // upload150 (newest) ... upload001 (oldest)
                 MediaLength = 10,
@@ -67,7 +67,7 @@ public class UserMediaPaginationTests
             })
             .ToList();
         var next = from + items.Count;
-        return new UserMediaResult
+        return new UserMediaResponse
         {
             Total = UploadCount,
             Media = items,
@@ -192,7 +192,7 @@ public class UserMediaPaginationTests
     [Fact]
     public async Task UserDetails_NoLongerPreloadsMedia()
     {
-        _gateway.On(nameof(IMatrixGateway.GetUserDetailsAsync), _ => Task.FromResult<UserListResult.User?>(
+        _gateway.On(nameof(IMatrixGateway.GetUserDetailsAsync), _ => Task.FromResult<UserListResponse.User?>(
             new() { Name = UserId }));
 
         var details = await _service.GetUserDetailsAsync(UserId);

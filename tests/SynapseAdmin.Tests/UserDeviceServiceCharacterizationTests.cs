@@ -12,7 +12,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using Device = SynapseAdmin.Gateways.Models.Responses.UserDeviceListResult.Device;
+using Device = SynapseAdmin.Gateways.Models.Responses.UserDeviceListResponse.Device;
 
 namespace SynapseAdmin.Tests;
 
@@ -196,7 +196,7 @@ public sealed class UserDeviceServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Devices_MapsTheAnswer_WithoutLoggingPersonalData()
     {
-        var gateway = Gateway(s => s.On("GetUserDevicesAsync", _ => Task.FromResult<UserDeviceListResult?>(new()
+        var gateway = Gateway(s => s.On("GetUserDevicesAsync", _ => Task.FromResult<UserDeviceListResponse?>(new()
         {
             Devices = [new Device { DeviceId = DeviceId, DisplayName = DeviceName, LastSeenIp = Ip, LastSeenUserAgent = UserAgent, LastSeenTs = 1000 }],
             Total = 1

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class RegistrationTokenListResult
+public class RegistrationTokenListResponse
 {
     [JsonPropertyName("registration_tokens")]
     public List<RegistrationToken> RegistrationTokens { get; set; } = [];

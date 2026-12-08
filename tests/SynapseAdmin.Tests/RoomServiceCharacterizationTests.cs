@@ -17,7 +17,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using Room = SynapseAdmin.Gateways.Models.Responses.RoomListResult.Room;
+using Room = SynapseAdmin.Gateways.Models.Responses.RoomListResponse.Room;
 
 namespace SynapseAdmin.Tests;
 
@@ -554,7 +554,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("GetRoomDetailsAsync", _ => Task.FromResult<Room?>(new Room { RoomId = RoomId }))
-            .On("GetRoomMediaListAsync", _ => Task.FromResult<RoomMediaListResult?>(null)));
+            .On("GetRoomMediaListAsync", _ => Task.FromResult<RoomMediaListResponse?>(null)));
 
         var result = await CreateService(gateway).GetRoomDetailsAsync(RoomId, _cts.Token);
 
