@@ -216,6 +216,6 @@ SynapseAdmin.NET uses Blazor Interactive Server (SignalR circuits) and process-l
 
 This program is free software: you can redistribute it and/or modify it under the terms of the **GNU Affero General Public License** as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See the [LICENSE](https://github.com/benjamin-aicheler/SynapseAdmin.NET/blob/main/LICENSE) for details.
 
-This project incorporates LibMatrix and ArcaneLibs (AGPL-3.0), MudBlazor (MIT) and Serilog (Apache-2.0).
+This project incorporates LibMatrix and ArcaneLibs (AGPL-3.0), MudBlazor (MIT) and Serilog (Apache-2.0). The image contains the license at `/app/LICENSE` and every third-party component's copyright notice and license text at `/app/THIRD-PARTY-NOTICES.md` (also [on GitHub](https://github.com/benjamin-aicheler/SynapseAdmin.NET/blob/main/THIRD-PARTY-NOTICES.md)). The complete source of each image, including the exact LibMatrix and ArcaneLibs commits it was built from, is in the [GitHub repository](https://github.com/benjamin-aicheler/SynapseAdmin.NET); the image's `org.opencontainers.image.revision` label names the commit.
 
 If you modify this program, your modified version must prominently offer all users interacting with it remotely through a computer network an opportunity to receive the Corresponding Source of your version from a network server at no charge.

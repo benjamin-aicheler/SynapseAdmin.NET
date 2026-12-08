@@ -253,6 +253,8 @@ This project incorporates:
 - **MudBlazor**: Licensed under MIT.
 - **Serilog**: Licensed under Apache-2.0.
 
+[THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md) lists every third-party component the app ships, with its copyright notice and license text. The Docker image contains it and the [LICENSE](./LICENSE) at `/app/THIRD-PARTY-NOTICES.md` and `/app/LICENSE`.
+
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [LICENSE](./LICENSE) file for more details.
 
 ### Remote Network Interaction
