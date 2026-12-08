@@ -31,7 +31,7 @@ dotnet restore
 # Start local development server (http://localhost:5235 / https://localhost:7256)
 dotnet run --project src/SynapseAdmin/SynapseAdmin.csproj
 
-# Build and run with Docker (local build vs pre-built GHCR image)
+# Build and run with Docker (local build vs pre-built GHCR image; the same image is on Docker Hub)
 docker compose -f docker-compose.build.yml up --build
 docker compose up -d
 
@@ -84,6 +84,7 @@ dotnet test --filter "FullyQualifiedName~TestClassOrMethodName"
 ├── synapse-admin-api-2026-11-23.md   # Synapse Admin API reference (official pages, v1.165.0)
 ├── tuwunel-admin-api-2026-11-24.md   # Tuwunel's Synapse Admin API status page (v2.0.0, v1.8.1)
 ├── docker-compose.yml                # Production GHCR compose config
+├── DOCKERHUB.md                      # Docker Hub repository description (user-facing parts of README.md)
 ├── docker-compose.build.yml          # Local source build compose config
 ├── .github/
 │   ├── workflows/                    # dotnet.yml, docker-image.yml, codeql.yml
@@ -125,7 +126,7 @@ We strictly follow **GitHub Flow** (direct commits to `main` are prohibited):
 
 - **Before starting:** Sync `main` (`git checkout main && git pull origin main`). Read [SPEC.md](./SPEC.md), [ARCHITECTURE.md](./ARCHITECTURE.md), and if an active task is in progress, [PLAN.md](./PLAN.md) / [TODO.md](./TODO.md).
 - **Feature Lifecycle (`SPEC → PLAN → TODO`):** [SPEC.md](./SPEC.md) is the living system specification—extend it for new features first (tag new additions `[Planned]` until implemented). For non-trivial changes, fill single-task [PLAN.md](./PLAN.md) (`Draft` → `Approved`), then populate [TODO.md](./TODO.md) and execute one task at a time (ignore `PLAN.md` / `TODO.md` unless `PLAN.md` is active in `Approved` or `In Progress`). When finished (before PR merge or when starting the next task), finalize `[Planned]` updates in [SPEC.md](./SPEC.md) (and [ARCHITECTURE.md](./ARCHITECTURE.md) if structure/flows changed) and clear/reset [PLAN.md](./PLAN.md) and [TODO.md](./TODO.md) back to their blank templates.
-- **Where Documentation Goes:** AGENTS.md holds rules for working on the code (conventions, boundaries, pitfalls) and links elsewhere for background. [ARCHITECTURE.md](./ARCHITECTURE.md) describes how the system works and tracks technical and operational risks (§10). [SPEC.md](./SPEC.md) describes what the app does (requirements, acceptance criteria, edge cases written as behavior) and product or feature risks. Write each fact in one place and link to it from the others.
+- **Where Documentation Goes:** AGENTS.md holds rules for working on the code (conventions, boundaries, pitfalls) and links elsewhere for background. [ARCHITECTURE.md](./ARCHITECTURE.md) describes how the system works and tracks technical and operational risks (§10). [SPEC.md](./SPEC.md) describes what the app does (requirements, acceptance criteria, edge cases written as behavior) and product or feature risks. Write each fact in one place and link to it from the others. The exception is [DOCKERHUB.md](./DOCKERHUB.md), the Docker Hub repository description, which `docker-image.yml` uploads on every push to `main`: it repeats README.md's sections for people who run the image (supported versions, features, homeserver compatibility, security, running the container, reverse proxy, replicas) without GHCR or development content. When you change one of those sections, change DOCKERHUB.md the same way. Docker Hub renders neither GitHub alerts (`> [!NOTE]`) nor relative links, so write alerts as bold blockquotes and links as absolute GitHub URLs there, and keep the file under Docker Hub's 25,000-byte limit.
 - **Behavior-Preserving Refactors:** For a change that must not alter behavior, follow [REFACTOR_RULES.md](./REFACTOR_RULES.md), whether or not it is a task in a refactor plan. Commit characterization tests for code without tests before the production change, in the same PR. Keep mechanical and structural changes in separate passes. A pure constant extraction is checked by a byte-identical `SynapseAdmin.dll` instead (Phase 3 intro of the [archived refactor plan](./docs/archive/2026-11-refactor-plan.md)). The audit-only analyzer builds A1 (style) and A2 (quality) in its §1.2 measure warnings that the normal build doesn't report. An active refactor plan lives at the repo root as `REFACTOR_PLAN.md`. When all its tasks are merged, `git mv` it to `docs/archive/YYYY-MM-refactor-plan.md`, add an "Archived" line with the date and the last PR at the top, and fix its relative links (`../../`).
 - **Branching:** Create a dedicated branch per task (`ai/feature/issue-<number>-<description>` or `ai/bugfix/issue-<number>-<description>`, omitting `issue-<number>-` if no issue is linked). If no GitHub issue number was provided, ask the user whether to provide one or create one (optional if declined).
 - **Commits:** Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `refactor:`). Keep commits atomic and link issues (`Closes #42`, `Fixes #42`).
@@ -196,6 +197,7 @@ We strictly follow **GitHub Flow** (direct commits to `main` are prohibited):
 - [ARCHITECTURE.md](./ARCHITECTURE.md) – system context, N-tier design, flows, ADRs, and risks
 - [SPEC.md](./SPEC.md) – living system specification (baseline requirements and acceptance criteria; extended per feature)
 - [README.md](./README.md) – installation, Docker, reverse proxy, and scaling guide
+- [DOCKERHUB.md](./DOCKERHUB.md) – the Docker Hub repository description: README.md's user-facing sections, kept in step with it
 - [THEMING.md](./THEMING.md) – adding reflection-discovered MudBlazor `IAppTheme` themes
 - [LOCALIZATION.md](./LOCALIZATION.md) – adding `.resx` languages and UI cultures
 - [CODEREVIEWTEMPLATE.md](./CODEREVIEWTEMPLATE.md) – how to review: scope, severities, finding format, deliberate choices not to flag, and the report template
