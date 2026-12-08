@@ -79,7 +79,7 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
         await GetEndpointsAsync(homeserverUrl, cancellationToken);
     }
 
-    public async Task<GatewayLoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
+    public async Task<GatewayAccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
     {
         var endpoints = await GetEndpointsAsync(homeserverUrl, cancellationToken);
         return await discoveryClient.LoginAsync(endpoints.ClientUrl, username, password, cancellationToken);

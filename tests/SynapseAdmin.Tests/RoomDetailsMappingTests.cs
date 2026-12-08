@@ -28,7 +28,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly RoomService _rooms;
     private GatewayRoomMessagesResponse _messages = new();
-    private GatewayRoomListResult.GatewayRoomListResultRoom _room = new() { RoomId = RoomId };
+    private GatewayRoomListResult.Room _room = new() { RoomId = RoomId };
     private GatewayRoomMemberListResult? _members;
     private GatewayRoomStateResult? _state;
 
@@ -37,7 +37,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_HomeserverUrl", _ => "https://example.com")
             .On(nameof(IMatrixGateway.GetRoomMessagesAsync), _ => Task.FromResult<GatewayRoomMessagesResponse?>(_messages))
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<GatewayRoomListResult.GatewayRoomListResultRoom?>(_room))
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<GatewayRoomListResult.Room?>(_room))
             .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult(_members))
             .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult(_state)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
@@ -184,7 +184,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
 
     private static JsonElement Json(string json) => JsonSerializer.Deserialize<JsonElement>(json);
 
-    private static GatewayMatrixEventResponse StateEvent(string type, string stateKey, string? content) => new()
+    private static GatewayStateEventResponse StateEvent(string type, string stateKey, string? content) => new()
     {
         Type = type,
         StateKey = stateKey,

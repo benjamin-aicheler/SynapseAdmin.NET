@@ -18,7 +18,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using User = SynapseAdmin.Gateways.Models.Responses.GatewayUserListResult.GatewayUserListResultUser;
+using User = SynapseAdmin.Gateways.Models.Responses.GatewayUserListResult.User;
 
 namespace SynapseAdmin.Tests;
 
@@ -109,7 +109,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
         ["LoginAs"] = new("LoginAsUserAsync", async (s, ct) => await s.LoginAsUserAsync(UserId, ExpireIn, ct),
             Args(UserId, ExpireIn), "ErrorLoggingInAsUser", "Error performing shadow login for user {UserId}", UserArgument,
             "ShadowLoginSuccessful", "Admin successfully performed shadow login as user {UserId}", UserArgument,
-            s => s.On("LoginAsUserAsync", _ => Task.FromResult(new GatewayLoginResponse { AccessToken = "token" }))),
+            s => s.On("LoginAsUserAsync", _ => Task.FromResult(new GatewayAccessTokenResponse { AccessToken = "token" }))),
         ["ServerNotice"] = new("SendServerNoticeAsync", (s, ct) => s.SendServerNoticeAsync(UserId, "hello", ct),
             (args, ct) =>
             {
@@ -581,7 +581,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
         using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
         var localizer = services.GetRequiredService<IStringLocalizer<SharedResources>>();
         var gateway = Stub.Create<IMatrixGateway>(s =>
-            s.On("LoginAsUserAsync", _ => Task.FromResult(new GatewayLoginResponse { AccessToken = "token" })));
+            s.On("LoginAsUserAsync", _ => Task.FromResult(new GatewayAccessTokenResponse { AccessToken = "token" })));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
 
         var result = await new UserService(session, _logger, localizer).LoginAsUserAsync(UserId, ExpireIn, _cts.Token);

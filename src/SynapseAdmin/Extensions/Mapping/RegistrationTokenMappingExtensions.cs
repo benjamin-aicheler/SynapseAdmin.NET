@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class RegistrationTokenMappingExtensions
 {
-    public static RegistrationTokenViewModel ToViewModel(this GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken token)
+    public static RegistrationTokenViewModel ToViewModel(this GatewayRegistrationTokenListResult.RegistrationToken token)
     {
         return new RegistrationTokenViewModel
         {
@@ -17,7 +17,7 @@ public static class RegistrationTokenMappingExtensions
         };
     }
 
-    public static List<RegistrationTokenViewModel> ToViewModels(this IEnumerable<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken> tokens)
+    public static List<RegistrationTokenViewModel> ToViewModels(this IEnumerable<GatewayRegistrationTokenListResult.RegistrationToken> tokens)
     {
         return tokens.Select(ToViewModel).ToList();
     }

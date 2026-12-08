@@ -875,7 +875,7 @@ public class SecurityInfrastructureTests
             await Task.Delay(50, cancellationToken);
         }
 
-        public Task<GatewayLoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
+        public Task<GatewayAccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
             throw new HttpRequestException("Invalid username or password", null, HttpStatusCode.Forbidden);
 
         public Task<IMatrixGateway> GetAuthenticatedAsync(string homeserverUrl, string accessToken, CancellationToken cancellationToken = default) =>
@@ -891,7 +891,7 @@ public class SecurityInfrastructureTests
         public Task ResolveHomeserverAsync(string homeserverUrl, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public Task<GatewayLoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
+        public Task<GatewayAccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _calls);
             throw new HomeserverRateLimitedException("Rate-limited by the homeserver.");
@@ -932,7 +932,7 @@ public class SecurityInfrastructureTests
         public Task ResolveHomeserverAsync(string homeserverUrl, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public Task<GatewayLoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
+        public Task<GatewayAccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
             throw new NotImplementedException();
 
         public Task<IMatrixGateway> GetAuthenticatedAsync(string homeserverUrl, string accessToken, CancellationToken cancellationToken = default)

@@ -30,7 +30,7 @@ public class RoomGalleryNullMediaTests : DetailPageTestBase
         _gateway
             .On("get_SupportsAdminApi", _ => true)
             .On("get_HomeserverUrl", _ => "https://hs")
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<GatewayRoomListResult.GatewayRoomListResultRoom?>(
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<GatewayRoomListResult.Room?>(
                 new() { RoomId = RoomId, Name = "Alpha Lounge" }))
             .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<GatewayRoomMemberListResult?>(new()))
             .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<GatewayRoomStateResult?>(new()))

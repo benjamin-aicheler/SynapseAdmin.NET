@@ -6,7 +6,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class RoomMappingExtensions
 {
-    public static RoomListViewModel ToViewModel(this GatewayRoomListResult.GatewayRoomListResultRoom room)
+    public static RoomListViewModel ToViewModel(this GatewayRoomListResult.Room room)
     {
         return new RoomListViewModel
         {
@@ -50,7 +50,7 @@ public static class RoomMappingExtensions
         BlockedBy = status.UserId ?? string.Empty
     };
 
-    public static List<RoomListViewModel> ToViewModels(this IEnumerable<GatewayRoomListResult.GatewayRoomListResultRoom> rooms)
+    public static List<RoomListViewModel> ToViewModels(this IEnumerable<GatewayRoomListResult.Room> rooms)
     {
         return rooms.Select(ToViewModel).ToList();
     }
@@ -77,7 +77,7 @@ public static class RoomMappingExtensions
         };
     }
 
-    public static RoomDetailViewModel ToDetailViewModel(this GatewayRoomListResult.GatewayRoomListResultRoom room)
+    public static RoomDetailViewModel ToDetailViewModel(this GatewayRoomListResult.Room room)
     {
         return new RoomDetailViewModel
         {

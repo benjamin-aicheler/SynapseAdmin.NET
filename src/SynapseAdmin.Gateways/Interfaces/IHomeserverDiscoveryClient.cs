@@ -20,5 +20,5 @@ public interface IHomeserverDiscoveryClient
     /// Throws <see cref="Models.HomeserverRateLimitedException"/> when the homeserver answers <c>429</c> or
     /// <c>M_LIMIT_EXCEEDED</c>, and an <see cref="HttpRequestException"/> with the status code for any other refusal.
     /// </summary>
-    Task<GatewayLoginResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default);
+    Task<GatewayAccessTokenResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default);
 }

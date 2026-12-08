@@ -72,7 +72,7 @@ internal sealed class TuwunelAdminGateway(
     // the token invalid at once is therefore refused, so Tuwunel doesn't delete it (#548).
 
     /// <summary>Refuses a cap of 0 or an expiry in the past, which Tuwunel would answer by deleting the token (#548).</summary>
-    public override Task<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken?> CreateRegistrationTokenAsync(GatewayRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
+    public override Task<GatewayRegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(GatewayRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
     {
         if (request.UsesAllowed == 0 || IsInThePast(request.ExpiryTime))
         {
@@ -95,7 +95,7 @@ internal sealed class TuwunelAdminGateway(
 
         if (request.UsesAllowed is { } cap)
         {
-            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken>(
+            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayRegistrationTokenListResult.RegistrationToken>(
                 $"/_synapse/admin/v1/registration_tokens/{token.UrlEncode()}", cancellationToken: cancellationToken);
             if (cap <= current.Completed)
             {
@@ -128,7 +128,7 @@ internal sealed class TuwunelAdminGateway(
         return result;
     }
 
-    public override async Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<GatewayUserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
     {
         var user = await base.GetUserDetailsAsync(userId, cancellationToken);
         if (user != null)
@@ -162,7 +162,7 @@ internal sealed class TuwunelAdminGateway(
     }
 
     /// <summary>Tuwunel stores no creation time and sends 0 for it, which would show as 1970.</summary>
-    private static void ClearUnknownCreationTs(GatewayUserListResult.GatewayUserListResultUser user)
+    private static void ClearUnknownCreationTs(GatewayUserListResult.User user)
     {
         if (user.CreationTs == 0)
         {

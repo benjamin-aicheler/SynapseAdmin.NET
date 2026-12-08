@@ -10,12 +10,12 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 public class GatewayUserDeviceListResult
 {
     [JsonPropertyName("devices")]
-    public List<GatewayUserDevice> Devices { get; set; } = [];
+    public List<Device> Devices { get; set; } = [];
 
     [JsonPropertyName("total")]
     public int Total { get; set; }
 
-    public class GatewayUserDevice
+    public class Device
     {
         [JsonPropertyName("device_id")]
         public string DeviceId { get; set; } = string.Empty;

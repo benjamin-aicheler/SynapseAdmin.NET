@@ -14,9 +14,9 @@ public class GatewayUserListResult
     public string? NextToken { get; set; }
 
     [JsonPropertyName("users")]
-    public List<GatewayUserListResultUser> Users { get; set; } = [];
+    public List<User> Users { get; set; } = [];
 
-    public class GatewayUserListResultUser
+    public class User
     {
         [JsonPropertyName("name")]
         public string Name { get; set; } = null!;

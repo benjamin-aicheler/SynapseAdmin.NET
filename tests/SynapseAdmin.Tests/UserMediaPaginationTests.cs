@@ -192,7 +192,7 @@ public class UserMediaPaginationTests
     [Fact]
     public async Task UserDetails_NoLongerPreloadsMedia()
     {
-        _gateway.On(nameof(IMatrixGateway.GetUserDetailsAsync), _ => Task.FromResult<GatewayUserListResult.GatewayUserListResultUser?>(
+        _gateway.On(nameof(IMatrixGateway.GetUserDetailsAsync), _ => Task.FromResult<GatewayUserListResult.User?>(
             new() { Name = UserId }));
 
         var details = await _service.GetUserDetailsAsync(UserId);

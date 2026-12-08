@@ -11,9 +11,9 @@ public class GatewayDestinationListResult
     public string? NextToken { get; set; }
 
     [JsonPropertyName("destinations")]
-    public List<GatewayDestinationListResultDestination> Destinations { get; set; } = [];
+    public List<FederationDestination> Destinations { get; set; } = [];
 
-    public class GatewayDestinationListResultDestination
+    public class FederationDestination
     {
         [JsonPropertyName("destination")]
         public string Destination { get; set; } = null!;

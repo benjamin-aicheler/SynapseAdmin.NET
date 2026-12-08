@@ -211,7 +211,7 @@ public sealed class FederationServiceCharacterizationTests : IDisposable
     {
         Total = total,
         NextToken = nextToken,
-        Destinations = destinations.Select(d => new GatewayDestinationListResult.GatewayDestinationListResultDestination { Destination = d }).ToList(),
+        Destinations = destinations.Select(d => new GatewayDestinationListResult.FederationDestination { Destination = d }).ToList(),
     };
 
     /// <summary>A gateway that answers the list requests with these pages in order.</summary>

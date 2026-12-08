@@ -5,9 +5,9 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 public class GatewayRegistrationTokenListResult
 {
     [JsonPropertyName("registration_tokens")]
-    public List<GatewayRegistrationTokenListResultToken> RegistrationTokens { get; set; } = [];
+    public List<RegistrationToken> RegistrationTokens { get; set; } = [];
 
-    public class GatewayRegistrationTokenListResultToken
+    public class RegistrationToken
     {
         [JsonPropertyName("token")]
         public string Token { get; set; } = null!;

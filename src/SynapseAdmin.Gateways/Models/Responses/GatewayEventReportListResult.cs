@@ -11,9 +11,9 @@ public class GatewayEventReportListResult
     public string? NextToken { get; set; }
 
     [JsonPropertyName("event_reports")]
-    public List<GatewayEventReportListResultReport> Reports { get; set; } = [];
+    public List<Report> Reports { get; set; } = [];
 
-    public class GatewayEventReportListResultReport
+    public class Report
     {
         [JsonPropertyName("event_id")]
         public string EventId { get; set; } = null!;

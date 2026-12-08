@@ -17,9 +17,9 @@ public class GatewayRoomListResult
     public int? PrevBatch { get; set; }
 
     [JsonPropertyName("rooms")]
-    public List<GatewayRoomListResultRoom> Rooms { get; set; } = [];
+    public List<Room> Rooms { get; set; } = [];
 
-    public class GatewayRoomListResultRoom
+    public class Room
     {
         [JsonPropertyName("room_id")]
         public string RoomId { get; set; } = null!;
@@ -79,12 +79,12 @@ public class GatewayRoomListResult
         public string? ReplacementRoom { get; set; }
 
         [JsonPropertyName("gay.rory.synapse_admin_extensions.tombstone")]
-        public GatewayMatrixEventResponse? TombstoneEvent { get; set; }
+        public GatewayStateEventResponse? TombstoneEvent { get; set; }
 
         [JsonPropertyName("gay.rory.synapse_admin_extensions.create")]
-        public GatewayMatrixEventResponse? CreateEvent { get; set; }
+        public GatewayStateEventResponse? CreateEvent { get; set; }
 
         [JsonPropertyName("gay.rory.synapse_admin_extensions.topic")]
-        public GatewayMatrixEventResponse? TopicEvent { get; set; }
+        public GatewayStateEventResponse? TopicEvent { get; set; }
     }
 }

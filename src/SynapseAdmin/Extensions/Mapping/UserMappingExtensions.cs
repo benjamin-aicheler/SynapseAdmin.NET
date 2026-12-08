@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class UserMappingExtensions
 {
-    public static UserListViewModel ToViewModel(this GatewayUserListResult.GatewayUserListResultUser user)
+    public static UserListViewModel ToViewModel(this GatewayUserListResult.User user)
     {
         return new UserListViewModel
         {
@@ -21,12 +21,12 @@ public static class UserMappingExtensions
         };
     }
 
-    public static List<UserListViewModel> ToViewModels(this IEnumerable<GatewayUserListResult.GatewayUserListResultUser> users)
+    public static List<UserListViewModel> ToViewModels(this IEnumerable<GatewayUserListResult.User> users)
     {
         return users.Select(ToViewModel).ToList();
     }
 
-    public static UserDetailViewModel ToDetailViewModel(this GatewayUserListResult.GatewayUserListResultUser user)
+    public static UserDetailViewModel ToDetailViewModel(this GatewayUserListResult.User user)
     {
         return new UserDetailViewModel
         {

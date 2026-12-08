@@ -109,7 +109,7 @@ public sealed class HomeserverDiscoveryClient : IHomeserverDiscoveryClient, IDis
         return new GatewayHomeserverEndpoints(clientUrl, serverUrl, federationVersion?.Server?.Name, federationVersion?.Server?.Version);
     }
 
-    public async Task<GatewayLoginResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default)
+    public async Task<GatewayAccessTokenResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default)
     {
         var loginUri = ParseHopUri($"{clientBaseUrl.TrimEnd('/')}/_matrix/client/v3/login");
         _policy.EnsureHopAllowed(loginUri);
@@ -135,7 +135,7 @@ public sealed class HomeserverDiscoveryClient : IHomeserverDiscoveryClient, IDis
             throw await CreateErrorAsync(response, cancellationToken);
         }
 
-        var login = await response.Content.ReadFromJsonAsync<GatewayLoginResponse>(cancellationToken);
+        var login = await response.Content.ReadFromJsonAsync<GatewayAccessTokenResponse>(cancellationToken);
         if (login is null || string.IsNullOrEmpty(login.AccessToken) || string.IsNullOrEmpty(login.UserId))
         {
             throw new InvalidOperationException("Homeserver returned an invalid login response.");

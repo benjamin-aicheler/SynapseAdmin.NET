@@ -21,7 +21,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v3/users returns creation_ts in milliseconds
         const long creationTsMs = 1700000000123L;
-        var dto = new GatewayUserListResult.GatewayUserListResultUser
+        var dto = new GatewayUserListResult.User
         {
             Name = "@alice:example.com",
             DisplayName = "Alice",
@@ -51,7 +51,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMappers_UnknownCreationTs_StaysNull()
     {
-        var dto = new GatewayUserListResult.GatewayUserListResultUser { Name = "@carol:example.com", CreationTs = null };
+        var dto = new GatewayUserListResult.User { Name = "@carol:example.com", CreationTs = null };
 
         var list = dto.ToViewModel();
         var details = dto.ToDetailViewModel();
@@ -67,7 +67,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v2/users/{userId} returns creation_ts in seconds
         const long creationTsSeconds = 1700000000L;
-        var dto = new GatewayUserListResult.GatewayUserListResultUser
+        var dto = new GatewayUserListResult.User
         {
             Name = "@bob:example.com",
             DisplayName = "Bob",
@@ -106,7 +106,7 @@ public class MappingExtensionsTests
     public void UserToDetailViewModel_MapsSuspended(bool? suspended, bool expected)
     {
         // Synapse reports `suspended` on the v2 user details; a homeserver that leaves it out means not suspended.
-        var dto = new GatewayUserListResult.GatewayUserListResultUser { Name = "@bob:example.com", Suspended = suspended };
+        var dto = new GatewayUserListResult.User { Name = "@bob:example.com", Suspended = suspended };
 
         Assert.Equal(expected, dto.ToDetailViewModel().Suspended);
     }
@@ -130,7 +130,7 @@ public class MappingExtensionsTests
         }
         """;
 
-        var roomDto = JsonSerializer.Deserialize<GatewayRoomListResult.GatewayRoomListResultRoom>(json);
+        var roomDto = JsonSerializer.Deserialize<GatewayRoomListResult.Room>(json);
         Assert.NotNull(roomDto);
 
         var listVm = roomDto.ToViewModel();
@@ -319,7 +319,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportFederationAndRegistrationTokenMappings_MapAllProperties()
     {
-        var report = new GatewayEventReportListResult.GatewayEventReportListResultReport
+        var report = new GatewayEventReportListResult.Report
         {
             Id = "99",
             EventId = "$ev1",
@@ -337,7 +337,7 @@ public class MappingExtensionsTests
         Assert.Equal(string.Empty, reportVm.Reason);
         Assert.Equal(-100, reportVm.Score);
 
-        var dest = new GatewayDestinationListResult.GatewayDestinationListResultDestination
+        var dest = new GatewayDestinationListResult.FederationDestination
         {
             Destination = "matrix.org",
             RetryLastTs = 1000L,
@@ -351,7 +351,7 @@ public class MappingExtensionsTests
         Assert.Equal(60000L, destVm.RetryInterval);
         Assert.Equal(42L, destVm.LastSuccessfulStreamOrdering);
 
-        var regToken = new GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken
+        var regToken = new GatewayRegistrationTokenListResult.RegistrationToken
         {
             Token = "invite-2026",
             UsesAllowed = 5,
@@ -666,7 +666,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDeviceToViewModel_CopiesEveryField()
     {
-        var dto = new GatewayUserDeviceListResult.GatewayUserDevice
+        var dto = new GatewayUserDeviceListResult.Device
         {
             DeviceId = "QBUAZIFURK",
             DisplayName = "android",
@@ -696,7 +696,7 @@ public class MappingExtensionsTests
     [InlineData("""{"device_id":"NEW","display_name":null,"last_seen_ip":null,"last_seen_user_agent":null,"last_seen_ts":0,"dehydrated":null}""")]
     public void UserDeviceToViewModel_MissingFields_AreNullOrFalse(string json)
     {
-        var vm = JsonSerializer.Deserialize<GatewayUserDeviceListResult.GatewayUserDevice>(json)!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<GatewayUserDeviceListResult.Device>(json)!.ToViewModel();
 
         Assert.Equal(("NEW", (string?)null, (string?)null, (string?)null, (DateTimeOffset?)null, false),
             (vm.DeviceId, vm.DisplayName, vm.LastSeenIp, vm.LastSeenUserAgent, vm.LastSeen, vm.Dehydrated));
@@ -705,7 +705,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDevicesToViewModels_KeepsTheOrder()
     {
-        var vms = new[] { new GatewayUserDeviceListResult.GatewayUserDevice { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
+        var vms = new[] { new GatewayUserDeviceListResult.Device { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
 
         Assert.Equal(["B", "A"], vms.Select(v => v.DeviceId));
     }
