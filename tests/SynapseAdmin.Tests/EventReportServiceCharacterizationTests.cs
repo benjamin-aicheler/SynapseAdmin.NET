@@ -38,8 +38,8 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     private static readonly Dictionary<string, Operation> Operations = new()
     {
         ["List"] = new("GetEventReportListAsync",
-            async (s, ct) => await s.GetEventReportsAsync(20, 10, SortDirection.Ascending, new GatewayEventReportListFilter(" !r\n1 ", Search, null), ct),
-            ct => [20, 10, "f", new GatewayEventReportListFilter("!r\n1", Search, null), ct], "ErrorFetchingEventReports",
+            async (s, ct) => await s.GetEventReportsAsync(20, 10, SortDirection.Ascending, new EventReportListFilter(" !r\n1 ", Search, null), ct),
+            ct => [20, 10, "f", new EventReportListFilter("!r\n1", Search, null), ct], "ErrorFetchingEventReports",
             "Error fetching event reports (offset: {Offset}, limit: {Limit}, roomId: {RoomId}, reporter: {ReporterUserId}, sender: {SenderUserId})",
             new() { ["Offset"] = 20, ["Limit"] = 10, ["RoomId"] = "!r 1", ["ReporterUserId"] = "spam ham", ["SenderUserId"] = "" }),
         ["Details"] = new("GetEventReportDetailsAsync", async (s, ct) => await s.GetEventReportDetailsAsync(ReportId, ct),
@@ -165,12 +165,12 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task List_Success_ReturnsTheTotalAndTheMappedReports()
     {
-        var page = new GatewayEventReportListResult
+        var page = new EventReportListResult
         {
             Total = 42,
             Reports = [new() { Id = "1", EventId = "$a", RoomId = "!r" }, new() { Id = "2", EventId = "$b", RoomId = "!r" }],
         };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportListAsync", _ => Task.FromResult<GatewayEventReportListResult?>(page)));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportListAsync", _ => Task.FromResult<EventReportListResult?>(page)));
 
         var result = await CreateService(gateway).GetEventReportsAsync(0, 10, SortDirection.None, token: _cts.Token);
 
@@ -181,17 +181,17 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     }
 
     // Each field is trimmed and a blank one left out; a filter with no field left is no filter (#588).
-    public static TheoryData<GatewayEventReportListFilter?, GatewayEventReportListFilter?> Filters => new()
+    public static TheoryData<EventReportListFilter?, EventReportListFilter?> Filters => new()
     {
         { null, null },
-        { new GatewayEventReportListFilter(), null },
-        { new GatewayEventReportListFilter(" ", "\t", ""), null },
-        { new GatewayEventReportListFilter(" !r:hs ", " ", null), new GatewayEventReportListFilter("!r:hs", null, null) },
-        { new GatewayEventReportListFilter(null, " alice ", "@bad:hs "), new GatewayEventReportListFilter(null, "alice", "@bad:hs") },
+        { new EventReportListFilter(), null },
+        { new EventReportListFilter(" ", "\t", ""), null },
+        { new EventReportListFilter(" !r:hs ", " ", null), new EventReportListFilter("!r:hs", null, null) },
+        { new EventReportListFilter(null, " alice ", "@bad:hs "), new EventReportListFilter(null, "alice", "@bad:hs") },
     };
 
     [Theory, MemberData(nameof(Filters))]
-    public async Task List_SendsTheTrimmedFilter(GatewayEventReportListFilter? filter, GatewayEventReportListFilter? sent)
+    public async Task List_SendsTheTrimmedFilter(EventReportListFilter? filter, EventReportListFilter? sent)
     {
         var gateway = Stub.Create<IMatrixGateway>(out var stub);
 
@@ -214,12 +214,12 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Details_Success_ReturnsTheReportWithTheIndentedEventJson_WithoutLogging()
     {
-        var report = new GatewayEventReportDetailsResponse
+        var report = new EventReportDetailsResponse
         {
             Id = "7", RoomId = "!r", EventId = "$e", UserId = "@u:hs", Reason = "secret reason",
             EventJson = new JsonObject { ["type"] = "m.room.message", ["content"] = new JsonObject { ["body"] = "secret body" } },
         };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<GatewayEventReportDetailsResponse?>(report)));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<EventReportDetailsResponse?>(report)));
 
         var result = await CreateService(gateway).GetEventReportDetailsAsync(ReportId, _cts.Token);
 
@@ -234,8 +234,8 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Details_WithoutEventJson_HasAnEmptyEventJson()
     {
-        var report = new GatewayEventReportDetailsResponse { Id = "7", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<GatewayEventReportDetailsResponse?>(report)));
+        var report = new EventReportDetailsResponse { Id = "7", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<EventReportDetailsResponse?>(report)));
 
         var result = await CreateService(gateway).GetEventReportDetailsAsync(ReportId, _cts.Token);
 

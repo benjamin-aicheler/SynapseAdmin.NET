@@ -24,9 +24,9 @@ public sealed class RoomServiceCacheKeyTests : IDisposable
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_HomeserverUrl", _ => "https://HS.example/")
-            .On("GetLargestRoomsAsync", _ => Task.FromResult<GatewayRoomStatisticsResponse?>(new() { Rooms = [new() { RoomId = RoomId }] }))
+            .On("GetLargestRoomsAsync", _ => Task.FromResult<RoomStatisticsResponse?>(new() { Rooms = [new() { RoomId = RoomId }] }))
             .On("GetRoomDetailsAsync", _ =>
-                Task.FromResult<GatewayRoomListResult.Room?>(new() { RoomId = RoomId, Name = "Lobby" })));
+                Task.FromResult<RoomListResult.Room?>(new() { RoomId = RoomId, Name = "Lobby" })));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
         _rooms = new RoomService(session, NullLogger<RoomService>.Instance, localizer, _cache);

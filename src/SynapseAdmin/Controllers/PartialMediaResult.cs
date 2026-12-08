@@ -10,7 +10,7 @@ namespace SynapseAdmin.Controllers;
 /// was applied upstream and only its <c>Content-Range</c> is passed through. The download is always disposed.
 /// </summary>
 internal sealed class PartialMediaResult(
-    GatewayMediaDownload media,
+    MediaDownload media,
     string contentType,
     EntityTagHeaderValue entityTag,
     string? downloadFileName) : IActionResult

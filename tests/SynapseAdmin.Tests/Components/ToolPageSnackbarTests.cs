@@ -21,8 +21,8 @@ public class ToolPageSnackbarTests : DetailPageTestBase
     private OperationResult _result = new();
     private OperationResult<PublicRoomDirectoryViewModel> _directory =
         OperationResult<PublicRoomDirectoryViewModel>.Ok(new PublicRoomDirectoryViewModel());
-    private OperationResult<GatewayPurgeMediaCacheResponse> _purge = new();
-    private OperationResult<GatewayDeleteMediaResponse> _delete = new();
+    private OperationResult<PurgeMediaCacheResponse> _purge = new();
+    private OperationResult<DeleteMediaResponse> _delete = new();
 
     public ToolPageSnackbarTests()
     {
@@ -99,8 +99,8 @@ public class ToolPageSnackbarTests : DetailPageTestBase
     public async Task MediaMaintenance_ReportsEveryResultExceptACancellation(string handler, string kind)
     {
         OperationResult result = handler == "ConfirmPurgeRemoteCache"
-            ? _purge = Make<OperationResult<GatewayPurgeMediaCacheResponse>>(kind)
-            : _delete = Make<OperationResult<GatewayDeleteMediaResponse>>(kind);
+            ? _purge = Make<OperationResult<PurgeMediaCacheResponse>>(kind)
+            : _delete = Make<OperationResult<DeleteMediaResponse>>(kind);
         var cut = Render<MediaMaintenance>();
 
         await ConfirmAsync(cut, handler);

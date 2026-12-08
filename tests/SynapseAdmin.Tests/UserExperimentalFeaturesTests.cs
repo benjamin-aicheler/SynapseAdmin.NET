@@ -28,14 +28,14 @@ public class UserExperimentalFeaturesTests
         }
         """;
 
-        var response = JsonSerializer.Deserialize<GatewayExperimentalFeaturesResponse>(json);
+        var response = JsonSerializer.Deserialize<ExperimentalFeaturesResponse>(json);
         Assert.NotNull(response);
         Assert.Equal(3, response.Features.Count);
         Assert.True(response.Features["msc3026"]);
         Assert.False(response.Features["msc3881"]);
         Assert.True(response.Features["msc3967"]);
 
-        var request = new GatewayExperimentalFeaturesRequest
+        var request = new ExperimentalFeaturesRequest
         {
             Features = new Dictionary<string, bool>
             {
@@ -52,7 +52,7 @@ public class UserExperimentalFeaturesTests
     {
         var gateway = new FakeExperimentalFeaturesGateway
         {
-            ExperimentalFeaturesResult = new GatewayExperimentalFeaturesResponse
+            ExperimentalFeaturesResult = new ExperimentalFeaturesResponse
             {
                 Features = new Dictionary<string, bool>
                 {
@@ -119,7 +119,7 @@ public class UserExperimentalFeaturesTests
     [Fact]
     public void AccountValidityDtos_SerializeAndOmitNullFieldsCorrectly()
     {
-        var defaultPeriodReq = new GatewayAccountValidityRequest
+        var defaultPeriodReq = new AccountValidityRequest
         {
             UserId = "@alice:example.com",
             ExpirationTs = null,
@@ -131,7 +131,7 @@ public class UserExperimentalFeaturesTests
         Assert.Contains("\"enable_renewal_emails\":true", defaultJson);
         Assert.DoesNotContain("expiration_ts", defaultJson);
 
-        var customTsReq = new GatewayAccountValidityRequest
+        var customTsReq = new AccountValidityRequest
         {
             UserId = "@alice:example.com",
             ExpirationTs = 1785542400000L,
@@ -142,7 +142,7 @@ public class UserExperimentalFeaturesTests
         Assert.Contains("\"expiration_ts\":1785542400000", customJson);
         Assert.Contains("\"enable_renewal_emails\":false", customJson);
 
-        var resp = JsonSerializer.Deserialize<GatewayAccountValidityResponse>("{\"expiration_ts\":1785542400000}");
+        var resp = JsonSerializer.Deserialize<AccountValidityResponse>("{\"expiration_ts\":1785542400000}");
         Assert.NotNull(resp);
         Assert.Equal(1785542400000L, resp.ExpirationTs);
     }
@@ -152,7 +152,7 @@ public class UserExperimentalFeaturesTests
     {
         var gateway = new FakeExperimentalFeaturesGateway
         {
-            AccountValidityResponse = new GatewayAccountValidityResponse
+            AccountValidityResponse = new AccountValidityResponse
             {
                 ExpirationTs = 1785542400000L
             }
@@ -218,12 +218,12 @@ public class UserExperimentalFeaturesTests
 
     private sealed class FakeExperimentalFeaturesGateway : IMatrixGateway
     {
-        public GatewayExperimentalFeaturesResponse? ExperimentalFeaturesResult { get; set; }
+        public ExperimentalFeaturesResponse? ExperimentalFeaturesResult { get; set; }
         public bool ThrowOnGetExperimentalFeatures { get; set; }
         public string? LastUpdatedUserId { get; private set; }
-        public GatewayExperimentalFeaturesRequest? LastUpdatedFeaturesRequest { get; private set; }
-        public GatewayAccountValidityResponse? AccountValidityResponse { get; set; }
-        public GatewayAccountValidityRequest? LastAccountValidityRequest { get; private set; }
+        public ExperimentalFeaturesRequest? LastUpdatedFeaturesRequest { get; private set; }
+        public AccountValidityResponse? AccountValidityResponse { get; set; }
+        public AccountValidityRequest? LastAccountValidityRequest { get; private set; }
 
         public string UserId => "@admin:example.com";
         public string Username => "admin";
@@ -235,98 +235,98 @@ public class UserExperimentalFeaturesTests
         public string ServerBrand => "Synapse";
         public string ServerVersion => "1.120.0";
 
-        public Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default)
+        public Task<ExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default)
         {
             if (ThrowOnGetExperimentalFeatures)
                 throw new HttpRequestException("Endpoint not supported");
             return Task.FromResult(ExperimentalFeaturesResult);
         }
 
-        public Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default)
+        public Task SetUserExperimentalFeaturesAsync(string userId, ExperimentalFeaturesRequest request, CancellationToken cancellationToken = default)
         {
             LastUpdatedUserId = userId;
             LastUpdatedFeaturesRequest = request;
             return Task.CompletedTask;
         }
 
-        public Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default)
+        public Task<AccountValidityResponse?> RenewAccountValidityAsync(AccountValidityRequest request, CancellationToken cancellationToken = default)
         {
             LastAccountValidityRequest = request;
             return Task.FromResult(AccountValidityResponse);
         }
-        public Task<GatewayDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task RenameUserDeviceAsync(string userId, string deviceId, GatewayDeviceUpdateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task DeleteUserDevicesAsync(string userId, GatewayDeleteDevicesRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayUserRedactResponse?> RedactUserEventsAsync(string userId, GatewayUserRedactRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<DeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<UserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task RenameUserDeviceAsync(string userId, string deviceId, DeviceUpdateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task DeleteUserDevicesAsync(string userId, DeleteDevicesRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<UserRedactResponse?> RedactUserEventsAsync(string userId, UserRedactRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<UserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<WhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
-        public Task<GatewayUserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<GatewayUserListResult.User?>(new()
+        public Task<UserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<UserListResult.User?>(new()
             {
                 Name = userId,
                 DisplayName = "Alice",
                 CreationTs = 1700000000L
             });
 
-        public Task<GatewayUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default) =>
-            Task.FromResult<GatewayUserMediaResult?>(new() { Total = 0, Media = [] });
+        public Task<UserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default) =>
+            Task.FromResult<UserMediaResult?>(new() { Total = 0, Media = [] });
 
-        public Task<GatewayUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<GatewayUserMembershipsResponse?>(new() { Memberships = [] });
+        public Task<UserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<UserMembershipsResponse?>(new() { Memberships = [] });
 
-        public Task<GatewayUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<UserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayAccessTokenResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewaySendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayUserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayUserListResult.User?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<AccessTokenResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<SendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<UserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<UserListResult.User?> UpdateUserAsync(string userId, UserUpsertRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task SetUserSuspendedAsync(string userId, bool suspend, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task SetUserShadowBannedAsync(string userId, bool shadowBanned, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomListResult.Room?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomStateResult?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomDeleteResponse?> DeleteRoomAsync(string roomId, GatewayRoomDeleteRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task ResetPasswordAsync(string userId, ResetPasswordRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomListResult.Room?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomStateResult?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomDeleteResponse?> DeleteRoomAsync(string roomId, RoomDeleteRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task QuarantineMediaByRoomIdAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task BlockRoomAsync(string roomId, bool block, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomBlockStatusResponse?> GetRoomBlockStatusAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomBlockStatusResponse?> GetRoomBlockStatusAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task MakeRoomAdminAsync(string roomId, string? userId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayJoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomMessagesResponse?> GetRoomMessagesAsync(string roomId, int? limit = null, string? from = null, string? dir = null, string? filter = null, string? to = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayPurgeHistoryResponse?> PurgeRoomHistoryAsync(string roomId, GatewayPurgeHistoryRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayPurgeHistoryStatusResponse?> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayMatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<JoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomMessagesResponse?> GetRoomMessagesAsync(string roomId, int? limit = null, string? from = null, string? dir = null, string? filter = null, string? to = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<PurgeHistoryResponse?> PurgeRoomHistoryAsync(string roomId, PurgeHistoryRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<PurgeHistoryStatusResponse?> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<MatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<string?> GetRoomDirectoryVisibilityAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task SetRoomDirectoryVisibilityAsync(string roomId, string visibility, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task PutRoomAliasAsync(string roomAlias, string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task DeleteRoomAliasAsync(string roomAlias, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<List<string>?> GetLocalRoomAliasesAsync(string roomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayDestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<DestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task ResetFederationConnectionTimeoutAsync(string destination, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayEventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, GatewayEventReportListFilter? filter = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayEventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<EventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<EventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task DeleteEventReportAsync(string reportId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayFetchEventResponse?> FetchEventAsync(string eventId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayEventContextResponse?> GetEventContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomHierarchyResponse?> GetRoomHierarchyAsync(string roomId, string? from, int limit, int maxDepth, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRoomMessageContextResponse?> GetRoomMessageContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayTimestampToEventResponse?> GetEventForTimestampAsync(string roomId, long ts, string dir, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<List<GatewayRegistrationTokenListResult.RegistrationToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayRegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(GatewayRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task UpdateRegistrationTokenAsync(string token, GatewayRegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<FetchEventResponse?> FetchEventAsync(string eventId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<EventContextResponse?> GetEventContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomHierarchyResponse?> GetRoomHierarchyAsync(string roomId, string? from, int limit, int maxDepth, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RoomMessageContextResponse?> GetRoomMessageContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<TimestampToEventResponse?> GetEventForTimestampAsync(string roomId, long ts, string dir, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<List<RegistrationTokenListResult.RegistrationToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task UpdateRegistrationTokenAsync(string token, RegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task DeleteRegistrationTokenAsync(string token, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayVersionResponse?> GetSynapseVersionAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayMediaDownload> OpenMediaAsync(string mxcUri, GatewayMediaByteRange? range = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<VersionResponse?> GetSynapseVersionAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<MediaDownload> OpenMediaAsync(string mxcUri, MediaByteRange? range = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<MediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<MediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task QuarantineMediaAsync(string serverName, string mediaId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task QuarantineMediaAsync(string mxcUri, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task UnquarantineMediaAsync(string serverName, string mediaId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
@@ -337,10 +337,10 @@ public class UserExperimentalFeaturesTests
         public Task ProtectMediaAsync(string mxcUri, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task UnprotectMediaAsync(string serverName, string mediaId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task UnprotectMediaAsync(string mxcUri, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayBackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task<GatewayBackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<PurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<DeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<BackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<BackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task StartBackgroundUpdatesJobAsync(string jobName, CancellationToken cancellationToken = default) => throw new NotImplementedException();
     }
 }

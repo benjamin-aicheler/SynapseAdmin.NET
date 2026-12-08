@@ -18,7 +18,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using User = SynapseAdmin.Gateways.Models.Responses.GatewayUserListResult.User;
+using User = SynapseAdmin.Gateways.Models.Responses.UserListResult.User;
 
 namespace SynapseAdmin.Tests;
 
@@ -109,7 +109,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
         ["LoginAs"] = new("LoginAsUserAsync", async (s, ct) => await s.LoginAsUserAsync(UserId, ExpireIn, ct),
             Args(UserId, ExpireIn), "ErrorLoggingInAsUser", "Error performing shadow login for user {UserId}", UserArgument,
             "ShadowLoginSuccessful", "Admin successfully performed shadow login as user {UserId}", UserArgument,
-            s => s.On("LoginAsUserAsync", _ => Task.FromResult(new GatewayAccessTokenResponse { AccessToken = "token" }))),
+            s => s.On("LoginAsUserAsync", _ => Task.FromResult(new AccessTokenResponse { AccessToken = "token" }))),
         ["ServerNotice"] = new("SendServerNoticeAsync", (s, ct) => s.SendServerNoticeAsync(UserId, "hello", ct),
             (args, ct) =>
             {
@@ -125,7 +125,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(UserId, args[0]);
-                var request = Assert.IsType<GatewayUserUpsertRequest>(args[1]);
+                var request = Assert.IsType<UserUpsertRequest>(args[1]);
                 Assert.Equal(("pw", "Al", (bool?)true, (bool?)false), (request.Password, request.DisplayName, request.Admin, request.Deactivated));
                 Assert.Equal(ct, args[2]);
             },
@@ -140,7 +140,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(UserId, args[0]);
-                Assert.Same(Features, Assert.IsType<GatewayExperimentalFeaturesRequest>(args[1]).Features);
+                Assert.Same(Features, Assert.IsType<ExperimentalFeaturesRequest>(args[1]).Features);
                 Assert.Equal(ct, args[2]);
             },
             "ErrorUpdatingExperimentalFeatures", "Error updating experimental features for user {UserId}", UserArgument,
@@ -148,14 +148,14 @@ public sealed class UserServiceCharacterizationTests : IDisposable
         ["RenewValidity"] = new("RenewAccountValidityAsync", async (s, ct) => await s.RenewAccountValidityAsync(new() { UserId = UserId, ExpirationTs = 123, EnableRenewalEmails = false }, ct),
             (args, ct) =>
             {
-                var request = Assert.IsType<GatewayAccountValidityRequest>(args[0]);
+                var request = Assert.IsType<AccountValidityRequest>(args[0]);
                 Assert.Equal((UserId, (long?)123, (bool?)false), (request.UserId, request.ExpirationTs, request.EnableRenewalEmails));
                 Assert.Equal(ct, args[1]);
             },
             "ErrorRenewingAccountValidity", "Error renewing account validity for user {UserId}", UserArgument,
             "AccountValidityRenewedSuccessfully", "Successfully renewed account validity for user {UserId} (new expiration_ts: {ExpirationTs})",
             new() { ["UserId"] = SanitizedUserId, ["ExpirationTs"] = 456L },
-            s => s.On("RenewAccountValidityAsync", _ => Task.FromResult<GatewayAccountValidityResponse?>(new() { ExpirationTs = 456 }))),
+            s => s.On("RenewAccountValidityAsync", _ => Task.FromResult<AccountValidityResponse?>(new() { ExpirationTs = 456 }))),
         ["Lock"] = Edit("ErrorLockingUser", "UserLockedSuccessfully", "lock state", "Locked", true, (s, ct) => s.SetUserLockedAsync(UserId, true, ct)),
         ["Unlock"] = Edit("ErrorUnlockingUser", "UserUnlockedSuccessfully", "lock state", "Locked", false, (s, ct) => s.SetUserLockedAsync(UserId, false, ct)),
         ["MakeAdmin"] = Edit("ErrorGrantingAdmin", "AdminGrantedSuccessfully", "server admin state", "Admin", true, (s, ct) => s.SetUserAdminAsync(UserId, true, ct)),
@@ -173,7 +173,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(UserId, args[0]);
-                var request = Assert.IsType<GatewayResetPasswordRequest>(args[1]);
+                var request = Assert.IsType<ResetPasswordRequest>(args[1]);
                 Assert.Equal((NewPassword, true), (request.NewPassword, request.LogoutDevices));
                 Assert.Equal(ct, args[2]);
             },
@@ -433,7 +433,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
         Assert.Equal(["GetUserDetailsAsync", "UpdateUserAsync"], stub.Calls.Select(c => c.Method));
         Assert.Equal(new object?[] { UserId, _cts.Token }, stub.Calls[0].Args);
         Assert.Equal(UserId, stub.Calls[1].Args[0]);
-        var request = Assert.IsType<GatewayUserUpsertRequest>(stub.Calls[1].Args[1]);
+        var request = Assert.IsType<UserUpsertRequest>(stub.Calls[1].Args[1]);
         // MatrixHttpClient omits null fields, as these options do.
         Assert.Equal(EditBodies[name], JsonSerializer.Serialize(request, OmitNulls));
         Assert.Equal(_cts.Token, stub.Calls[1].Args[2]);
@@ -497,7 +497,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
         var result = await CreateService(gateway).ReactivateUserAsync(UserId, password, _cts.Token);
 
         ResultAssert.Success(result, "UserReactivatedSuccessfully");
-        var request = Assert.IsType<GatewayUserUpsertRequest>(stub.CallsTo("UpdateUserAsync").Single()[1]);
+        var request = Assert.IsType<UserUpsertRequest>(stub.CallsTo("UpdateUserAsync").Single()[1]);
         Assert.Equal("""{"deactivated":false}""", JsonSerializer.Serialize(request, OmitNulls));
         AssertSingleLog(LogLevel.Information, "Successfully reactivated user {UserId} (with password: {WithPassword})",
             new() { ["UserId"] = SanitizedUserId, ["WithPassword"] = false }, exception: null);
@@ -535,7 +535,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
             new UserProfileEditViewModel { DisplayName = displayName, RemoveAvatar = removeAvatar }, _cts.Token);
 
         ResultAssert.Success(result, "UserProfileUpdatedSuccessfully");
-        var request = Assert.IsType<GatewayUserUpsertRequest>(stub.CallsTo("UpdateUserAsync").Single()[1]);
+        var request = Assert.IsType<UserUpsertRequest>(stub.CallsTo("UpdateUserAsync").Single()[1]);
         Assert.Equal(body, JsonSerializer.Serialize(request, OmitNulls));
     }
 
@@ -581,7 +581,7 @@ public sealed class UserServiceCharacterizationTests : IDisposable
         using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
         var localizer = services.GetRequiredService<IStringLocalizer<SharedResources>>();
         var gateway = Stub.Create<IMatrixGateway>(s =>
-            s.On("LoginAsUserAsync", _ => Task.FromResult(new GatewayAccessTokenResponse { AccessToken = "token" })));
+            s.On("LoginAsUserAsync", _ => Task.FromResult(new AccessTokenResponse { AccessToken = "token" })));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
 
         var result = await new UserService(session, _logger, localizer).LoginAsUserAsync(UserId, ExpireIn, _cts.Token);
@@ -612,8 +612,8 @@ public sealed class UserServiceCharacterizationTests : IDisposable
     public async Task Details_Success_IncludesMembershipsAndExperimentalFeatures_WithoutLogging()
     {
         var gateway = DetailsGateway(s => s
-            .On("GetUserMembershipsAsync", _ => Task.FromResult<GatewayUserMembershipsResponse?>(new() { Memberships = new() { ["!r:example.com"] = "join" } }))
-            .On("GetUserExperimentalFeaturesAsync", _ => Task.FromResult<GatewayExperimentalFeaturesResponse?>(new() { Features = Features })));
+            .On("GetUserMembershipsAsync", _ => Task.FromResult<UserMembershipsResponse?>(new() { Memberships = new() { ["!r:example.com"] = "join" } }))
+            .On("GetUserExperimentalFeaturesAsync", _ => Task.FromResult<ExperimentalFeaturesResponse?>(new() { Features = Features })));
 
         var result = await CreateService(gateway).GetUserDetailsAsync(UserId, _cts.Token);
 

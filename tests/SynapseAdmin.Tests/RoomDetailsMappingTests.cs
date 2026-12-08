@@ -27,17 +27,17 @@ public sealed class RoomDetailsMappingTests : IDisposable
 
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly RoomService _rooms;
-    private GatewayRoomMessagesResponse _messages = new();
-    private GatewayRoomListResult.Room _room = new() { RoomId = RoomId };
-    private GatewayRoomMemberListResult? _members;
-    private GatewayRoomStateResult? _state;
+    private RoomMessagesResponse _messages = new();
+    private RoomListResult.Room _room = new() { RoomId = RoomId };
+    private RoomMemberListResult? _members;
+    private RoomStateResult? _state;
 
     public RoomDetailsMappingTests()
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_HomeserverUrl", _ => "https://example.com")
-            .On(nameof(IMatrixGateway.GetRoomMessagesAsync), _ => Task.FromResult<GatewayRoomMessagesResponse?>(_messages))
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<GatewayRoomListResult.Room?>(_room))
+            .On(nameof(IMatrixGateway.GetRoomMessagesAsync), _ => Task.FromResult<RoomMessagesResponse?>(_messages))
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<RoomListResult.Room?>(_room))
             .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult(_members))
             .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult(_state)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
@@ -50,7 +50,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
     [Fact]
     public async Task RoomMessages_MapEveryContentShape()
     {
-        _messages = new GatewayRoomMessagesResponse
+        _messages = new RoomMessagesResponse
         {
             End = "end-token",
             Chunk =
@@ -85,7 +85,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
     [Fact]
     public async Task RoomMessages_NonStringBody_FailsTheWholeCall()
     {
-        _messages = new GatewayRoomMessagesResponse
+        _messages = new RoomMessagesResponse
         {
             Chunk =
             [
@@ -184,7 +184,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
 
     private static JsonElement Json(string json) => JsonSerializer.Deserialize<JsonElement>(json);
 
-    private static GatewayStateEventResponse StateEvent(string type, string stateKey, string? content) => new()
+    private static StateEventResponse StateEvent(string type, string stateKey, string? content) => new()
     {
         Type = type,
         StateKey = stateKey,
@@ -192,7 +192,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
         RawContent = content == null ? null : JsonNode.Parse(content)!.AsObject()
     };
 
-    private static GatewayEvent Event(string eventId, JsonElement? content, string type = "m.room.message") => new()
+    private static Event Event(string eventId, JsonElement? content, string type = "m.room.message") => new()
     {
         EventId = eventId,
         Sender = Sender,

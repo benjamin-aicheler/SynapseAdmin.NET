@@ -28,7 +28,7 @@ public class RegistrationTokenService(IMatrixSessionService sessionService, ILog
             ex => logger.LogError(ex, "Error creating registration token"),
             async gateway =>
             {
-                var req = new GatewayRegistrationTokenCreateRequest
+                var req = new RegistrationTokenCreateRequest
                 {
                     Token = string.IsNullOrWhiteSpace(viewModel.Token) ? null : viewModel.Token,
                     UsesAllowed = viewModel.UsesAllowed,
@@ -48,7 +48,7 @@ public class RegistrationTokenService(IMatrixSessionService sessionService, ILog
             ex => logger.LogError(ex, "Error updating registration token"),
             async gateway =>
             {
-                var req = new GatewayRegistrationTokenUpdateRequest
+                var req = new RegistrationTokenUpdateRequest
                 {
                     UsesAllowed = viewModel.UsesAllowed,
                     ExpiryTime = viewModel.ExpiryTime

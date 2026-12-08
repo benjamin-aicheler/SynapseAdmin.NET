@@ -56,7 +56,7 @@ public sealed class HomeserverDiscoveryClient : IHomeserverDiscoveryClient, IDis
         };
     }
 
-    public async Task<GatewayHomeserverEndpoints> DiscoverAsync(string homeserverUrl, CancellationToken cancellationToken = default)
+    public async Task<HomeserverEndpoints> DiscoverAsync(string homeserverUrl, CancellationToken cancellationToken = default)
     {
         if (!Uri.TryCreate(homeserverUrl.Trim(), UriKind.Absolute, out var entry))
         {
@@ -106,10 +106,10 @@ public sealed class HomeserverDiscoveryClient : IHomeserverDiscoveryClient, IDis
         var federationVersion = await TryGetJsonAsync<FederationVersionDto>($"{serverCandidate}/_matrix/federation/v1/version", cancellationToken);
         var serverUrl = federationVersion is not null ? serverCandidate : null;
 
-        return new GatewayHomeserverEndpoints(clientUrl, serverUrl, federationVersion?.Server?.Name, federationVersion?.Server?.Version);
+        return new HomeserverEndpoints(clientUrl, serverUrl, federationVersion?.Server?.Name, federationVersion?.Server?.Version);
     }
 
-    public async Task<GatewayAccessTokenResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default)
+    public async Task<AccessTokenResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default)
     {
         var loginUri = ParseHopUri($"{clientBaseUrl.TrimEnd('/')}/_matrix/client/v3/login");
         _policy.EnsureHopAllowed(loginUri);
@@ -135,7 +135,7 @@ public sealed class HomeserverDiscoveryClient : IHomeserverDiscoveryClient, IDis
             throw await CreateErrorAsync(response, cancellationToken);
         }
 
-        var login = await response.Content.ReadFromJsonAsync<GatewayAccessTokenResponse>(cancellationToken);
+        var login = await response.Content.ReadFromJsonAsync<AccessTokenResponse>(cancellationToken);
         if (login is null || string.IsNullOrEmpty(login.AccessToken) || string.IsNullOrEmpty(login.UserId))
         {
             throw new InvalidOperationException("Homeserver returned an invalid login response.");

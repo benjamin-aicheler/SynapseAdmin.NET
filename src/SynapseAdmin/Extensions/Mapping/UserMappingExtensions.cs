@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class UserMappingExtensions
 {
-    public static UserListViewModel ToViewModel(this GatewayUserListResult.User user)
+    public static UserListViewModel ToViewModel(this UserListResult.User user)
     {
         return new UserListViewModel
         {
@@ -21,12 +21,12 @@ public static class UserMappingExtensions
         };
     }
 
-    public static List<UserListViewModel> ToViewModels(this IEnumerable<GatewayUserListResult.User> users)
+    public static List<UserListViewModel> ToViewModels(this IEnumerable<UserListResult.User> users)
     {
         return users.Select(ToViewModel).ToList();
     }
 
-    public static UserDetailViewModel ToDetailViewModel(this GatewayUserListResult.User user)
+    public static UserDetailViewModel ToDetailViewModel(this UserListResult.User user)
     {
         return new UserDetailViewModel
         {
@@ -47,7 +47,7 @@ public static class UserMappingExtensions
         };
     }
 
-    public static UserMediaItemViewModel ToViewModel(this GatewayUserMediaResult.MediaInfo media)
+    public static UserMediaItemViewModel ToViewModel(this UserMediaResult.MediaInfo media)
     {
         return new UserMediaItemViewModel
         {
@@ -61,7 +61,7 @@ public static class UserMappingExtensions
         };
     }
 
-    public static UserMediaStatisticsViewModel ToViewModel(this GatewayUserMediaStatisticsResponse.UserMediaStatistic user)
+    public static UserMediaStatisticsViewModel ToViewModel(this UserMediaStatisticsResponse.UserMediaStatistic user)
     {
         return new UserMediaStatisticsViewModel
         {
@@ -72,7 +72,7 @@ public static class UserMappingExtensions
         };
     }
 
-    public static List<UserMembershipViewModel> ToViewModels(this GatewayUserMembershipsResponse response)
+    public static List<UserMembershipViewModel> ToViewModels(this UserMembershipsResponse response)
     {
         return response.Memberships.Select(kvp => new UserMembershipViewModel
         {
@@ -87,7 +87,7 @@ public static class UserMappingExtensions
     /// of failed redactions is copied: their event IDs and error texts, and the error of a failed redaction, go only
     /// to the log.
     /// </summary>
-    public static UserRedactionStatusViewModel ToViewModel(this GatewayUserRedactStatusResponse status, string redactId) => new()
+    public static UserRedactionStatusViewModel ToViewModel(this UserRedactStatusResponse status, string redactId) => new()
     {
         RedactId = redactId,
         State = status.Status switch

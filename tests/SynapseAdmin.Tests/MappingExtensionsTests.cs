@@ -21,7 +21,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v3/users returns creation_ts in milliseconds
         const long creationTsMs = 1700000000123L;
-        var dto = new GatewayUserListResult.User
+        var dto = new UserListResult.User
         {
             Name = "@alice:example.com",
             DisplayName = "Alice",
@@ -51,7 +51,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMappers_UnknownCreationTs_StaysNull()
     {
-        var dto = new GatewayUserListResult.User { Name = "@carol:example.com", CreationTs = null };
+        var dto = new UserListResult.User { Name = "@carol:example.com", CreationTs = null };
 
         var list = dto.ToViewModel();
         var details = dto.ToDetailViewModel();
@@ -67,7 +67,7 @@ public class MappingExtensionsTests
     {
         // /_synapse/admin/v2/users/{userId} returns creation_ts in seconds
         const long creationTsSeconds = 1700000000L;
-        var dto = new GatewayUserListResult.User
+        var dto = new UserListResult.User
         {
             Name = "@bob:example.com",
             DisplayName = "Bob",
@@ -106,7 +106,7 @@ public class MappingExtensionsTests
     public void UserToDetailViewModel_MapsSuspended(bool? suspended, bool expected)
     {
         // Synapse reports `suspended` on the v2 user details; a homeserver that leaves it out means not suspended.
-        var dto = new GatewayUserListResult.User { Name = "@bob:example.com", Suspended = suspended };
+        var dto = new UserListResult.User { Name = "@bob:example.com", Suspended = suspended };
 
         Assert.Equal(expected, dto.ToDetailViewModel().Suspended);
     }
@@ -130,7 +130,7 @@ public class MappingExtensionsTests
         }
         """;
 
-        var roomDto = JsonSerializer.Deserialize<GatewayRoomListResult.Room>(json);
+        var roomDto = JsonSerializer.Deserialize<RoomListResult.Room>(json);
         Assert.NotNull(roomDto);
 
         var listVm = roomDto.ToViewModel();
@@ -157,7 +157,7 @@ public class MappingExtensionsTests
     [InlineData(null, false)]
     public void SpaceChild_MapsTheRoomAndWhetherItIsSuggested(string? content, bool suggested)
     {
-        var link = new GatewaySpaceChildEvent
+        var link = new SpaceChildEvent
         {
             Type = "m.space.child", StateKey = "!c:hs",
             Content = content == null ? null : JsonDocument.Parse(content).RootElement,
@@ -171,7 +171,7 @@ public class MappingExtensionsTests
     [Fact]
     public void SpaceChildSummary_MapsEveryProperty()
     {
-        var room = new GatewayRoomHierarchyRoom
+        var room = new RoomHierarchyRoom
         {
             RoomId = "!c:hs", Name = "Child", CanonicalAlias = "#c:hs", NumJoinedMembers = 4, JoinRule = "invite", RoomType = "m.space",
         };
@@ -184,7 +184,7 @@ public class MappingExtensionsTests
     [Fact]
     public void SpaceChildSummary_NullFields_StayNull()
     {
-        var vm = new GatewayRoomHierarchyRoom { RoomId = "!c:hs" }.ToSpaceChildSummaryViewModel();
+        var vm = new RoomHierarchyRoom { RoomId = "!c:hs" }.ToSpaceChildSummaryViewModel();
 
         Assert.Equal(("!c:hs", (string?)null, (string?)null, (int?)null, (string?)null, (string?)null),
             (vm.RoomId, vm.Name, vm.CanonicalAlias, vm.JoinedMembers, vm.JoinRule, vm.RoomType));
@@ -193,7 +193,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomMessage_MapsEveryProperty()
     {
-        var evt = new GatewayEvent
+        var evt = new Event
         {
             EventId = "$e", Sender = "@u:hs", OriginServerTs = 1432735824653, Type = "m.room.message", StateKey = "",
             Content = JsonDocument.Parse("""{"body":"hi","msgtype":"m.text"}""").RootElement,
@@ -209,8 +209,8 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomMessageContext_NewestFirst_ListsAfterReversedThenTheEventThenBefore()
     {
-        static GatewayEvent E(string id) => new() { EventId = id };
-        var context = new GatewayRoomMessageContextResponse
+        static Event E(string id) => new() { EventId = id };
+        var context = new RoomMessageContextResponse
         {
             EventsBefore = [E("$b1"), E("$b2")],
             Event = E("$e"),
@@ -218,7 +218,7 @@ public class MappingExtensionsTests
         };
 
         Assert.Equal(["$a2", "$a1", "$e", "$b1", "$b2"], context.NewestFirst().Select(e => e.EventId));
-        Assert.Empty(new GatewayRoomMessageContextResponse().NewestFirst());
+        Assert.Empty(new RoomMessageContextResponse().NewestFirst());
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public class MappingExtensionsTests
     public void EventContext_ListsBothSidesOldestFirst()
     {
         static JsonObject Event(string id) => new() { ["event_id"] = id };
-        var context = new GatewayEventContextResponse
+        var context = new EventContextResponse
         {
             EventsBefore = [Event("$b3"), Event("$b2"), Event("$b1")],
             Event = Event("$e"),
@@ -274,7 +274,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventContext_Empty_MapsToEmptyLists()
     {
-        var vm = new GatewayEventContextResponse().ToContextViewModel();
+        var vm = new EventContextResponse().ToContextViewModel();
 
         Assert.Equal((0, (EventContextItemViewModel?)null, 0), (vm.Before.Count, vm.Event, vm.After.Count));
     }
@@ -282,7 +282,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportDetails_MapsEveryProperty()
     {
-        var report = new GatewayEventReportDetailsResponse
+        var report = new EventReportDetailsResponse
         {
             Id = "42",
             ReceivedTs = 1570897107409L,
@@ -308,7 +308,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportDetails_NullFields_MapToEmptyDefaults()
     {
-        var report = new GatewayEventReportDetailsResponse { Id = "1", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
+        var report = new EventReportDetailsResponse { Id = "1", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
 
         var vm = report.ToDetailViewModel(string.Empty);
 
@@ -319,7 +319,7 @@ public class MappingExtensionsTests
     [Fact]
     public void EventReportFederationAndRegistrationTokenMappings_MapAllProperties()
     {
-        var report = new GatewayEventReportListResult.Report
+        var report = new EventReportListResult.Report
         {
             Id = "99",
             EventId = "$ev1",
@@ -337,7 +337,7 @@ public class MappingExtensionsTests
         Assert.Equal(string.Empty, reportVm.Reason);
         Assert.Equal(-100, reportVm.Score);
 
-        var dest = new GatewayDestinationListResult.FederationDestination
+        var dest = new DestinationListResult.FederationDestination
         {
             Destination = "matrix.org",
             RetryLastTs = 1000L,
@@ -351,7 +351,7 @@ public class MappingExtensionsTests
         Assert.Equal(60000L, destVm.RetryInterval);
         Assert.Equal(42L, destVm.LastSuccessfulStreamOrdering);
 
-        var regToken = new GatewayRegistrationTokenListResult.RegistrationToken
+        var regToken = new RegistrationTokenListResult.RegistrationToken
         {
             Token = "invite-2026",
             UsesAllowed = 5,
@@ -386,9 +386,9 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public async Task PublicRoomDirectory_RoomServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayMatrixPublicRoomDirectoryResult>(json)!;
+        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResult>(json)!;
         var gateway = Stub.Create<IMatrixGateway>(s =>
-            s.On(nameof(IMatrixGateway.GetPublicRoomsAsync), _ => Task.FromResult<GatewayMatrixPublicRoomDirectoryResult?>(dto)));
+            s.On(nameof(IMatrixGateway.GetPublicRoomsAsync), _ => Task.FromResult<MatrixPublicRoomDirectoryResult?>(dto)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
         using var cache = new MemoryCache(new MemoryCacheOptions());
@@ -404,12 +404,12 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public void PublicRoomDirectoryMapping_MapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayMatrixPublicRoomDirectoryResult>(json)!;
+        var dto = JsonSerializer.Deserialize<MatrixPublicRoomDirectoryResult>(json)!;
 
         AssertMapsPublicRoomDirectory(dto, dto.ToViewModel());
     }
 
-    private static void AssertMapsPublicRoomDirectory(GatewayMatrixPublicRoomDirectoryResult dto, PublicRoomDirectoryViewModel vm)
+    private static void AssertMapsPublicRoomDirectory(MatrixPublicRoomDirectoryResult dto, PublicRoomDirectoryViewModel vm)
     {
         Assert.Equal((dto.NextBatch, dto.PrevBatch, dto.TotalRoomCountEstimate), (vm.NextBatch, vm.PrevBatch, vm.TotalRoomCountEstimate));
         Assert.Equal(
@@ -447,7 +447,7 @@ public class MappingExtensionsTests
     [InlineData("null")]
     public async Task UserMediaPage_UserServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayUserMediaResult>(json);
+        var dto = JsonSerializer.Deserialize<UserMediaResult>(json);
 
         var result = await CreateUserService(nameof(IMatrixGateway.GetUserMediaAsync), dto).GetUserMediaPageAsync("@alice:example.com", 3, 10);
 
@@ -462,7 +462,7 @@ public class MappingExtensionsTests
     [InlineData("null")]
     public async Task TopMediaUsers_UserServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayUserMediaStatisticsResponse>(json);
+        var dto = JsonSerializer.Deserialize<UserMediaStatisticsResponse>(json);
 
         var result = await CreateUserService(nameof(IMatrixGateway.GetUserMediaStatisticsAsync), dto).GetTopMediaUsersAsync();
 
@@ -476,7 +476,7 @@ public class MappingExtensionsTests
     [InlineData("null")]
     public async Task UserMemberships_UserServiceMapsAllEntries(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayUserMembershipsResponse>(json);
+        var dto = JsonSerializer.Deserialize<UserMembershipsResponse>(json);
 
         var result = await CreateUserService(nameof(IMatrixGateway.GetUserMembershipsAsync), dto).GetUserMembershipsAsync("@alice:example.com");
 
@@ -487,7 +487,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMediaItemMapping_MapsAllProperties()
     {
-        var dto = JsonSerializer.Deserialize<GatewayUserMediaResult>(UserMediaJson)!;
+        var dto = JsonSerializer.Deserialize<UserMediaResult>(UserMediaJson)!;
 
         AssertMapsUserMedia(dto.Media, dto.Media.Select(m => m.ToViewModel()));
     }
@@ -495,7 +495,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserMediaStatisticMapping_MapsAllProperties()
     {
-        var dto = JsonSerializer.Deserialize<GatewayUserMediaStatisticsResponse>(UserMediaStatisticsJson)!;
+        var dto = JsonSerializer.Deserialize<UserMediaStatisticsResponse>(UserMediaStatisticsJson)!;
 
         AssertMapsMediaStatistics(dto.Users, dto.Users.Select(u => u.ToViewModel()));
     }
@@ -505,7 +505,7 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public void UserMembershipsMapping_MapsAllEntries(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayUserMembershipsResponse>(json)!;
+        var dto = JsonSerializer.Deserialize<UserMembershipsResponse>(json)!;
 
         AssertMapsMemberships(dto.Memberships, dto.ToViewModels());
     }
@@ -518,12 +518,12 @@ public class MappingExtensionsTests
         return new UserService(session, NullLogger<UserService>.Instance, localizer);
     }
 
-    private static void AssertMapsUserMedia(IEnumerable<GatewayUserMediaResult.MediaInfo> dto, IEnumerable<UserMediaItemViewModel> vm) =>
+    private static void AssertMapsUserMedia(IEnumerable<UserMediaResult.MediaInfo> dto, IEnumerable<UserMediaItemViewModel> vm) =>
         Assert.Equal(
             dto.Select(m => (m.MediaId, m.UploadName, m.MediaType, m.MediaLength, m.CreatedTimestamp, m.QuarantinedBy, m.SafeFromQuarantine)),
             vm.Select(m => (m.MediaId, m.UploadName, m.MediaType, m.MediaLength, m.CreatedTimestamp, m.QuarantinedBy, m.SafeFromQuarantine)));
 
-    private static void AssertMapsMediaStatistics(IEnumerable<GatewayUserMediaStatisticsResponse.UserMediaStatistic> dto, IEnumerable<UserMediaStatisticsViewModel> vm) =>
+    private static void AssertMapsMediaStatistics(IEnumerable<UserMediaStatisticsResponse.UserMediaStatistic> dto, IEnumerable<UserMediaStatisticsViewModel> vm) =>
         Assert.Equal(dto.Select(u => (u.UserId, u.DisplayName, u.MediaCount, u.MediaLength)), vm.Select(u => (u.UserId, u.DisplayName, u.MediaCount, u.TotalSize)));
 
     private static void AssertMapsMemberships(Dictionary<string, string> dto, IEnumerable<UserMembershipViewModel> vm) =>
@@ -545,9 +545,9 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public async Task BackgroundUpdatesStatus_ServiceMapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayBackgroundUpdatesStatusResponse>(json)!;
+        var dto = JsonSerializer.Deserialize<BackgroundUpdatesStatusResponse>(json)!;
         var gateway = Stub.Create<IMatrixGateway>(s => s.On(nameof(IMatrixGateway.GetBackgroundUpdatesStatusAsync),
-            _ => Task.FromResult<GatewayBackgroundUpdatesStatusResponse?>(dto)));
+            _ => Task.FromResult<BackgroundUpdatesStatusResponse?>(dto)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
 
@@ -562,12 +562,12 @@ public class MappingExtensionsTests
     [InlineData("{}")]
     public void BackgroundUpdatesStatusMapping_MapsAllProperties(string json)
     {
-        var dto = JsonSerializer.Deserialize<GatewayBackgroundUpdatesStatusResponse>(json)!;
+        var dto = JsonSerializer.Deserialize<BackgroundUpdatesStatusResponse>(json)!;
 
         AssertMapsBackgroundUpdatesStatus(dto, dto.ToViewModel());
     }
 
-    private static void AssertMapsBackgroundUpdatesStatus(GatewayBackgroundUpdatesStatusResponse dto, BackgroundUpdatesStatusViewModel vm)
+    private static void AssertMapsBackgroundUpdatesStatus(BackgroundUpdatesStatusResponse dto, BackgroundUpdatesStatusViewModel vm)
     {
         Assert.Equal(dto.Enabled, vm.Enabled);
         Assert.Equal(
@@ -587,7 +587,7 @@ public class MappingExtensionsTests
     [InlineData(null, RoomDeletionState.Unknown, false)]
     public void RoomDeletionStatusMapping_MapsAllProperties(string? status, RoomDeletionState state, bool running)
     {
-        var dto = new GatewayRoomDeleteStatusResponse { DeleteId = "delete-1", RoomId = "!room:example.com", Status = status!, Error = "boom" };
+        var dto = new RoomDeleteStatusResponse { DeleteId = "delete-1", RoomId = "!room:example.com", Status = status!, Error = "boom" };
 
         var vm = dto.ToViewModel();
 
@@ -597,7 +597,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomDeletionStatusMapping_MissingFields_BecomeEmpty()
     {
-        var vm = JsonSerializer.Deserialize<GatewayRoomDeleteStatusResponse>("{}")!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<RoomDeleteStatusResponse>("{}")!.ToViewModel();
 
         Assert.Equal((string.Empty, string.Empty, RoomDeletionState.Unknown), (vm.DeleteId, vm.RoomId, vm.State));
     }
@@ -614,7 +614,7 @@ public class MappingExtensionsTests
     [InlineData(null, UserRedactionState.Unknown, false)]
     public void UserRedactionStatusMapping_MapsAllProperties(string? status, UserRedactionState state, bool running)
     {
-        var dto = new GatewayUserRedactStatusResponse
+        var dto = new UserRedactStatusResponse
         {
             Status = status!,
             FailedRedactions = new Dictionary<string, string> { ["$event1"] = "Not allowed", ["$event2"] = "Timeout" },
@@ -629,7 +629,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserRedactionStatusMapping_MissingFields_BecomeDefaults()
     {
-        var vm = JsonSerializer.Deserialize<GatewayUserRedactStatusResponse>("{}")!.ToViewModel("redact-1");
+        var vm = JsonSerializer.Deserialize<UserRedactStatusResponse>("{}")!.ToViewModel("redact-1");
 
         Assert.Equal(("redact-1", UserRedactionState.Unknown, 0), (vm.RedactId, vm.State, vm.FailedRedactionCount));
     }
@@ -637,7 +637,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserRedactionStatusMapping_EmptyFailures_CountZero()
     {
-        var vm = new GatewayUserRedactStatusResponse { Status = "complete", FailedRedactions = [] }.ToViewModel("redact-1");
+        var vm = new UserRedactStatusResponse { Status = "complete", FailedRedactions = [] }.ToViewModel("redact-1");
 
         Assert.Equal((UserRedactionState.Complete, 0), (vm.State, vm.FailedRedactionCount));
     }
@@ -648,7 +648,7 @@ public class MappingExtensionsTests
     [InlineData(false, "@admin:example.com")]
     public void RoomBlockStatusMapping_MapsAllProperties(bool block, string userId)
     {
-        var vm = new GatewayRoomBlockStatusResponse { Block = block, UserId = userId }.ToViewModel();
+        var vm = new RoomBlockStatusResponse { Block = block, UserId = userId }.ToViewModel();
 
         Assert.Equal((block, userId), (vm.IsBlocked, vm.BlockedBy));
     }
@@ -656,7 +656,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomBlockStatusMapping_MissingFields_BecomeEmpty()
     {
-        var vm = JsonSerializer.Deserialize<GatewayRoomBlockStatusResponse>("{}")!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<RoomBlockStatusResponse>("{}")!.ToViewModel();
 
         Assert.Equal((false, string.Empty), (vm.IsBlocked, vm.BlockedBy));
     }
@@ -666,7 +666,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDeviceToViewModel_CopiesEveryField()
     {
-        var dto = new GatewayUserDeviceListResult.Device
+        var dto = new UserDeviceListResult.Device
         {
             DeviceId = "QBUAZIFURK",
             DisplayName = "android",
@@ -696,7 +696,7 @@ public class MappingExtensionsTests
     [InlineData("""{"device_id":"NEW","display_name":null,"last_seen_ip":null,"last_seen_user_agent":null,"last_seen_ts":0,"dehydrated":null}""")]
     public void UserDeviceToViewModel_MissingFields_AreNullOrFalse(string json)
     {
-        var vm = JsonSerializer.Deserialize<GatewayUserDeviceListResult.Device>(json)!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<UserDeviceListResult.Device>(json)!.ToViewModel();
 
         Assert.Equal(("NEW", (string?)null, (string?)null, (string?)null, (DateTimeOffset?)null, false),
             (vm.DeviceId, vm.DisplayName, vm.LastSeenIp, vm.LastSeenUserAgent, vm.LastSeen, vm.Dehydrated));
@@ -705,7 +705,7 @@ public class MappingExtensionsTests
     [Fact]
     public void UserDevicesToViewModels_KeepsTheOrder()
     {
-        var vms = new[] { new GatewayUserDeviceListResult.Device { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
+        var vms = new[] { new UserDeviceListResult.Device { DeviceId = "B" }, new() { DeviceId = "A" } }.ToViewModels();
 
         Assert.Equal(["B", "A"], vms.Select(v => v.DeviceId));
     }
@@ -713,7 +713,7 @@ public class MappingExtensionsTests
     [Fact]
     public void WhoisConnectionToViewModel_CopiesEveryField()
     {
-        var vm = new GatewayWhoisResponse.WhoisConnection { Ip = "192.0.2.1", LastSeen = 1417222374433, UserAgent = "Mozilla/5.0" }.ToViewModel();
+        var vm = new WhoisResponse.WhoisConnection { Ip = "192.0.2.1", LastSeen = 1417222374433, UserAgent = "Mozilla/5.0" }.ToViewModel();
 
         Assert.Equal(("192.0.2.1", "Mozilla/5.0", (DateTimeOffset?)DateTimeOffset.FromUnixTimeMilliseconds(1417222374433)),
             (vm.Ip, vm.UserAgent, vm.LastSeen));
@@ -722,7 +722,7 @@ public class MappingExtensionsTests
     [Fact]
     public void WhoisConnectionToViewModel_MissingFields_AreNull()
     {
-        var vm = JsonSerializer.Deserialize<GatewayWhoisResponse.WhoisConnection>("""{"last_seen":0}""")!.ToViewModel();
+        var vm = JsonSerializer.Deserialize<WhoisResponse.WhoisConnection>("""{"last_seen":0}""")!.ToViewModel();
 
         Assert.Equal(((string?)null, (string?)null, (DateTimeOffset?)null), (vm.Ip, vm.UserAgent, vm.LastSeen));
     }
@@ -731,7 +731,7 @@ public class MappingExtensionsTests
     [Fact]
     public void WhoisToConnectionViewModels_FlattensAndSortsNewestFirst()
     {
-        var whois = JsonSerializer.Deserialize<GatewayWhoisResponse>("""
+        var whois = JsonSerializer.Deserialize<WhoisResponse>("""
             {"user_id":"@alice:example.com","devices":{
               "":{"sessions":[{"connections":[{"ip":"192.0.2.1","last_seen":1000},{"ip":"192.0.2.2"}]},
                               {"connections":[{"ip":"192.0.2.3","last_seen":3000}]}]},
@@ -750,6 +750,6 @@ public class MappingExtensionsTests
     [InlineData("""{"devices":null}""")]
     public void WhoisToConnectionViewModels_NoConnections_IsEmpty(string json)
     {
-        Assert.Empty(JsonSerializer.Deserialize<GatewayWhoisResponse>(json)!.ToConnectionViewModels());
+        Assert.Empty(JsonSerializer.Deserialize<WhoisResponse>(json)!.ToConnectionViewModels());
     }
 }

@@ -59,12 +59,12 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
     /// Discovers (and briefly caches) the policy-validated endpoints for a homeserver.
     /// Failures and policy rejections are never cached.
     /// </summary>
-    private async Task<GatewayHomeserverEndpoints> GetEndpointsAsync(string homeserverUrl, CancellationToken cancellationToken)
+    private async Task<HomeserverEndpoints> GetEndpointsAsync(string homeserverUrl, CancellationToken cancellationToken)
     {
         ValidateHomeserverUrl(homeserverUrl);
 
         var cacheKey = $"matrix_discovery:{NormalizeHomeserverUrl(homeserverUrl)}";
-        if (cache.TryGetValue(cacheKey, out GatewayHomeserverEndpoints? cached) && cached is not null)
+        if (cache.TryGetValue(cacheKey, out HomeserverEndpoints? cached) && cached is not null)
         {
             return cached;
         }
@@ -79,7 +79,7 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
         await GetEndpointsAsync(homeserverUrl, cancellationToken);
     }
 
-    public async Task<GatewayAccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
+    public async Task<AccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
     {
         var endpoints = await GetEndpointsAsync(homeserverUrl, cancellationToken);
         return await discoveryClient.LoginAsync(endpoints.ClientUrl, username, password, cancellationToken);
@@ -209,7 +209,7 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
         string synapseVersion = GatewayConstants.UnknownVersion;
         try
         {
-            var versionInfo = await synapse.ClientHttpClient.GetFromJsonAsync<GatewayVersionResponse>(
+            var versionInfo = await synapse.ClientHttpClient.GetFromJsonAsync<VersionResponse>(
                 GatewayConstants.ServerVersionPath, cancellationToken: cancellationToken);
             if (versionInfo != null && !string.IsNullOrEmpty(versionInfo.ServerVersion))
             {
@@ -285,7 +285,7 @@ public class MatrixAuthGateway(IHomeserverDiscoveryClient discoveryClient, IMemo
 
                 try
                 {
-                    var versionInfo = await response.Content.ReadFromJsonAsync<GatewayVersionResponse>(cancellationToken: cancellationToken);
+                    var versionInfo = await response.Content.ReadFromJsonAsync<VersionResponse>(cancellationToken: cancellationToken);
                     if (versionInfo != null)
                     {
                         version = versionInfo.ServerVersion;

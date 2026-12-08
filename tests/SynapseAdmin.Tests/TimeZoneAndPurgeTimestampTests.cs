@@ -377,7 +377,7 @@ public class TimeZoneAndPurgeTimestampTests
 
             if (targetMethod?.Name == nameof(IMatrixGateway.PurgeRoomHistoryAsync))
             {
-                return Task.FromResult<GatewayPurgeHistoryResponse?>(new GatewayPurgeHistoryResponse { PurgeId = string.Empty });
+                return Task.FromResult<PurgeHistoryResponse?>(new PurgeHistoryResponse { PurgeId = string.Empty });
             }
 
             throw new NotSupportedException($"Unexpected gateway call: {targetMethod?.Name}");

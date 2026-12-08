@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// The gateway's own namespaces and type names (#643): every gateway type lives under <c>SynapseAdmin.Gateways</c>,
-/// every wire DTO's name starts with <c>Gateway</c>, and no public gateway type has the name of a public Matrix SDK type
+/// the wire DTOs carry no prefix, and no public gateway type has the name of a public Matrix SDK type
 /// (ARCHITECTURE.md ADR 0008).
 /// </summary>
 public class GatewayNamingTests
@@ -32,17 +32,20 @@ public class GatewayNamingTests
     }
 
     /// <summary>
-    /// Every public top-level type in the gateway's <c>Models.Requests</c> and <c>Models.Responses</c> namespaces starts
-    /// with <c>Gateway</c>, and no nested one starts with <c>Synapse</c>.
+    /// The DTOs carry no prefix: the namespace says whose they are. No public top-level type in the gateway's
+    /// <c>Models.Requests</c> and <c>Models.Responses</c> namespaces starts with <c>Gateway</c> or <c>Synapse</c>, and no
+    /// nested one repeats the name of the type it is nested in.
     /// </summary>
     [Fact]
-    public void EveryDto_IsNamedForTheGateway()
+    public void EveryDto_IsNamedWithoutAPrefix()
     {
         var misnamed = Gateway.GetExportedTypes()
             .Where(t => t.Namespace is { } ns
                 && (ns.EndsWith(".Models.Requests", StringComparison.Ordinal) || ns.EndsWith(".Models.Responses", StringComparison.Ordinal)))
-            .Where(t => t.IsNested ? t.Name.StartsWith("Synapse", StringComparison.Ordinal) : !t.Name.StartsWith("Gateway", StringComparison.Ordinal))
-            .Select(t => t.Name);
+            .Where(t => t.DeclaringType is { } outer
+                ? t.Name.StartsWith(outer.Name, StringComparison.Ordinal)
+                : t.Name.StartsWith("Gateway", StringComparison.Ordinal) || t.Name.StartsWith("Synapse", StringComparison.Ordinal))
+            .Select(t => t.FullName);
 
         Assert.Empty(misnamed);
     }
