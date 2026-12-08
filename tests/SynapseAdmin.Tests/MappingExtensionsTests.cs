@@ -193,7 +193,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomMessage_MapsEveryProperty()
     {
-        var evt = new Event
+        var evt = new RoomEvent
         {
             EventId = "$e", Sender = "@u:hs", OriginServerTs = 1432735824653, Type = "m.room.message", StateKey = "",
             Content = JsonDocument.Parse("""{"body":"hi","msgtype":"m.text"}""").RootElement,
@@ -209,7 +209,7 @@ public class MappingExtensionsTests
     [Fact]
     public void RoomMessageContext_NewestFirst_ListsAfterReversedThenTheEventThenBefore()
     {
-        static Event E(string id) => new() { EventId = id };
+        static RoomEvent E(string id) => new() { EventId = id };
         var context = new RoomMessageContextResponse
         {
             EventsBefore = [E("$b1"), E("$b2")],

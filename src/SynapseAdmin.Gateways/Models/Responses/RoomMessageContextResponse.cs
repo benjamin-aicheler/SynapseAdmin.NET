@@ -17,11 +17,11 @@ public class RoomMessageContextResponse
     public string? End { get; set; }
 
     [JsonPropertyName("events_before")]
-    public List<Event> EventsBefore { get; set; } = [];
+    public List<RoomEvent> EventsBefore { get; set; } = [];
 
     [JsonPropertyName("event")]
-    public Event? Event { get; set; }
+    public RoomEvent? Event { get; set; }
 
     [JsonPropertyName("events_after")]
-    public List<Event> EventsAfter { get; set; } = [];
+    public List<RoomEvent> EventsAfter { get; set; } = [];
 }

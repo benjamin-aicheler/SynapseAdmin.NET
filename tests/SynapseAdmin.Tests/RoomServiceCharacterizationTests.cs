@@ -886,7 +886,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     private static readonly DateTimeOffset JumpAt = DateTimeOffset.FromUnixTimeMilliseconds(1_700_000_000_000);
     private static readonly Dictionary<string, object?> JumpArguments = new() { ["Timestamp"] = 1_700_000_000_000L, ["RoomId"] = SanitizedRoomId };
 
-    private static Event Message(string id, string type = "m.room.message") =>
+    private static RoomEvent Message(string id, string type = "m.room.message") =>
         new() { EventId = id, Type = type, Sender = "@u:hs", OriginServerTs = 1, Content = JsonDocument.Parse("""{"body":"secret"}""").RootElement };
 
     private static RoomMessageContextResponse JumpContext(string? start = "older", string? end = "newer") => new()

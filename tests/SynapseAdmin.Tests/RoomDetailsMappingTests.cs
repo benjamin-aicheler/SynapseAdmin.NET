@@ -192,7 +192,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
         RawContent = content == null ? null : JsonNode.Parse(content)!.AsObject()
     };
 
-    private static Event Event(string eventId, JsonElement? content, string type = "m.room.message") => new()
+    private static RoomEvent Event(string eventId, JsonElement? content, string type = "m.room.message") => new()
     {
         EventId = eventId,
         Sender = Sender,

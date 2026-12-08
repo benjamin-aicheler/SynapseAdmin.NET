@@ -6,7 +6,7 @@ namespace SynapseAdmin.Gateways.Models.Responses;
 public class RoomMessagesResponse
 {
     [JsonPropertyName("chunk")]
-    public List<Event> Chunk { get; set; } = [];
+    public List<RoomEvent> Chunk { get; set; } = [];
 
     [JsonPropertyName("start")]
     public string? Start { get; set; }
@@ -15,10 +15,10 @@ public class RoomMessagesResponse
     public string? End { get; set; }
 
     [JsonPropertyName("state")]
-    public List<Event> State { get; set; } = [];
+    public List<RoomEvent> State { get; set; } = [];
 }
 
-public class Event
+public class RoomEvent
 {
     [JsonPropertyName("event_id")]
     public string EventId { get; set; } = string.Empty;

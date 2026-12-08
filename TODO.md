@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [14.4] Review of the phase 14 PR (`ai/feature/gateway-naming-no-prefix`) – owner
+- [ ] [14.5] Review of the phase 14 PR (`ai/feature/gateway-naming-no-prefix`) – owner
 
 ## ⏭️ Next Up
 
@@ -754,11 +754,12 @@ Branch `ai/feature/gateway-naming-docs`. Markdown only, so no build or test run 
 
 ### Phase 14: No prefix (`no-prefix`)
 
-Added after phase 13 (owner, 2026-12-08): a prefix that repeats the namespace isn't .NET's naming convention, so the DTOs lose `Gateway` again, and the nested types get the short names proposed before "mechanical only" was decided. Branch `ai/feature/gateway-naming-no-prefix`, three commits.
+Added after phase 13 (owner, 2026-12-08): a prefix that repeats the namespace isn't .NET's naming convention, so the DTOs lose `Gateway` again, and the nested types get the short names proposed before "mechanical only" was decided. Branch `ai/feature/gateway-naming-no-prefix`, four commits.
 
 - [x] [14.1] Nested DTOs shortened (`RoomListResult.Room`, `.User`, `.Report`, `.Device`, `RegistrationTokenListResult.RegistrationToken`, `DestinationListResult.FederationDestination`), the two SDK lookalikes renamed (`GatewayLoginResponse` → `GatewayAccessTokenResponse`, `GatewayMatrixEventResponse` → `GatewayStateEventResponse`)
 - [x] [14.2] `Gateway` dropped from the 66 top-level DTOs, 59 files `git mv`; `GatewayNamingTests.EveryDto_IsNamedWithoutAPrefix` replaces the prefix check; new `AppBoundaryTests.App_SharesNoTypeNameWithTheGateway`
 - [x] [14.3] AGENTS.md, ARCHITECTURE.md (ADR 0008 rewritten: no prefix, `Gateway…` rejected), CODEREVIEWTEMPLATE.md
+- [x] [14.4] `Event` (the messages API's event, formerly `SynapseAdminEvent`) → `RoomEvent`, too generic without a prefix (owner)
 
 ### Phase F: Finish (`final`)
 
@@ -794,7 +795,7 @@ Added after phase 13 (owner, 2026-12-08): a prefix that repeats the namespace is
 - [x] 2026-12-07 – [11] Login, discovery and Client-Server DTOs renamed by script; 26 files (5 renames), identical to the list; build 0 errors, tests 564 + 1,985 pass; merged (#669)
 - [x] 2026-12-07 – [12] Pending lists removed, `AppBoundaryTests` checks all of `SynapseAdmin.Gateways`; 2 files, +14 −34 (the dry run's +14 −31 left three blank lines where the lists were); build 0 errors, tests 564 + 1,985 pass; merged (#670)
 - [x] 2026-12-07 – [13.1–13.4] AGENTS.md, ARCHITECTURE.md (new ADR 0008), CODEREVIEWTEMPLATE.md; no old name or namespace left in the Markdown files outside `docs/archive/`, `reviews/`, PLAN.md, TODO.md and ADR 0008's examples; merged (#671)
-- [x] 2026-12-08 – [14.1–14.3] Prefix dropped, nested DTOs shortened, two lookalikes renamed; build 0 errors, tests 564 + 1,986 pass; both new guard checks fail on probe types
+- [x] 2026-12-08 – [14.1–14.4] Prefix dropped, `Event` → `RoomEvent`, nested DTOs shortened, two lookalikes renamed; build 0 errors, tests 564 + 1,986 pass; both new guard checks fail on probe types
 
 ## Definition of Done (applies to every task)
 

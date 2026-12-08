@@ -588,7 +588,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
         && via.GetArrayLength() > 0;
 
     /// <summary>The Messages tab lists room messages only, not state or other events.</summary>
-    private static bool IsRoomMessage(Event evt) => evt.Type == "m.room.message";
+    private static bool IsRoomMessage(RoomEvent evt) => evt.Type == "m.room.message";
 
     private string GetActivePurgeCacheKey(string roomId) =>
         $"active_purge:{HomeserverCacheScope}:{roomId}";

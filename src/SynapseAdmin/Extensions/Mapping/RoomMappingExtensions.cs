@@ -110,7 +110,7 @@ public static class RoomMappingExtensions
     /// A room event as a message row: <c>Content</c> is the raw JSON of <c>content</c>, and <c>Body</c> its <c>body</c>.
     /// A <c>body</c> that isn't a string throws, as <see cref="JsonElement.GetString"/> does.
     /// </summary>
-    public static RoomMessageItemViewModel ToMessageItemViewModel(this Event evt)
+    public static RoomMessageItemViewModel ToMessageItemViewModel(this RoomEvent evt)
     {
         string? content = null;
         string? body = null;
@@ -135,7 +135,7 @@ public static class RoomMappingExtensions
         };
     }
 
-    public static List<RoomMessageItemViewModel> ToMessageItemViewModels(this IEnumerable<Event> events)
+    public static List<RoomMessageItemViewModel> ToMessageItemViewModels(this IEnumerable<RoomEvent> events)
     {
         return events.Select(ToMessageItemViewModel).ToList();
     }
@@ -144,7 +144,7 @@ public static class RoomMappingExtensions
     /// A context's events newest first, as the Messages tab lists them: the events after (which the API returns oldest
     /// first) in reverse, the event itself, then the events before (which it returns newest first).
     /// </summary>
-    public static IEnumerable<Event> NewestFirst(this RoomMessageContextResponse context)
+    public static IEnumerable<RoomEvent> NewestFirst(this RoomMessageContextResponse context)
     {
         var events = context.EventsAfter.AsEnumerable().Reverse();
         if (context.Event != null) events = events.Append(context.Event);
