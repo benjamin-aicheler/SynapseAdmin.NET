@@ -19,7 +19,6 @@ using Microsoft.Extensions.Options;
 using SynapseAdmin.Controllers;
 using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Infrastructure.DataProtection;
-using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Infrastructure.Security;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Gateways.Interfaces;

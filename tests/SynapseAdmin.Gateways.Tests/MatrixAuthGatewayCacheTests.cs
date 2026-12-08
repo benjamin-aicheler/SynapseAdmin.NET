@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Caching.Memory;
 using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Gateways.Interfaces;
-using SynapseAdmin.Gateways.Models;
 using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
