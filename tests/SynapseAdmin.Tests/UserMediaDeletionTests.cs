@@ -36,7 +36,7 @@ public sealed class UserMediaDeletionTests
             calls++;
             return Task.FromResult<DeleteMediaResponse?>(new() { Total = count, DeletedMedia = Enumerable.Range(0, count).Select(i => $"m{i}").ToList() });
         });
-        stub.On(nameof(IMatrixGateway.GetUserMediaAsync), _ => Task.FromResult<UserMediaResult?>(new() { Total = remaining }));
+        stub.On(nameof(IMatrixGateway.GetUserMediaAsync), _ => Task.FromResult<UserMediaResponse?>(new() { Total = remaining }));
         return gateway;
     }
 

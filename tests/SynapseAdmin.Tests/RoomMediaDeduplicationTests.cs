@@ -27,7 +27,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
     private readonly Stub _gateway;
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly RoomService _service;
-    private RoomMediaListResult _roomMedia = new();
+    private RoomMediaListResponse _roomMedia = new();
     private Func<string, CancellationToken, Task<MediaMetadataResponse.MediaInfo?>> _metadata =
         (mxc, _) => Task.FromResult<MediaMetadataResponse.MediaInfo?>(new() { UploadName = "name:" + mxc });
 
@@ -37,9 +37,9 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
         _gateway
             .On("get_HomeserverUrl", _ => "https://example.com")
             .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ =>
-                Task.FromResult<RoomListResult.Room?>(new() { RoomId = RoomId }))
+                Task.FromResult<RoomListResponse.Room?>(new() { RoomId = RoomId }))
             .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ =>
-                Task.FromResult<RoomMediaListResult?>(_roomMedia))
+                Task.FromResult<RoomMediaListResponse?>(_roomMedia))
             .On(nameof(IMatrixGateway.GetMediaMetadataAsync), args =>
                 _metadata((string)args[0]!, (CancellationToken)args[^1]!));
 
@@ -55,7 +55,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
     [Fact]
     public async Task RoomDetails_ListsRepeatedMxcsOnce_PreservingOrderAndOrigin()
     {
-        _roomMedia = new RoomMediaListResult
+        _roomMedia = new RoomMediaListResponse
         {
             Local = [LocalA, LocalB, LocalA, LocalB, LocalA],
             Remote = [RemoteA, RemoteB, RemoteA, RemoteC, RemoteA]
@@ -75,7 +75,7 @@ public sealed class RoomMediaDeduplicationTests : IDisposable
     [Fact]
     public async Task RoomDetails_IgnoresEmptyEntries()
     {
-        _roomMedia = new RoomMediaListResult { Local = [LocalA, "", LocalA], Remote = [null!, RemoteA] };
+        _roomMedia = new RoomMediaListResponse { Local = [LocalA, "", LocalA], Remote = [null!, RemoteA] };
 
         var result = await _service.GetRoomDetailsAsync(RoomId);
 

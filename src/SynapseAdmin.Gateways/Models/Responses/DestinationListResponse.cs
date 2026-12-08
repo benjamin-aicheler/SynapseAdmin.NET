@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class DestinationListResult
+public class DestinationListResponse
 {
     [JsonPropertyName("total")]
     public int Total { get; set; }

@@ -76,7 +76,7 @@ internal class SynapseAdminGateway(
 
     // --- User Management ---
 
-    public override async Task<UserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public override async Task<UserListResponse?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         // locked defaults to false, which leaves locked users out of the rows and the total (#547). Without
         // deactivated, v3 includes deactivated users, so the list is every account.
@@ -92,7 +92,7 @@ internal class SynapseAdminGateway(
                 url += $"&name={searchTerm.UrlEncode()}";
             }
         }
-        return await GetWithCompatibilityOptionsAsync<UserListResult>(url, cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<UserListResponse>(url, cancellationToken);
     }
 
     /// <summary>
@@ -100,11 +100,11 @@ internal class SynapseAdminGateway(
     /// error propagates, including <c>M_UNRECOGNIZED</c> and a bare 404, which don't say whether the user exists:
     /// <c>UserService.CreateUserAsync</c> relies on this before it sends a <c>PUT</c> that would modify an account.
     /// </summary>
-    public override async Task<UserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<UserListResponse.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await Homeserver.ClientHttpClient.GetFromJsonAsync<UserListResult.User>($"/_synapse/admin/v2/users/{userId.UrlEncode()}", cancellationToken: cancellationToken);
+            return await Homeserver.ClientHttpClient.GetFromJsonAsync<UserListResponse.User>($"/_synapse/admin/v2/users/{userId.UrlEncode()}", cancellationToken: cancellationToken);
         }
         catch (LibMatrix.MatrixException ex) when (ex.ErrorCode == "M_NOT_FOUND")
         {
@@ -167,11 +167,11 @@ internal class SynapseAdminGateway(
         return await GetWithCompatibilityOptionsAsync<UserMediaStatisticsResponse>(url, cancellationToken);
     }
 
-    public override async Task<UserListResult.User?> UpdateUserAsync(string userId, UserUpsertRequest request, CancellationToken cancellationToken = default)
+    public override async Task<UserListResponse.User?> UpdateUserAsync(string userId, UserUpsertRequest request, CancellationToken cancellationToken = default)
     {
         using var resp = await Homeserver.ClientHttpClient.PutAsJsonAsync($"/_synapse/admin/v2/users/{userId.UrlEncode()}", request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<UserListResult.User>(cancellationToken: cancellationToken);
+        return await resp.Content.ReadFromJsonAsync<UserListResponse.User>(cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -221,10 +221,10 @@ internal class SynapseAdminGateway(
     internal static string BuildUserMediaUrl(string userId, int from, int limit, string orderBy, string dir) =>
         $"/_synapse/admin/v1/users/{userId.UrlEncode()}/media?from={from}&limit={limit}&order_by={orderBy.UrlEncode()}&dir={dir.UrlEncode()}";
 
-    public override async Task<UserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default)
+    public override async Task<UserMediaResponse?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default)
     {
         var url = BuildUserMediaUrl(userId, from, limit, orderBy, dir);
-        return await GetWithCompatibilityOptionsAsync<UserMediaResult>(url, cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<UserMediaResponse>(url, cancellationToken);
     }
 
     /// <summary>
@@ -270,9 +270,9 @@ internal class SynapseAdminGateway(
     internal static string BuildUserDeviceUrl(string userId, string deviceId) =>
         $"/_synapse/admin/v2/users/{userId.UrlEncode()}/devices/{Uri.EscapeDataString(deviceId)}";
 
-    public override async Task<UserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<UserDeviceListResponse?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<UserDeviceListResult>(BuildUserDevicesUrl(userId), cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<UserDeviceListResponse>(BuildUserDevicesUrl(userId), cancellationToken: cancellationToken);
     }
 
     /// <summary>Synapse and Tuwunel answer <c>{}</c>, which isn't read, and <c>404</c> for a device the user doesn't have.</summary>
@@ -321,38 +321,38 @@ internal class SynapseAdminGateway(
 
     // --- Room Management ---
 
-    public override async Task<RoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
+    public override async Task<RoomListResponse?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/rooms?from={offset}&limit={limit}&dir={direction.UrlEncode()}&order_by={orderBy.UrlEncode()}";
         if (!string.IsNullOrEmpty(searchTerm)) url += $"&search_term={searchTerm.UrlEncode()}";
         if (publicRooms.HasValue) url += $"&public_rooms={(publicRooms.Value ? "true" : "false")}";
         if (emptyRooms.HasValue) url += $"&empty_rooms={(emptyRooms.Value ? "true" : "false")}";
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomListResult>(url, cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomListResponse>(url, cancellationToken: cancellationToken);
     }
 
-    public override async Task<RoomListResult.Room?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default)
+    public override async Task<RoomListResponse.Room?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default)
     {
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomListResult.Room>($"/_synapse/admin/v1/rooms/{roomId.UrlEncode()}", cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomListResponse.Room>($"/_synapse/admin/v1/rooms/{roomId.UrlEncode()}", cancellationToken: cancellationToken);
     }
 
-    public override async Task<RoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default)
+    public override async Task<RoomMemberListResponse?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/rooms/{roomId.UrlEncode()}/members";
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomMemberListResult>(url, cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomMemberListResponse>(url, cancellationToken: cancellationToken);
     }
 
-    public override async Task<RoomStateResult?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default)
+    public override async Task<RoomStateResponse?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default)
     {
         var url = string.IsNullOrWhiteSpace(type)
             ? $"/_synapse/admin/v1/rooms/{roomId.UrlEncode()}/state"
             : $"/_synapse/admin/v1/rooms/{roomId.UrlEncode()}/state?type={type.UrlEncode()}";
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomStateResult>(url, cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomStateResponse>(url, cancellationToken: cancellationToken);
     }
 
-    public override async Task<RoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default)
+    public override async Task<RoomMediaListResponse?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/room/{roomId.UrlEncode()}/media";
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomMediaListResult>(url, cancellationToken: cancellationToken);
+        return await Homeserver.ClientHttpClient.GetFromJsonAsync<RoomMediaListResponse>(url, cancellationToken: cancellationToken);
     }
 
     public override async Task<RoomDeleteResponse?> DeleteRoomAsync(string roomId, RoomDeleteRequest request, CancellationToken cancellationToken = default)
@@ -462,11 +462,11 @@ internal class SynapseAdminGateway(
     /// <c>from</c> is the <c>next_token</c> of the previous page, passed back unchanged (#551). Synapse documents it
     /// as opaque, so the first request leaves it out instead of sending an offset of <c>0</c>.
     /// </summary>
-    public override async Task<DestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default)
+    public override async Task<DestinationListResponse?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default)
     {
         var fromQuery = from == null ? "" : $"from={from.UrlEncode()}&";
         var url = $"/_synapse/admin/v1/federation/destinations?{fromQuery}limit={limit}&dir={direction.UrlEncode()}";
-        return await GetWithCompatibilityOptionsAsync<DestinationListResult>(url, cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<DestinationListResponse>(url, cancellationToken);
     }
 
     public override async Task ResetFederationConnectionTimeoutAsync(string destination, CancellationToken cancellationToken = default)
@@ -481,13 +481,13 @@ internal class SynapseAdminGateway(
     /// Each set filter goes out under its documented name (#588). Synapse matches <c>room_id</c> and <c>user_id</c> as
     /// substrings and <c>event_sender_user_id</c> exactly, and counts <c>total</c> with the same filter.
     /// </summary>
-    public override async Task<EventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default)
+    public override async Task<EventReportListResponse?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default)
     {
         var url = $"/_synapse/admin/v1/event_reports?from={offset}&limit={limit}&dir={direction.UrlEncode()}";
         if (!string.IsNullOrEmpty(filter?.RoomId)) url += $"&room_id={filter.RoomId.UrlEncode()}";
         if (!string.IsNullOrEmpty(filter?.ReporterUserId)) url += $"&user_id={filter.ReporterUserId.UrlEncode()}";
         if (!string.IsNullOrEmpty(filter?.SenderUserId)) url += $"&event_sender_user_id={filter.SenderUserId.UrlEncode()}";
-        return await GetWithCompatibilityOptionsAsync<EventReportListResult>(url, cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<EventReportListResponse>(url, cancellationToken);
     }
 
     /// <summary>
@@ -606,19 +606,19 @@ internal class SynapseAdminGateway(
 
     // --- Registration Tokens ---
 
-    public override async Task<List<RegistrationTokenListResult.RegistrationToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default)
+    public override async Task<List<RegistrationTokenListResponse.RegistrationToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default)
     {
         var url = "/_synapse/admin/v1/registration_tokens";
-        var resp = await Homeserver.ClientHttpClient.GetFromJsonAsync<RegistrationTokenListResult>(url, cancellationToken: cancellationToken);
+        var resp = await Homeserver.ClientHttpClient.GetFromJsonAsync<RegistrationTokenListResponse>(url, cancellationToken: cancellationToken);
         return resp?.RegistrationTokens ?? [];
     }
 
-    public override async Task<RegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
+    public override async Task<RegistrationTokenListResponse.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
     {
         var url = "/_synapse/admin/v1/registration_tokens/new";
         using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, request, cancellationToken: cancellationToken);
         resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<RegistrationTokenListResult.RegistrationToken>(cancellationToken: cancellationToken);
+        return await resp.Content.ReadFromJsonAsync<RegistrationTokenListResponse.RegistrationToken>(cancellationToken: cancellationToken);
     }
 
     public override async Task UpdateRegistrationTokenAsync(string token, RegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default)

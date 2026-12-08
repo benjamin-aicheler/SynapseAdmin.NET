@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class UserListResult
+public class UserListResponse
 {
     [JsonPropertyName("offset")]
     public int Offset { get; set; }

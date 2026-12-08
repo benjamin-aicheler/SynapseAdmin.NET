@@ -5,7 +5,7 @@ namespace SynapseAdmin.Extensions.Mapping;
 
 public static class EventReportMappingExtensions
 {
-    public static EventReportListViewModel ToViewModel(this EventReportListResult.Report report)
+    public static EventReportListViewModel ToViewModel(this EventReportListResponse.Report report)
     {
         return new EventReportListViewModel
         {
@@ -40,7 +40,7 @@ public static class EventReportMappingExtensions
         };
     }
 
-    public static List<EventReportListViewModel> ToViewModels(this IEnumerable<EventReportListResult.Report> reports)
+    public static List<EventReportListViewModel> ToViewModels(this IEnumerable<EventReportListResponse.Report> reports)
     {
         return reports.Select(ToViewModel).ToList();
     }

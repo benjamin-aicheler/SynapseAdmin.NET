@@ -188,24 +188,24 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     // --- Abstract Admin Methods (Must be implemented by server-specific gateways) ---
 
     // User Management
-    public abstract Task<UserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default);
-    public abstract Task<UserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
+    public abstract Task<UserListResponse?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default);
+    public abstract Task<UserListResponse.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default);
     public abstract Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task<AccessTokenResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
     public abstract Task<SendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
     public abstract Task<UserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
-    public abstract Task<UserListResult.User?> UpdateUserAsync(string userId, UserUpsertRequest request, CancellationToken cancellationToken = default);
+    public abstract Task<UserListResponse.User?> UpdateUserAsync(string userId, UserUpsertRequest request, CancellationToken cancellationToken = default);
     public abstract Task SetUserSuspendedAsync(string userId, bool suspend, CancellationToken cancellationToken = default);
     public abstract Task SetUserShadowBannedAsync(string userId, bool shadowBanned, CancellationToken cancellationToken = default);
     public abstract Task ResetPasswordAsync(string userId, ResetPasswordRequest request, CancellationToken cancellationToken = default);
     public abstract Task<UserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default);
-    public abstract Task<UserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default);
+    public abstract Task<UserMediaResponse?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default);
     public abstract Task<DeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default);
     public abstract Task<ExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task SetUserExperimentalFeaturesAsync(string userId, ExperimentalFeaturesRequest request, CancellationToken cancellationToken = default);
     public abstract Task<AccountValidityResponse?> RenewAccountValidityAsync(AccountValidityRequest request, CancellationToken cancellationToken = default);
-    public abstract Task<UserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default);
+    public abstract Task<UserDeviceListResponse?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default);
     public abstract Task RenameUserDeviceAsync(string userId, string deviceId, DeviceUpdateRequest request, CancellationToken cancellationToken = default);
     public abstract Task DeleteUserDevicesAsync(string userId, DeleteDevicesRequest request, CancellationToken cancellationToken = default);
     public abstract Task<WhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default);
@@ -213,11 +213,11 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<UserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default);
 
     // Room Management
-    public abstract Task<RoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default);
-    public abstract Task<RoomListResult.Room?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default);
-    public abstract Task<RoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default);
-    public abstract Task<RoomStateResult?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default);
-    public abstract Task<RoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default);
+    public abstract Task<RoomListResponse?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default);
+    public abstract Task<RoomListResponse.Room?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default);
+    public abstract Task<RoomMemberListResponse?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default);
+    public abstract Task<RoomStateResponse?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default);
+    public abstract Task<RoomMediaListResponse?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default);
     public abstract Task<RoomDeleteResponse?> DeleteRoomAsync(string roomId, RoomDeleteRequest request, CancellationToken cancellationToken = default);
     public abstract Task<RoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default);
     public abstract Task<RoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default);
@@ -232,11 +232,11 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<PurgeHistoryStatusResponse?> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken cancellationToken = default);
 
     // Federation
-    public abstract Task<DestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default);
+    public abstract Task<DestinationListResponse?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default);
     public abstract Task ResetFederationConnectionTimeoutAsync(string destination, CancellationToken cancellationToken = default);
 
     // Event Reports
-    public abstract Task<EventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default);
+    public abstract Task<EventReportListResponse?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default);
     public abstract Task<EventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default);
     public abstract Task DeleteEventReportAsync(string reportId, CancellationToken cancellationToken = default);
 
@@ -248,8 +248,8 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     public abstract Task<TimestampToEventResponse?> GetEventForTimestampAsync(string roomId, long ts, string dir, CancellationToken cancellationToken = default);
 
     // Registration Tokens
-    public abstract Task<List<RegistrationTokenListResult.RegistrationToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default);
-    public abstract Task<RegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default);
+    public abstract Task<List<RegistrationTokenListResponse.RegistrationToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default);
+    public abstract Task<RegistrationTokenListResponse.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default);
     public abstract Task UpdateRegistrationTokenAsync(string token, RegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default);
     public abstract Task DeleteRegistrationTokenAsync(string token, CancellationToken cancellationToken = default);
 
@@ -309,7 +309,7 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
     /// search term as a filter. The token is opaque and can contain '+' and '/' (Synapse's is standard base64), so it is
     /// always encoded.
     /// </summary>
-    public virtual async Task<MatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public virtual async Task<MatrixPublicRoomDirectoryResponse?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         const string url = "/_matrix/client/v3/publicRooms";
         PublicRoomDirectoryResult result;
@@ -332,12 +332,12 @@ internal abstract class MatrixGatewayBase(AuthenticatedHomeserverGeneric homeser
             result = await resp.Content.ReadFromJsonAsync<PublicRoomDirectoryResult>(cancellationToken) ?? throw new InvalidOperationException();
         }
 
-        return new MatrixPublicRoomDirectoryResult
+        return new MatrixPublicRoomDirectoryResponse
         {
             NextBatch = result.NextBatch,
             PrevBatch = result.PrevBatch,
             TotalRoomCountEstimate = result.TotalRoomCountEstimate,
-            Chunk = result.Chunk.Select(c => new MatrixPublicRoomDirectoryResult.PublicRoomListItem
+            Chunk = result.Chunk.Select(c => new MatrixPublicRoomDirectoryResponse.PublicRoomListItem
             {
                 AvatarUrl = c.AvatarUrl,
                 CanonicalAlias = c.CanonicalAlias,

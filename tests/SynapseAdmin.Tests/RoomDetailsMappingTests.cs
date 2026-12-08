@@ -28,16 +28,16 @@ public sealed class RoomDetailsMappingTests : IDisposable
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly RoomService _rooms;
     private RoomMessagesResponse _messages = new();
-    private RoomListResult.Room _room = new() { RoomId = RoomId };
-    private RoomMemberListResult? _members;
-    private RoomStateResult? _state;
+    private RoomListResponse.Room _room = new() { RoomId = RoomId };
+    private RoomMemberListResponse? _members;
+    private RoomStateResponse? _state;
 
     public RoomDetailsMappingTests()
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_HomeserverUrl", _ => "https://example.com")
             .On(nameof(IMatrixGateway.GetRoomMessagesAsync), _ => Task.FromResult<RoomMessagesResponse?>(_messages))
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<RoomListResult.Room?>(_room))
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<RoomListResponse.Room?>(_room))
             .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult(_members))
             .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult(_state)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));

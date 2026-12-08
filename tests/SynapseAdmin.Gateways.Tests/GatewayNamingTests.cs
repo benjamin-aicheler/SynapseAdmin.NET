@@ -7,7 +7,7 @@ namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// The gateway's own namespaces and type names (#643): every gateway type lives under <c>SynapseAdmin.Gateways</c>,
-/// the wire DTOs carry no prefix, and no public gateway type has the name of a public Matrix SDK type
+/// the wire DTOs carry no prefix and no <c>Result</c> suffix, and no public gateway type has the name of a public Matrix SDK type
 /// (ARCHITECTURE.md ADR 0008).
 /// </summary>
 public class GatewayNamingTests
@@ -45,6 +45,23 @@ public class GatewayNamingTests
             .Where(t => t.DeclaringType is { } outer
                 ? t.Name.StartsWith(outer.Name, StringComparison.Ordinal)
                 : t.Name.StartsWith("Gateway", StringComparison.Ordinal) || t.Name.StartsWith("Synapse", StringComparison.Ordinal))
+            .Select(t => t.FullName);
+
+        Assert.Empty(misnamed);
+    }
+
+    /// <summary>
+    /// A response body is named <c>…Response</c>, never <c>…Result</c>: in the app, a result is an operation's outcome
+    /// (<c>OperationResult</c>), and the <c>…Result</c> names came from <c>LibMatrix</c>. No type in the gateway's
+    /// <c>Models.Requests</c> and <c>Models.Responses</c> namespaces ends with <c>Result</c>.
+    /// </summary>
+    [Fact]
+    public void NoDto_IsNamedResult()
+    {
+        var misnamed = Gateway.GetExportedTypes()
+            .Where(t => t.Namespace is { } ns
+                && (ns.EndsWith(".Models.Requests", StringComparison.Ordinal) || ns.EndsWith(".Models.Responses", StringComparison.Ordinal)))
+            .Where(t => t.Name.EndsWith("Result", StringComparison.Ordinal))
             .Select(t => t.FullName);
 
         Assert.Empty(misnamed);

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SynapseAdmin.Gateways.Models.Responses;
 
-public class UserMediaResult
+public class UserMediaResponse
 {
     [JsonPropertyName("total")]
     public int Total { get; set; }

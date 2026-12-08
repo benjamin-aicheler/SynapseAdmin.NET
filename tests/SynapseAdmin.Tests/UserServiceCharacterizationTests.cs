@@ -18,7 +18,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using User = SynapseAdmin.Gateways.Models.Responses.UserListResult.User;
+using User = SynapseAdmin.Gateways.Models.Responses.UserListResponse.User;
 
 namespace SynapseAdmin.Tests;
 

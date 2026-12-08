@@ -111,7 +111,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
                 return OperationResult<RoomDetailViewModel>.Ok(vm);
             });
 
-    private static void ApplyTombstone(RoomDetailViewModel vm, RoomStateResult? stateEvents)
+    private static void ApplyTombstone(RoomDetailViewModel vm, RoomStateResponse? stateEvents)
     {
         if (!vm.IsTombstoned || string.IsNullOrEmpty(vm.ReplacementRoom))
         {
@@ -128,7 +128,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
         }
     }
 
-    private static List<RoomMemberViewModel> MapMembers(RoomMemberListResult? members, RoomStateResult? stateEvents)
+    private static List<RoomMemberViewModel> MapMembers(RoomMemberListResponse? members, RoomStateResponse? stateEvents)
     {
         var memberStateEvents = stateEvents?.Events
             .Where(e => e.Type == "m.room.member" && !string.IsNullOrEmpty(e.StateKey))
@@ -159,7 +159,7 @@ public class RoomService(IMatrixSessionService sessionService, ILogger<RoomServi
         }).ToList() ?? [];
     }
 
-    private static List<RoomStateEventViewModel> MapStateEvents(RoomStateResult? stateEvents) =>
+    private static List<RoomStateEventViewModel> MapStateEvents(RoomStateResponse? stateEvents) =>
         stateEvents?.Events.Select(e => new RoomStateEventViewModel
         {
             Type = e.Type,

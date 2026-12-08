@@ -381,7 +381,7 @@ public class UserService(IMatrixSessionService sessionService, ILogger<UserServi
     /// </summary>
     private async Task<OperationResult> EditExistingUserAsync(IMatrixGateway gateway, string userId, UserUpsertRequest request,
         string failureKey, CancellationToken token, Func<OperationResult> onSuccess,
-        Func<UserListResult.User, OperationResult?>? refuse = null)
+        Func<UserListResponse.User, OperationResult?>? refuse = null)
     {
         var current = await gateway.GetUserDetailsAsync(userId, token);
         if (current == null)
