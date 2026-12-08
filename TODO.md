@@ -20,7 +20,7 @@ Every phase is one branch `ai/feature/gateway-naming-<phase>` from `feature/gate
 
 ## 🔄 In Progress
 
-- [ ] [15.3] Review of the phase 15 PR (`ai/feature/gateway-naming-response-suffix`) – owner
+- [ ] [16.2] Review of the phase 16 PR (`ai/feature/gateway-naming-ci`) – owner
 
 ## ⏭️ Next Up
 
@@ -768,9 +768,15 @@ Added after phase 14 (owner, 2026-12-08): `…Result` and `…Response` marked n
 - [x] [15.1] The 11 `…Result` DTOs renamed to `…Response` (`RoomListResult` → `RoomListResponse`, `UserMediaResult` → `UserMediaResponse`, `MatrixPublicRoomDirectoryResult` → `MatrixPublicRoomDirectoryResponse`, …), 11 files `git mv`; new `GatewayNamingTests.NoDto_IsNamedResult`
 - [x] [15.2] AGENTS.md (DTO naming rule), ARCHITECTURE.md (ADR 0008)
 
+### Phase 16: CI trigger after all (`ci`)
+
+Phase 1 was skipped; the owner wants CI on the integration branch before the final review after all (2026-12-08). Branch `ai/feature/gateway-naming-ci`, one commit.
+
+- [x] [16.1] `feature/gateway-naming` added to the `pull_request` branches of `.github/workflows/dotnet.yml` and `docker-image.yml` (CodeQL stays on `main`, as AGENTS.md's Integration Branches rule says); pull requests build the Docker image but don't push or sign it
+
 ### Phase F: Finish (`final`)
 
-- [ ] [F.1] Branch `ai/feature/gateway-naming-final`: PLAN.md and TODO.md reset to their templates from `main`; one commit, PR, review
+- [ ] [F.1] Branch `ai/feature/gateway-naming-final`: the CI triggers of phase 16 removed again, PLAN.md and TODO.md reset to their templates from `main`, ADR 0008 dated with the final merge; one commit, PR, review
 - [ ] [F.2] Smoke test of `feature/gateway-naming` against a homeserver (login, user list, room details, media preview)
 - [ ] [F.3] PR `feature/gateway-naming` → `main` (`Resolves #643`), merged with a merge commit, no squash; delete the integration branch and the phase branches
 
@@ -805,6 +811,8 @@ Added after phase 14 (owner, 2026-12-08): `…Result` and `…Response` marked n
 - [x] 2026-12-08 – [14.1–14.4] Prefix dropped, `Event` → `RoomEvent`, nested DTOs shortened, two lookalikes renamed; build 0 errors, tests 564 + 1,986 pass; both new guard checks fail on probe types
 - [x] 2026-12-08 – [14.5] Phase 14 reviewed and merged (#672)
 - [x] 2026-12-08 – [15.1–15.2] `…Result` → `…Response` for 11 DTOs; build 0 errors, tests 565 + 1,986 pass; the new guard fails on probe types
+- [x] 2026-12-08 – [15.3] Phase 15 reviewed and merged (#673)
+- [x] 2026-12-08 – [16.1] CI trigger for the integration branch
 
 ## Definition of Done (applies to every task)
 
