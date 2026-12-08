@@ -1,11 +1,11 @@
 using SynapseAdmin.Models.ViewModels;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 
 namespace SynapseAdmin.Extensions.Mapping;
 
 public static class BackgroundUpdatesMappingExtensions
 {
-    public static BackgroundUpdatesStatusViewModel ToViewModel(this SynapseAdminBackgroundUpdatesStatusResponse status)
+    public static BackgroundUpdatesStatusViewModel ToViewModel(this BackgroundUpdatesStatusResponse status)
     {
         return new BackgroundUpdatesStatusViewModel
         {

@@ -5,9 +5,9 @@ using Microsoft.JSInterop;
 using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.TestSupport;
@@ -377,7 +377,7 @@ public class TimeZoneAndPurgeTimestampTests
 
             if (targetMethod?.Name == nameof(IMatrixGateway.PurgeRoomHistoryAsync))
             {
-                return Task.FromResult<SynapseAdminPurgeHistoryResponse?>(new SynapseAdminPurgeHistoryResponse { PurgeId = string.Empty });
+                return Task.FromResult<PurgeHistoryResponse?>(new PurgeHistoryResponse { PurgeId = string.Empty });
             }
 
             throw new NotSupportedException($"Unexpected gateway call: {targetMethod?.Name}");

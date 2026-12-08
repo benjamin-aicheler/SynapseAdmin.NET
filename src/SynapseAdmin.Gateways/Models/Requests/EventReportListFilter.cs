@@ -1,4 +1,4 @@
-namespace SynapseAdmin.Models.Requests;
+namespace SynapseAdmin.Gateways.Models.Requests;
 
 /// <summary>
 /// The filters of <c>GET /_synapse/admin/v1/event_reports</c> (#588). A <c>null</c> or empty field is left out. Synapse

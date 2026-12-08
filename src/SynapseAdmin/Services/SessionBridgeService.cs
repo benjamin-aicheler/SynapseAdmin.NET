@@ -2,7 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Interfaces;
 
 namespace SynapseAdmin.Services;

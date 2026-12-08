@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Interfaces;
-using SynapseAdmin.Models;
-using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// The gateway's side of the destination policy (ADR 0007): <see cref="HomeserverDiscoveryClient"/> asks the policy it

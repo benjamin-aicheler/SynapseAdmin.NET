@@ -5,7 +5,7 @@ using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using Xunit;
 
@@ -21,8 +21,8 @@ public class ToolPageSnackbarTests : DetailPageTestBase
     private OperationResult _result = new();
     private OperationResult<PublicRoomDirectoryViewModel> _directory =
         OperationResult<PublicRoomDirectoryViewModel>.Ok(new PublicRoomDirectoryViewModel());
-    private OperationResult<SynapseAdminPurgeMediaCacheResponse> _purge = new();
-    private OperationResult<SynapseAdminDeleteMediaResponse> _delete = new();
+    private OperationResult<PurgeMediaCacheResponse> _purge = new();
+    private OperationResult<DeleteMediaResponse> _delete = new();
 
     public ToolPageSnackbarTests()
     {
@@ -99,8 +99,8 @@ public class ToolPageSnackbarTests : DetailPageTestBase
     public async Task MediaMaintenance_ReportsEveryResultExceptACancellation(string handler, string kind)
     {
         OperationResult result = handler == "ConfirmPurgeRemoteCache"
-            ? _purge = Make<OperationResult<SynapseAdminPurgeMediaCacheResponse>>(kind)
-            : _delete = Make<OperationResult<SynapseAdminDeleteMediaResponse>>(kind);
+            ? _purge = Make<OperationResult<PurgeMediaCacheResponse>>(kind)
+            : _delete = Make<OperationResult<DeleteMediaResponse>>(kind);
         var cut = Render<MediaMaintenance>();
 
         await ConfirmAsync(cut, handler);

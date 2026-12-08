@@ -17,15 +17,16 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using SynapseAdmin.Controllers;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Infrastructure.DataProtection;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Infrastructure.Security;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
@@ -842,14 +843,14 @@ public class SecurityInfrastructureTests
             }));
         }
 
-        public Task<OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
+        public Task<OperationResult<MediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> QuarantineMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> UnquarantineMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> DeleteMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> ProtectMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> UnprotectMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
-        public Task<OperationResult<SynapseAdminPurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) => throw new NotImplementedException();
-        public Task<OperationResult<SynapseAdminDeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) => throw new NotImplementedException();
+        public Task<OperationResult<PurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) => throw new NotImplementedException();
+        public Task<OperationResult<DeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) => throw new NotImplementedException();
     }
 
     private sealed class FakeRestorableSessionService : IMatrixSessionService
@@ -874,7 +875,7 @@ public class SecurityInfrastructureTests
             await Task.Delay(50, cancellationToken);
         }
 
-        public Task<LoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
+        public Task<AccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
             throw new HttpRequestException("Invalid username or password", null, HttpStatusCode.Forbidden);
 
         public Task<IMatrixGateway> GetAuthenticatedAsync(string homeserverUrl, string accessToken, CancellationToken cancellationToken = default) =>
@@ -890,7 +891,7 @@ public class SecurityInfrastructureTests
         public Task ResolveHomeserverAsync(string homeserverUrl, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public Task<LoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
+        public Task<AccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _calls);
             throw new HomeserverRateLimitedException("Rate-limited by the homeserver.");
@@ -931,7 +932,7 @@ public class SecurityInfrastructureTests
         public Task ResolveHomeserverAsync(string homeserverUrl, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public Task<LoginResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
+        public Task<AccessTokenResponse> LoginAsync(string homeserverUrl, string username, string password, CancellationToken cancellationToken = default) =>
             throw new NotImplementedException();
 
         public Task<IMatrixGateway> GetAuthenticatedAsync(string homeserverUrl, string accessToken, CancellationToken cancellationToken = default)

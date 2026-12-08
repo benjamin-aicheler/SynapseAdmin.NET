@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace SynapseAdmin.Models;
+namespace SynapseAdmin.Gateways.Models;
 
 /// <summary>
 /// Thrown by a gateway for an operation it can't carry out with Synapse's result on its homeserver (ADR 0006): the

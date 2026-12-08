@@ -1,12 +1,14 @@
 using Microsoft.Extensions.Logging;
 using MudBlazor;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -142,12 +144,12 @@ public sealed class BackgroundUpdatesServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Status_Success_MapsTheStatus_WithoutLogging()
     {
-        var status = new SynapseAdminBackgroundUpdatesStatusResponse
+        var status = new BackgroundUpdatesStatusResponse
         {
             Enabled = true,
             CurrentUpdates = new() { ["main"] = new() { Name = "populate_stats", TotalItemCount = 5 } },
         };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetBackgroundUpdatesStatusAsync", _ => Task.FromResult<SynapseAdminBackgroundUpdatesStatusResponse?>(status)));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetBackgroundUpdatesStatusAsync", _ => Task.FromResult<BackgroundUpdatesStatusResponse?>(status)));
 
         var result = await CreateService(gateway).GetStatusAsync(_cts.Token);
 
@@ -163,8 +165,8 @@ public sealed class BackgroundUpdatesServiceCharacterizationTests : IDisposable
     [InlineData(false, "BackgroundUpdatesStatus: Paused")]
     public async Task SetEnabled_Success_ReportsTheServersState_WithoutLogging(bool enabled, string message)
     {
-        var response = new SynapseAdminBackgroundUpdatesEnabledResponse { Enabled = enabled };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("SetBackgroundUpdatesEnabledAsync", _ => Task.FromResult<SynapseAdminBackgroundUpdatesEnabledResponse?>(response)));
+        var response = new BackgroundUpdatesEnabledResponse { Enabled = enabled };
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("SetBackgroundUpdatesEnabledAsync", _ => Task.FromResult<BackgroundUpdatesEnabledResponse?>(response)));
 
         var result = await CreateService(gateway).SetEnabledAsync(true, _cts.Token);
 

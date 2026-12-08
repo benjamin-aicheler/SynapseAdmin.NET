@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Interfaces;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// What the gateway assembly may and may not contain (ARCHITECTURE.md ADR 0007). The app's side of the boundary is in
@@ -45,12 +45,12 @@ public class GatewayAssemblyBoundaryTests
 
     /// <summary>The concrete gateways are reached through the gateway interfaces only, so none of them is public.</summary>
     [Theory]
-    [InlineData("SynapseAdmin.Infrastructure.Gateways.SynapseAdminGateway")]
-    [InlineData("SynapseAdmin.Infrastructure.Gateways.MatrixGatewayBase")]
-    [InlineData("SynapseAdmin.Infrastructure.Gateways.TuwunelAdminGateway")]
-    [InlineData("SynapseAdmin.Infrastructure.Gateways.GenericMatrixGateway")]
-    [InlineData("SynapseAdmin.Infrastructure.Gateways.ResponseOwningStream")]
-    [InlineData("SynapseAdmin.Infrastructure.Serialization.JsonStringConverter")]
+    [InlineData("SynapseAdmin.Gateways.Infrastructure.SynapseAdminGateway")]
+    [InlineData("SynapseAdmin.Gateways.Infrastructure.MatrixGatewayBase")]
+    [InlineData("SynapseAdmin.Gateways.Infrastructure.TuwunelAdminGateway")]
+    [InlineData("SynapseAdmin.Gateways.Infrastructure.GenericMatrixGateway")]
+    [InlineData("SynapseAdmin.Gateways.Infrastructure.ResponseOwningStream")]
+    [InlineData("SynapseAdmin.Gateways.Infrastructure.Serialization.JsonStringConverter")]
     public void ConcreteType_IsNotPublic(string typeName)
     {
         var type = Gateway.GetType(typeName, throwOnError: true)!;

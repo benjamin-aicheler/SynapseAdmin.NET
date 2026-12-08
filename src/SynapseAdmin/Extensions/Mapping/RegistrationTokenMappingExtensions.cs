@@ -1,11 +1,11 @@
 using SynapseAdmin.Models.ViewModels;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 
 namespace SynapseAdmin.Extensions.Mapping;
 
 public static class RegistrationTokenMappingExtensions
 {
-    public static RegistrationTokenViewModel ToViewModel(this SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken token)
+    public static RegistrationTokenViewModel ToViewModel(this RegistrationTokenListResponse.RegistrationToken token)
     {
         return new RegistrationTokenViewModel
         {
@@ -17,7 +17,7 @@ public static class RegistrationTokenMappingExtensions
         };
     }
 
-    public static List<RegistrationTokenViewModel> ToViewModels(this IEnumerable<SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken> tokens)
+    public static List<RegistrationTokenViewModel> ToViewModels(this IEnumerable<RegistrationTokenListResponse.RegistrationToken> tokens)
     {
         return tokens.Select(ToViewModel).ToList();
     }

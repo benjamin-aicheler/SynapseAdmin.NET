@@ -7,12 +7,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// Drives the real <see cref="MatrixAuthGateway"/> gateway creation (capability probes included) against a
@@ -312,7 +312,7 @@ public sealed class MatrixAuthGatewayProbeTests : IAsyncLifetime
         public Task<HomeserverEndpoints> DiscoverAsync(string homeserverUrl, CancellationToken cancellationToken = default) =>
             Task.FromResult(new HomeserverEndpoints(clientUrl, null, serverSoftwareName, null));
 
-        public Task<LoginResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default) =>
+        public Task<AccessTokenResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }
 

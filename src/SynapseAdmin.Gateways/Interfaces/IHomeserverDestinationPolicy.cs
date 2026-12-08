@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace SynapseAdmin.Interfaces;
+namespace SynapseAdmin.Gateways.Interfaces;
 
 /// <summary>
 /// Decides where the gateway may connect during discovery and login. The gateway has no policy of its own: the

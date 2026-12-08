@@ -1,10 +1,10 @@
 using System.Net;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using SynapseAdmin.Infrastructure.Gateways;
+using SynapseAdmin.Gateways.Infrastructure;
 using SynapseAdmin.Infrastructure.Security;
-using SynapseAdmin.Models;
-using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

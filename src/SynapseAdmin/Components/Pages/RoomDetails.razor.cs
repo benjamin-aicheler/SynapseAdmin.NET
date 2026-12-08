@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using SynapseAdmin.Components.Shared;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Infrastructure.Helpers;
 
 namespace SynapseAdmin.Components.Pages
@@ -629,7 +630,7 @@ namespace SynapseAdmin.Components.Pages
             _pollingCts = new CancellationTokenSource();
             var token = _pollingCts.Token;
             var purgeId = activePurgeId;
-            var poller = new StatusPoller<SynapseAdminPurgeHistoryStatusResponse>
+            var poller = new StatusPoller<PurgeHistoryStatusResponse>
             {
                 FetchAsync = t => RoomService.GetPurgeHistoryStatusAsync(purgeId, t),
                 InvokeAsync = InvokeAsync,

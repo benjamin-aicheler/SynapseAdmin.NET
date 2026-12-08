@@ -2,11 +2,12 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using MudBlazor;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Extensions.Mapping;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;
 
@@ -54,7 +55,7 @@ public class UserRedactionService(IMatrixSessionService sessionService, ILogger<
                     return OperationResult<string>.Failure(L["UserRedactionInvalidLimit"], Severity.Warning);
                 }
 
-                var gatewayRequest = new SynapseAdminUserRedactRequest
+                var gatewayRequest = new UserRedactRequest
                 {
                     Rooms = rooms,
                     Reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason,

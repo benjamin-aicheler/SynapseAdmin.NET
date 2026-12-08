@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Controllers;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -42,8 +42,8 @@ public class MediaControllerConditionalTests
                 Content = new TrackingStream([1, 2, 3, 4])
             });
 
-        public Func<OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>> MetadataResult { get; set; } =
-            () => OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>.Failure("no metadata");
+        public Func<OperationResult<MediaMetadataResponse.MediaInfo>> MetadataResult { get; set; } =
+            () => OperationResult<MediaMetadataResponse.MediaInfo>.Failure("no metadata");
 
         public List<TrackingStream> OpenedStreams { get; } = [];
         public int StreamFetchCount { get; private set; }
@@ -57,7 +57,7 @@ public class MediaControllerConditionalTests
             return Task.FromResult(result);
         }
 
-        public Task<OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default)
+        public Task<OperationResult<MediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default)
         {
             MetadataFetchCount++;
             return Task.FromResult(MetadataResult());
@@ -68,8 +68,8 @@ public class MediaControllerConditionalTests
         public Task<OperationResult> DeleteMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> ProtectMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> UnprotectMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
-        public Task<OperationResult<SynapseAdminPurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) => throw new NotImplementedException();
-        public Task<OperationResult<SynapseAdminDeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) => throw new NotImplementedException();
+        public Task<OperationResult<PurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) => throw new NotImplementedException();
+        public Task<OperationResult<DeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) => throw new NotImplementedException();
     }
 
     private sealed class ConfigurableSessionService : IMatrixSessionService
@@ -265,8 +265,8 @@ public class MediaControllerConditionalTests
     {
         if (mediaType != null)
         {
-            _media.MetadataResult = () => OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>.Ok(
-                new SynapseAdminMediaMetadataResponse.MediaInfo { MediaType = mediaType });
+            _media.MetadataResult = () => OperationResult<MediaMetadataResponse.MediaInfo>.Ok(
+                new MediaMetadataResponse.MediaInfo { MediaType = mediaType });
         }
 
         var controller = CreateController(null);

@@ -1,11 +1,12 @@
 using Microsoft.Extensions.Localization;
 using MudBlazor;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Extensions.Mapping;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;
 
@@ -53,7 +54,7 @@ public class UserDeviceService(IMatrixSessionService sessionService, ILogger<Use
                     return OperationResult.Failure(L["DeviceNameTooLong", MaxDeviceDisplayNameLength], Severity.Warning);
                 }
 
-                await gateway.RenameUserDeviceAsync(userId, deviceId, new SynapseAdminDeviceUpdateRequest { DisplayName = displayName }, token);
+                await gateway.RenameUserDeviceAsync(userId, deviceId, new DeviceUpdateRequest { DisplayName = displayName }, token);
                 logger.LogInformation("Successfully renamed device {DeviceId} of user {UserId}", deviceId.SanitizeForLogging(), userId.SanitizeForLogging());
                 return OperationResult.Ok(L["DeviceRenamedSuccessfully"]);
             });
@@ -75,7 +76,7 @@ public class UserDeviceService(IMatrixSessionService sessionService, ILogger<Use
                     return OperationResult.Failure(L["CannotDeleteOwnSessionDevice"], Severity.Warning);
                 }
 
-                await gateway.DeleteUserDevicesAsync(userId, new SynapseAdminDeleteDevicesRequest { Devices = deviceIds.ToList() }, token);
+                await gateway.DeleteUserDevicesAsync(userId, new DeleteDevicesRequest { Devices = deviceIds.ToList() }, token);
                 logger.LogInformation("Successfully deleted devices {DeviceIds} of user {UserId}", JoinForLogging(deviceIds), userId.SanitizeForLogging());
                 return OperationResult.Ok(L["DevicesDeletedSuccessfully", deviceIds.Count]);
             });

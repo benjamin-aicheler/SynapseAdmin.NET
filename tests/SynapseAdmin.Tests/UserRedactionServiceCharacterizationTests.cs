@@ -2,13 +2,15 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using MudBlazor;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -43,7 +45,7 @@ public sealed class UserRedactionServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(UserId, args[0]);
-                Assert.IsType<SynapseAdminUserRedactRequest>(args[1]);
+                Assert.IsType<UserRedactRequest>(args[1]);
                 Assert.Equal(ct, args[2]);
             },
             "ErrorRedactingUserEvents", "Error starting the redaction of events of user {UserId}",

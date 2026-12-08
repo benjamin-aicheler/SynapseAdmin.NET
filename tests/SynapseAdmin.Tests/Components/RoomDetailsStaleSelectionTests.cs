@@ -6,10 +6,10 @@ using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;
-using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests.Components;
@@ -264,11 +264,11 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
         Assert.True(await _statusChecked.WaitAsync(TimeSpan.FromSeconds(10)), "The page didn't check the purge's status.");
     private IReadOnlyList<object?[]> SnackbarCalls => SnackbarStub.CallsTo(nameof(ISnackbar.Add));
 
-    private static OperationResult<SynapseAdminPurgeHistoryStatusResponse> PurgeStatus(string status, string? error = null) =>
-        OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Ok(new SynapseAdminPurgeHistoryStatusResponse { Status = status, Error = error });
+    private static OperationResult<PurgeHistoryStatusResponse> PurgeStatus(string status, string? error = null) =>
+        OperationResult<PurgeHistoryStatusResponse>.Ok(new PurgeHistoryStatusResponse { Status = status, Error = error });
 
     /// <summary>Room A has a tracked purge; polling starts once the room is loaded and asks <paramref name="status"/>.</summary>
-    private IRenderedComponent<RoomDetails> RenderPurgingRoom(Func<Task<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>> status)
+    private IRenderedComponent<RoomDetails> RenderPurgingRoom(Func<Task<OperationResult<PurgeHistoryStatusResponse>>> status)
     {
         _rooms
             .On(nameof(IRoomService.GetActivePurgeId), args => (string)args[0]! == RoomA ? "purge-a" : null)
@@ -334,7 +334,7 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     public void ThrowingStatusRequest_ClearsThePurge_AndReportsTheError()
     {
         var cut = RenderPurgingRoom(() =>
-            Task.FromException<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>(new InvalidOperationException("boom")));
+            Task.FromException<OperationResult<PurgeHistoryStatusResponse>>(new InvalidOperationException("boom")));
 
         AssertPurgeClearedAndReported(cut, Localizer["ErrorFetchingPurgeStatus"].Value, Severity.Error);
     }
@@ -358,7 +358,7 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
         });
         var pollingError = new InvalidOperationException("boom");
 
-        RenderPurgingRoom(() => Task.FromException<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>(pollingError));
+        RenderPurgingRoom(() => Task.FromException<OperationResult<PurgeHistoryStatusResponse>>(pollingError));
 
         await snackbarTried.Task.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal([RoomA, "purge-a"], Assert.Single(ClearCalls));
@@ -380,7 +380,7 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     public async Task NavigationDuringStatusRequest_IgnoresTheLateStatus()
     {
         var requested = Pending<bool>();
-        var pending = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
+        var pending = Pending<OperationResult<PurgeHistoryStatusResponse>>();
         var cut = RenderPurgingRoom(() =>
         {
             requested.TrySetResult(true);
@@ -408,14 +408,14 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     {
         var logger = new RecordingLogger<RoomDetails>();
         Services.AddSingleton<ILogger<RoomDetails>>(logger);
-        var pending = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
+        var pending = Pending<OperationResult<PurgeHistoryStatusResponse>>();
         var cut = RenderPurgingRoom(() => pending.Task);
         await NextStatusCheckAsync();
         Assert.Single(StatusCalls);
 
         Navigate(cut, RoomB);
         cut.WaitForAssertion(() => Assert.Contains("Bravo Lounge", cut.Markup));
-        pending.SetResult(OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Cancelled());
+        pending.SetResult(OperationResult<PurgeHistoryStatusResponse>.Cancelled());
         await Task.Delay(500);
 
         Assert.DoesNotContain(logger.Entries, e => e.Level >= LogLevel.Warning);
@@ -438,7 +438,7 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
         var cut = RenderPurgingRoom(() =>
         {
             if (StatusCalls.Count == 5) beforeFifthRequest = (ClearCalls.Count, SnackbarCalls.Count);
-            return Task.FromResult(OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Failure("status unavailable"));
+            return Task.FromResult(OperationResult<PurgeHistoryStatusResponse>.Failure("status unavailable"));
         });
 
         cut.WaitForAssertion(() => Assert.Single(ClearCalls), TimeSpan.FromSeconds(30));
@@ -466,7 +466,7 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     /// <summary>
     /// Room A's purge is polled with <paramref name="statusA"/>; room B has its own purge, which is reported as running.
     /// </summary>
-    private IRenderedComponent<RoomDetails> RenderTwoPurgingRooms(Func<Task<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>> statusA)
+    private IRenderedComponent<RoomDetails> RenderTwoPurgingRooms(Func<Task<OperationResult<PurgeHistoryStatusResponse>>> statusA)
     {
         _rooms
             .On(nameof(IRoomService.GetActivePurgeId), args => (string)args[0]! == RoomA ? "purge-a" : "purge-b")
@@ -505,19 +505,19 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     public async Task FifthFailureForThePreviousRoom_AfterNavigation_KeepsTheCurrentRoomsPurge()
     {
         var fifthRequested = Pending<bool>();
-        var fifth = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
+        var fifth = Pending<OperationResult<PurgeHistoryStatusResponse>>();
         var callsA = 0;
         var cut = RenderTwoPurgingRooms(() =>
         {
             if (Interlocked.Increment(ref callsA) < 5)
-                return Task.FromResult(OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Failure("status unavailable"));
+                return Task.FromResult(OperationResult<PurgeHistoryStatusResponse>.Failure("status unavailable"));
             fifthRequested.TrySetResult(true);
             return fifth.Task;
         });
         await fifthRequested.Task.WaitAsync(TimeSpan.FromSeconds(30));
 
         NavigateToRunningPurgeB(cut);
-        fifth.SetResult(OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Failure("status unavailable"));
+        fifth.SetResult(OperationResult<PurgeHistoryStatusResponse>.Failure("status unavailable"));
 
         await AssertRoomBPurgeUntouchedAsync(cut);
     }
@@ -527,7 +527,7 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     public async Task ThrowingStatusRequestForThePreviousRoom_AfterNavigation_KeepsTheCurrentRoomsPurge()
     {
         var requested = Pending<bool>();
-        var pending = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
+        var pending = Pending<OperationResult<PurgeHistoryStatusResponse>>();
         var cut = RenderTwoPurgingRooms(() =>
         {
             requested.TrySetResult(true);
@@ -549,7 +549,7 @@ public class RoomDetailsStaleSelectionTests : DetailPageTestBase
     public async Task ThrowingStatusRequestForAnOlderPurge_KeepsTheNewPurgeInTheSameRoom()
     {
         var requested = Pending<bool>();
-        var pending = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
+        var pending = Pending<OperationResult<PurgeHistoryStatusResponse>>();
         _rooms
             .On(nameof(IRoomService.GetActivePurgeId), _ => "purge-a")
             .On(nameof(IRoomService.GetPurgeHistoryStatusAsync), args =>

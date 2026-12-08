@@ -1,11 +1,11 @@
 using System.Reflection;
 using LibMatrix.Homeservers;
 using LibMatrix.Services;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Models;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// <see cref="GenericMatrixGateway"/> serves homeservers without the Synapse Admin API. Every admin method it declares

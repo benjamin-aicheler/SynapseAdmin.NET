@@ -8,10 +8,10 @@ using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;
-using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests.Components;
@@ -522,7 +522,7 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
     [InlineData("throws")]
     public void Actions_AreDisabledWhileAPurgeRuns_AndEnabledAgainWhenItEnds(string ending)
     {
-        var status = Pending<OperationResult<SynapseAdminPurgeHistoryStatusResponse>>();
+        var status = Pending<OperationResult<PurgeHistoryStatusResponse>>();
         _rooms
             .On(nameof(IRoomService.GetActivePurgeId), args => (string)args[0]! == RoomA ? "purge-a" : null)
             .On(nameof(IRoomService.GetPurgeHistoryStatusAsync), _ => status.Task);
@@ -531,7 +531,7 @@ public class RoomDetailsRoomDeletionTests : DetailPageTestBase
         AssertActions(cut, disabled: true);
 
         if (ending == "throws") status.SetException(new InvalidOperationException("boom"));
-        else status.SetResult(OperationResult<SynapseAdminPurgeHistoryStatusResponse>.Ok(new SynapseAdminPurgeHistoryStatusResponse { Status = ending }));
+        else status.SetResult(OperationResult<PurgeHistoryStatusResponse>.Ok(new PurgeHistoryStatusResponse { Status = ending }));
         AssertActions(cut, disabled: false);
     }
 }

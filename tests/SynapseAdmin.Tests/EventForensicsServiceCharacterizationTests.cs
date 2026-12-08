@@ -3,12 +3,13 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using MudBlazor;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -111,7 +112,7 @@ public sealed class EventForensicsServiceCharacterizationTests : IDisposable
     public async Task MissingEvent_IsAWarning(string? json)
     {
         var gateway = AdminGateway(out var stub);
-        stub.On("FetchEventAsync", _ => Task.FromResult(json == null ? null : JsonSerializer.Deserialize<SynapseAdminFetchEventResponse>(json)));
+        stub.On("FetchEventAsync", _ => Task.FromResult(json == null ? null : JsonSerializer.Deserialize<FetchEventResponse>(json)));
 
         var result = await CreateService(gateway).FetchEventAsync(EventId, _cts.Token);
 
@@ -126,7 +127,7 @@ public sealed class EventForensicsServiceCharacterizationTests : IDisposable
     {
         var json = """{"event":{"event_id":"$x:example.com","room_id":"!r:example.com","sender":"@a:example.com","type":"m.room.message","origin_server_ts":TS,"content":{"body":"hi"}}}""".Replace("TS", ts);
         var gateway = AdminGateway(out var stub);
-        stub.On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<SynapseAdminFetchEventResponse>(json)));
+        stub.On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<FetchEventResponse>(json)));
 
         var result = await CreateService(gateway).FetchEventAsync(EventId, _cts.Token);
 
@@ -143,7 +144,7 @@ public sealed class EventForensicsServiceCharacterizationTests : IDisposable
     public async Task Success_WithoutEventIdInTheEvent_UsesTheTrimmedId()
     {
         var gateway = AdminGateway(out var stub);
-        stub.On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<SynapseAdminFetchEventResponse>("""{"event":{}}""")));
+        stub.On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<FetchEventResponse>("""{"event":{}}""")));
 
         var result = await CreateService(gateway).FetchEventAsync(EventId, _cts.Token);
 
@@ -234,14 +235,14 @@ public sealed class EventForensicsServiceCharacterizationTests : IDisposable
     public async Task Context_Success_ListsTheEventsBeforeOldestFirst_WithoutLogging()
     {
         static JsonObject Event(string id) => new() { ["event_id"] = id, ["content"] = new JsonObject { ["body"] = "secret " + id } };
-        var context = new SynapseAdminEventContextResponse
+        var context = new EventContextResponse
         {
             EventsBefore = [Event("$b2"), Event("$b1")],
             Event = Event("$e"),
             EventsAfter = [Event("$a1"), Event("$a2")],
         };
         var gateway = AdminGateway(out var stub);
-        stub.On("GetEventContextAsync", _ => Task.FromResult<SynapseAdminEventContextResponse?>(context));
+        stub.On("GetEventContextAsync", _ => Task.FromResult<EventContextResponse?>(context));
 
         var result = await CreateService(gateway).GetEventContextAsync(ContextRoomId, ContextEventId, _cts.Token);
 

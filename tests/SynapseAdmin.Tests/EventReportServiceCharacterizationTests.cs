@@ -3,13 +3,15 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using MudBlazor;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -163,12 +165,12 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task List_Success_ReturnsTheTotalAndTheMappedReports()
     {
-        var page = new SynapseAdminEventReportListResult
+        var page = new EventReportListResponse
         {
             Total = 42,
             Reports = [new() { Id = "1", EventId = "$a", RoomId = "!r" }, new() { Id = "2", EventId = "$b", RoomId = "!r" }],
         };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportListAsync", _ => Task.FromResult<SynapseAdminEventReportListResult?>(page)));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportListAsync", _ => Task.FromResult<EventReportListResponse?>(page)));
 
         var result = await CreateService(gateway).GetEventReportsAsync(0, 10, SortDirection.None, token: _cts.Token);
 
@@ -212,12 +214,12 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Details_Success_ReturnsTheReportWithTheIndentedEventJson_WithoutLogging()
     {
-        var report = new SynapseAdminEventReportDetailsResponse
+        var report = new EventReportDetailsResponse
         {
             Id = "7", RoomId = "!r", EventId = "$e", UserId = "@u:hs", Reason = "secret reason",
             EventJson = new JsonObject { ["type"] = "m.room.message", ["content"] = new JsonObject { ["body"] = "secret body" } },
         };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<SynapseAdminEventReportDetailsResponse?>(report)));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<EventReportDetailsResponse?>(report)));
 
         var result = await CreateService(gateway).GetEventReportDetailsAsync(ReportId, _cts.Token);
 
@@ -232,8 +234,8 @@ public sealed class EventReportServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Details_WithoutEventJson_HasAnEmptyEventJson()
     {
-        var report = new SynapseAdminEventReportDetailsResponse { Id = "7", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<SynapseAdminEventReportDetailsResponse?>(report)));
+        var report = new EventReportDetailsResponse { Id = "7", RoomId = "!r", EventId = "$e", UserId = "@u:hs" };
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetEventReportDetailsAsync", _ => Task.FromResult<EventReportDetailsResponse?>(report)));
 
         var result = await CreateService(gateway).GetEventReportDetailsAsync(ReportId, _cts.Token);
 

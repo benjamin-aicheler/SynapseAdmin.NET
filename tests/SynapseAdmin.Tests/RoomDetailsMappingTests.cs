@@ -3,8 +3,8 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
@@ -27,17 +27,17 @@ public sealed class RoomDetailsMappingTests : IDisposable
 
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly RoomService _rooms;
-    private SynapseAdminRoomMessagesResponse _messages = new();
-    private SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom _room = new() { RoomId = RoomId };
-    private SynapseAdminRoomMemberListResult? _members;
-    private SynapseAdminRoomStateResult? _state;
+    private RoomMessagesResponse _messages = new();
+    private RoomListResponse.Room _room = new() { RoomId = RoomId };
+    private RoomMemberListResponse? _members;
+    private RoomStateResponse? _state;
 
     public RoomDetailsMappingTests()
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_HomeserverUrl", _ => "https://example.com")
-            .On(nameof(IMatrixGateway.GetRoomMessagesAsync), _ => Task.FromResult<SynapseAdminRoomMessagesResponse?>(_messages))
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom?>(_room))
+            .On(nameof(IMatrixGateway.GetRoomMessagesAsync), _ => Task.FromResult<RoomMessagesResponse?>(_messages))
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<RoomListResponse.Room?>(_room))
             .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult(_members))
             .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult(_state)));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
@@ -50,7 +50,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
     [Fact]
     public async Task RoomMessages_MapEveryContentShape()
     {
-        _messages = new SynapseAdminRoomMessagesResponse
+        _messages = new RoomMessagesResponse
         {
             End = "end-token",
             Chunk =
@@ -85,7 +85,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
     [Fact]
     public async Task RoomMessages_NonStringBody_FailsTheWholeCall()
     {
-        _messages = new SynapseAdminRoomMessagesResponse
+        _messages = new RoomMessagesResponse
         {
             Chunk =
             [
@@ -184,7 +184,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
 
     private static JsonElement Json(string json) => JsonSerializer.Deserialize<JsonElement>(json);
 
-    private static MatrixEventResponse StateEvent(string type, string stateKey, string? content) => new()
+    private static StateEventResponse StateEvent(string type, string stateKey, string? content) => new()
     {
         Type = type,
         StateKey = stateKey,
@@ -192,7 +192,7 @@ public sealed class RoomDetailsMappingTests : IDisposable
         RawContent = content == null ? null : JsonNode.Parse(content)!.AsObject()
     };
 
-    private static SynapseAdminEvent Event(string eventId, JsonElement? content, string type = "m.room.message") => new()
+    private static RoomEvent Event(string eventId, JsonElement? content, string type = "m.room.message") => new()
     {
         EventId = eventId,
         Sender = Sender,

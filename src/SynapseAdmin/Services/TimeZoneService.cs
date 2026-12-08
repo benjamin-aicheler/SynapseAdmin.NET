@@ -1,5 +1,5 @@
 using Microsoft.JSInterop;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Interfaces;
 
 namespace SynapseAdmin.Services;

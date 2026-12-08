@@ -1,9 +1,10 @@
 using Microsoft.Extensions.Localization;
 using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Resources;
 
 namespace SynapseAdmin.Services;
@@ -20,15 +21,15 @@ public class MediaService(IMatrixSessionService sessionService, ILogger<MediaSer
                 return OperationResult<MediaDownload>.Ok(media);
             });
 
-    public Task<OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default) =>
+    public Task<OperationResult<MediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default) =>
         sessionService.RunGatewayCallAsync(L, "ErrorFetchingMedia",
             ex => logger.LogError(ex, "Error fetching media metadata for MXC: {Mxc}", mxc.SanitizeForLogging()),
             async gateway =>
             {
-                if (string.IsNullOrWhiteSpace(mxc)) return OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>.Failure(L["ErrorFetchingMedia"]);
+                if (string.IsNullOrWhiteSpace(mxc)) return OperationResult<MediaMetadataResponse.MediaInfo>.Failure(L["ErrorFetchingMedia"]);
                 var meta = await gateway.GetMediaMetadataAsync(mxc, token);
-                if (meta == null) return OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>.Failure(L["ErrorFetchingMedia"]);
-                return OperationResult<SynapseAdminMediaMetadataResponse.MediaInfo>.Ok(meta);
+                if (meta == null) return OperationResult<MediaMetadataResponse.MediaInfo>.Failure(L["ErrorFetchingMedia"]);
+                return OperationResult<MediaMetadataResponse.MediaInfo>.Ok(meta);
             });
 
     public Task<OperationResult> QuarantineMediaAsync(string mxc, CancellationToken token = default) =>
@@ -86,23 +87,23 @@ public class MediaService(IMatrixSessionService sessionService, ILogger<MediaSer
                 return OperationResult.Ok(L["MediaUnprotectedSuccessfully"]);
             });
 
-    public Task<OperationResult<SynapseAdminPurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) =>
+    public Task<OperationResult<PurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) =>
         sessionService.RunGatewayCallAsync(L, "ErrorPurgingMediaCache",
             ex => logger.LogError(ex, "Error purging remote media cache (beforeTs: {BeforeTs})", beforeTs),
             async gateway =>
             {
                 var result = await gateway.PurgeRemoteMediaCacheAsync(beforeTs, token);
-                if (result == null) return OperationResult<SynapseAdminPurgeMediaCacheResponse>.Failure(L["ErrorPurgingMediaCache"]);
-                return OperationResult<SynapseAdminPurgeMediaCacheResponse>.Ok(result, string.Format(L["PurgedCacheSuccess"], result.Deleted));
+                if (result == null) return OperationResult<PurgeMediaCacheResponse>.Failure(L["ErrorPurgingMediaCache"]);
+                return OperationResult<PurgeMediaCacheResponse>.Ok(result, string.Format(L["PurgedCacheSuccess"], result.Deleted));
             });
 
-    public Task<OperationResult<SynapseAdminDeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) =>
+    public Task<OperationResult<DeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) =>
         sessionService.RunGatewayCallAsync(L, "ErrorDeletingLocalMedia",
             ex => logger.LogError(ex, "Error deleting local media (beforeTs: {BeforeTs}, sizeGt: {SizeGt}, keepProfiles: {KeepProfiles})", beforeTs, sizeGt, keepProfiles),
             async gateway =>
             {
                 var result = await gateway.DeleteLocalMediaAsync(beforeTs, sizeGt, keepProfiles, token);
-                if (result == null) return OperationResult<SynapseAdminDeleteMediaResponse>.Failure(L["ErrorDeletingLocalMedia"]);
-                return OperationResult<SynapseAdminDeleteMediaResponse>.Ok(result, string.Format(L["DeletedLocalMediaSuccess"], result.Total));
+                if (result == null) return OperationResult<DeleteMediaResponse>.Failure(L["ErrorDeletingLocalMedia"]);
+                return OperationResult<DeleteMediaResponse>.Ok(result, string.Format(L["DeletedLocalMediaSuccess"], result.Total));
             });
 }

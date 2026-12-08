@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace SynapseAdmin.Infrastructure.Serialization;
+namespace SynapseAdmin.Gateways.Infrastructure.Serialization;
 
 /// <summary>
 /// A custom converter that allows reading JSON Numbers (and other types) as Strings.

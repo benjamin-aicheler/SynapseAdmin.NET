@@ -6,7 +6,7 @@ using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Requests;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Resources;
 using Xunit;

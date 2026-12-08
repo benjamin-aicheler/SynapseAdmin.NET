@@ -5,7 +5,7 @@ using SynapseAdmin.Resources;
 using Microsoft.Extensions.Localization;
 using SynapseAdmin.Extensions;
 using SynapseAdmin.Extensions.Mapping;
-using SynapseAdmin.Models.Requests;
+using SynapseAdmin.Gateways.Models.Requests;
 
 namespace SynapseAdmin.Services;
 
@@ -28,7 +28,7 @@ public class RegistrationTokenService(IMatrixSessionService sessionService, ILog
             ex => logger.LogError(ex, "Error creating registration token"),
             async gateway =>
             {
-                var req = new SynapseAdminRegistrationTokenCreateRequest
+                var req = new RegistrationTokenCreateRequest
                 {
                     Token = string.IsNullOrWhiteSpace(viewModel.Token) ? null : viewModel.Token,
                     UsesAllowed = viewModel.UsesAllowed,
@@ -48,7 +48,7 @@ public class RegistrationTokenService(IMatrixSessionService sessionService, ILog
             ex => logger.LogError(ex, "Error updating registration token"),
             async gateway =>
             {
-                var req = new SynapseAdminRegistrationTokenUpdateRequest
+                var req = new RegistrationTokenUpdateRequest
                 {
                     UsesAllowed = viewModel.UsesAllowed,
                     ExpiryTime = viewModel.ExpiryTime

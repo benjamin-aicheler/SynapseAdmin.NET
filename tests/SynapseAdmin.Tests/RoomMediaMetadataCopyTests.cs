@@ -2,8 +2,8 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Extensions.Mapping;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
@@ -24,7 +24,7 @@ public sealed class RoomMediaMetadataCopyTests : IDisposable
 
     public void Dispose() => _cache.Dispose();
 
-    private static SynapseAdminMediaMetadataResponse.MediaInfo Metadata(bool? safeFromQuarantine) => new()
+    private static MediaMetadataResponse.MediaInfo Metadata(bool? safeFromQuarantine) => new()
     {
         MediaOrigin = "remote.org",
         UserId = "@u:remote.org",
@@ -48,7 +48,7 @@ public sealed class RoomMediaMetadataCopyTests : IDisposable
     public async Task MetadataBatch_CopiesTheMetadataFields(bool? safeFromQuarantine, bool expectedSafe)
     {
         var gateway = Stub.Create<IMatrixGateway>(g => g.On(nameof(IMatrixGateway.GetMediaMetadataAsync), _ =>
-            Task.FromResult<SynapseAdminMediaMetadataResponse.MediaInfo?>(Metadata(safeFromQuarantine))));
+            Task.FromResult<MediaMetadataResponse.MediaInfo?>(Metadata(safeFromQuarantine))));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var service = new RoomService(session, NullLogger<RoomService>.Instance, new KeyLocalizer(), _cache);
 
@@ -128,7 +128,7 @@ public sealed class RoomMediaMetadataCopyTests : IDisposable
     {
         var item = OldItem(safeFromQuarantine: true);
 
-        item.ApplyMetadata(new SynapseAdminMediaMetadataResponse.MediaInfo { MediaId = "abc" });
+        item.ApplyMetadata(new MediaMetadataResponse.MediaInfo { MediaId = "abc" });
 
         Assert.Equivalent(new RoomMediaItemViewModel { MediaId = Mxc, IsLocal = true, MediaType = "" }, item, strict: true);
     }

@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 
 namespace SynapseAdmin.Extensions.Mapping;
@@ -12,7 +12,7 @@ public static class EventContextMappingExtensions
     /// The context oldest first on both sides: the API returns <c>events_before</c> newest first, so the mapper lists
     /// them in reverse.
     /// </summary>
-    public static EventContextViewModel ToContextViewModel(this SynapseAdminEventContextResponse context)
+    public static EventContextViewModel ToContextViewModel(this EventContextResponse context)
     {
         return new EventContextViewModel
         {

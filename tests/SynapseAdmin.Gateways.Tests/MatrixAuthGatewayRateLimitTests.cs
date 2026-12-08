@@ -1,12 +1,12 @@
 using System.Net;
 using LibMatrix;
 using Microsoft.Extensions.Caching.Memory;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// <see cref="MatrixAuthGateway.GetAuthenticatedAsync"/> reports the homeserver's rate limit as

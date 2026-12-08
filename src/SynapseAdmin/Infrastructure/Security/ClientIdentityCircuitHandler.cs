@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Components.Server.Circuits;
-using SynapseAdmin.Extensions;
+using SynapseAdmin.Gateways.Extensions;
 
 namespace SynapseAdmin.Infrastructure.Security;
 

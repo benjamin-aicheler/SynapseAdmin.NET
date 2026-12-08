@@ -1,3 +1,4 @@
+using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -8,26 +9,43 @@ namespace SynapseAdmin.Tests;
 /// </summary>
 public class AppBoundaryTests
 {
-    private static readonly string[] GatewayNamespaces =
-    [
-        "SynapseAdmin.Infrastructure.Gateways",
-        "SynapseAdmin.Interfaces.Gateways",
-        "SynapseAdmin.Models.Requests",
-        "SynapseAdmin.Models.Responses",
-    ];
-
     private static readonly string[] SdkAssemblies = ["LibMatrix", "LibMatrix.EventTypes", "ArcaneLibs"];
 
-    /// <summary>Gateway code lives in the gateway project: the app defines no type in the gateway's namespaces.</summary>
+    /// <summary>
+    /// Gateway code lives in the gateway project: the app defines no type in the gateway's namespace,
+    /// <c>SynapseAdmin.Gateways</c>, or in one below it.
+    /// </summary>
     [Fact]
     public void App_DefinesNoTypeInTheGatewayNamespaces()
     {
         var misplaced = typeof(Program).Assembly.GetTypes()
-            .Where(t => t.Namespace is { } ns && GatewayNamespaces.Contains(ns))
+            .Where(t => t.Namespace is { } ns
+                && (ns == "SynapseAdmin.Gateways" || ns.StartsWith("SynapseAdmin.Gateways.", StringComparison.Ordinal)))
             .Select(t => t.FullName)
             .ToList();
 
         Assert.Empty(misplaced);
+    }
+
+    /// <summary>
+    /// The gateway's DTOs carry no prefix (ADR 0008), so no app type may have the simple name of a public top-level
+    /// gateway type: in a file of the app's namespace that imports the gateway's, the app's type would win without a
+    /// warning.
+    /// </summary>
+    [Fact]
+    public void App_SharesNoTypeNameWithTheGateway()
+    {
+        var gatewayNames = typeof(IMatrixGateway).Assembly.GetExportedTypes()
+            .Where(t => !t.IsNested)
+            .Select(t => t.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var clashes = typeof(Program).Assembly.GetTypes()
+            .Where(t => !t.IsNested && gatewayNames.Contains(t.Name))
+            .Select(t => t.FullName)
+            .ToList();
+
+        Assert.Empty(clashes);
     }
 
     /// <summary>

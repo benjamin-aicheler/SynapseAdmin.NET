@@ -1,15 +1,16 @@
 using Microsoft.Extensions.Logging;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
-using Token = SynapseAdmin.Models.Responses.SynapseAdminRegistrationTokenListResult.SynapseAdminRegistrationTokenListResultToken;
+using Token = SynapseAdmin.Gateways.Models.Responses.RegistrationTokenListResponse.RegistrationToken;
 
 namespace SynapseAdmin.Tests;
 
@@ -39,7 +40,7 @@ public sealed class RegistrationTokenServiceCharacterizationTests : IDisposable
         ["Create"] = new("CreateRegistrationTokenAsync", (s, ct) => s.CreateRegistrationTokenAsync(ViewModel("abc"), ct),
             (args, ct) =>
             {
-                var request = Assert.IsType<SynapseAdminRegistrationTokenCreateRequest>(args[0]);
+                var request = Assert.IsType<RegistrationTokenCreateRequest>(args[0]);
                 Assert.Equal(((string?)"abc", (int?)3, (long?)Expiry, (int?)null), (request.Token, request.UsesAllowed, request.ExpiryTime, request.Length));
                 Assert.Equal(ct, args[1]);
             },
@@ -50,7 +51,7 @@ public sealed class RegistrationTokenServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal("abc", args[0]);
-                var request = Assert.IsType<SynapseAdminRegistrationTokenUpdateRequest>(args[1]);
+                var request = Assert.IsType<RegistrationTokenUpdateRequest>(args[1]);
                 Assert.Equal(((int?)3, (long?)Expiry), (request.UsesAllowed, request.ExpiryTime));
                 Assert.Equal(ct, args[2]);
             },
@@ -137,7 +138,7 @@ public sealed class RegistrationTokenServiceCharacterizationTests : IDisposable
 
         await CreateService(gateway).CreateRegistrationTokenAsync(ViewModel(token), _cts.Token);
 
-        var request = Assert.IsType<SynapseAdminRegistrationTokenCreateRequest>(Assert.Single(stub.CallsTo("CreateRegistrationTokenAsync"))[0]);
+        var request = Assert.IsType<RegistrationTokenCreateRequest>(Assert.Single(stub.CallsTo("CreateRegistrationTokenAsync"))[0]);
         Assert.Null(request.Token);
     }
 

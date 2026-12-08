@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 
-namespace SynapseAdmin.Infrastructure.Helpers;
+namespace SynapseAdmin.Gateways.Infrastructure.Helpers;
 
 /// <summary>
 /// Sort order of the <c>order_by</c> keys of <c>GET /_synapse/admin/v1/rooms</c> (#541). Synapse documents these keys

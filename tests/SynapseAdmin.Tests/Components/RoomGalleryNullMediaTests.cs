@@ -6,8 +6,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Resources;
 using SynapseAdmin.Services;
 using Xunit;
@@ -30,11 +30,11 @@ public class RoomGalleryNullMediaTests : DetailPageTestBase
         _gateway
             .On("get_SupportsAdminApi", _ => true)
             .On("get_HomeserverUrl", _ => "https://hs")
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom?>(
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<RoomListResponse.Room?>(
                 new() { RoomId = RoomId, Name = "Alpha Lounge" }))
-            .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<SynapseAdminRoomMemberListResult?>(new()))
-            .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<SynapseAdminRoomStateResult?>(new()))
-            .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ => Task.FromResult<SynapseAdminRoomMediaListResult?>(null));
+            .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<RoomMemberListResponse?>(new()))
+            .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<RoomStateResponse?>(new()))
+            .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ => Task.FromResult<RoomMediaListResponse?>(null));
         var session = Stub.Create<IMatrixSessionService>(s => s
             .On("get_Gateway", _ => gateway)
             .On("get_IsLoggedIn", _ => true));

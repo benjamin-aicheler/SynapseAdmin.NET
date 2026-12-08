@@ -1,9 +1,9 @@
 using System.Text.Json;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// Issue #371, the gateway's part: the user media URLs carry paging, sorting and search, and a numeric
@@ -26,7 +26,7 @@ public class SynapseAdminGatewayUrlTests
     {
         const string json = """{"media":[{"media_id":"abc","media_length":10,"created_ts":1}],"next_token":101,"total":150}""";
 
-        var result = JsonSerializer.Deserialize<SynapseAdminUserMediaResult>(json, GatewayProbe.Options)!;
+        var result = JsonSerializer.Deserialize<UserMediaResponse>(json, GatewayProbe.Options)!;
 
         Assert.Equal("101", result.NextToken);
         Assert.Equal(150, result.Total);

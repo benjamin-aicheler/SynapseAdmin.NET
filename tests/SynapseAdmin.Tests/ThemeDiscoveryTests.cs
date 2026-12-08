@@ -8,7 +8,7 @@ using MudBlazor;
 using SynapseAdmin.Infrastructure.Themes;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
-using SynapseAdmin.Tests.TestSupport;
+using SynapseAdmin.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;

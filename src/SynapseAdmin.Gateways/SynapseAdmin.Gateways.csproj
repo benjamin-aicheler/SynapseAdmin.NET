@@ -4,8 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Namespaces stay as they were in the app, so the moved files are unchanged (ARCHITECTURE.md ADR 0007). -->
-    <RootNamespace>SynapseAdmin</RootNamespace>
+    <RootNamespace>SynapseAdmin.Gateways</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

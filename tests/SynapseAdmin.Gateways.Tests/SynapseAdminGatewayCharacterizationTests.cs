@@ -13,13 +13,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using SynapseAdmin.Infrastructure.Gateways;
-using SynapseAdmin.Models;
-using SynapseAdmin.Models.Requests;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Infrastructure;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.Gateways.Models.Requests;
+using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 /// <summary>
 /// Characterization of the five <see cref="SynapseAdminGateway"/> reads that deserialize with
@@ -184,7 +184,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
             new("DELETE", "/_synapse/admin/v2/rooms/!room%3aexample.com", "application/json; charset=utf-8",
                 """{"new_room_user_id":"@admin:example.com","block":true,"purge":false,"message":"Moved"}"""),
             g => g.DeleteRoomAsync("!room:example.com",
-                new SynapseAdminRoomDeleteRequest { NewRoomUserId = "@admin:example.com", Block = true, Purge = false, Message = "Moved" })),
+                new RoomDeleteRequest { NewRoomUserId = "@admin:example.com", Block = true, Purge = false, Message = "Moved" })),
         nameof(SynapseAdminGateway.DeleteEventReportAsync) => (
             new("DELETE", "/_synapse/admin/v1/event_reports/42", null, ""),
             g => g.DeleteEventReportAsync("42")),
@@ -714,7 +714,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
         await _gateway.UpdateRegistrationTokenAsync("abcd",
-            new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
+            new RegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
 
         Assert.Equal(
             new CapturedRequest("PUT", "/_synapse/admin/v1/registration_tokens/abcd", "application/json; charset=utf-8", body),
@@ -727,7 +727,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await _gateway.CreateRegistrationTokenAsync(new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = 1 });
+        await _gateway.CreateRegistrationTokenAsync(new RegistrationTokenCreateRequest { UsesAllowed = 1 });
 
         Assert.Equal(
             new CapturedRequest("POST", "/_synapse/admin/v1/registration_tokens/new", "application/json; charset=utf-8", """{"uses_allowed":1}"""),
@@ -740,7 +740,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await _gateway.CreateRegistrationTokenAsync(new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = 0 });
+        await _gateway.CreateRegistrationTokenAsync(new RegistrationTokenCreateRequest { UsesAllowed = 0 });
 
         Assert.Equal("""{"uses_allowed":0}""", Assert.Single(_homeserver.Requests).Body);
     }
@@ -767,7 +767,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.CreateRegistrationTokenAsync(
-            new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime }));
+            new RegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.CreateRegistrationTokenAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);
@@ -781,7 +781,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await gateway.CreateRegistrationTokenAsync(new SynapseAdminRegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
+        await gateway.CreateRegistrationTokenAsync(new RegistrationTokenCreateRequest { UsesAllowed = usesAllowed, ExpiryTime = expiryTime });
 
         Assert.Equal(new CapturedRequest("POST", "/_synapse/admin/v1/registration_tokens/new", "application/json; charset=utf-8", body),
             Assert.Single(_homeserver.Requests));
@@ -793,7 +793,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.UpdateRegistrationTokenAsync("abcd",
-            new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = PastExpiry }));
+            new RegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = PastExpiry }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.UpdateRegistrationTokenAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);
@@ -810,7 +810,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { token = "abcd", uses_allowed = 10, pending = 0, completed = 3 });
 
         await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.UpdateRegistrationTokenAsync("abcd",
-            new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = null }));
+            new RegistrationTokenUpdateRequest { UsesAllowed = usesAllowed, ExpiryTime = null }));
 
         Assert.Equal(new CapturedRequest("GET", "/_synapse/admin/v1/registration_tokens/abcd", null, ""), Assert.Single(_homeserver.Requests));
     }
@@ -821,7 +821,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
         _homeserver.Respond = () => Results.Json(new { token = "abcd", uses_allowed = 10, pending = 0, completed = 3 });
 
-        await gateway.UpdateRegistrationTokenAsync("abcd", new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = 4, ExpiryTime = FutureExpiry });
+        await gateway.UpdateRegistrationTokenAsync("abcd", new RegistrationTokenUpdateRequest { UsesAllowed = 4, ExpiryTime = FutureExpiry });
 
         Assert.Equal(new[]
         {
@@ -838,7 +838,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
         _homeserver.Respond = () => Results.Json(new { token = "abcd" });
 
-        await gateway.UpdateRegistrationTokenAsync("abcd", new SynapseAdminRegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = null });
+        await gateway.UpdateRegistrationTokenAsync("abcd", new RegistrationTokenUpdateRequest { UsesAllowed = null, ExpiryTime = null });
 
         Assert.Equal(
             new CapturedRequest("PUT", "/_synapse/admin/v1/registration_tokens/abcd", "application/json; charset=utf-8",
@@ -1428,8 +1428,8 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
 
     // ---- Room deletion (#518) ------------------------------------------------------------------------
 
-    private static Task<SynapseAdminRoomDeleteResponse?> DeleteRoom(SynapseAdminGateway gateway) =>
-        gateway.DeleteRoomAsync("!room:example.com", new SynapseAdminRoomDeleteRequest { Block = true, Purge = true });
+    private static Task<RoomDeleteResponse?> DeleteRoom(SynapseAdminGateway gateway) =>
+        gateway.DeleteRoomAsync("!room:example.com", new RoomDeleteRequest { Block = true, Purge = true });
 
     [Fact]
     public async Task DeleteRoom_ReturnsTheDeleteId()
@@ -1448,7 +1448,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     /// </summary>
     [Theory]
     [MemberData(nameof(RoomDeleteBodies))]
-    public async Task DeleteRoom_SendsOnlyTheSetOptionalStrings(SynapseAdminRoomDeleteRequest request, string expectedBody)
+    public async Task DeleteRoom_SendsOnlyTheSetOptionalStrings(RoomDeleteRequest request, string expectedBody)
     {
         _homeserver.Respond = () => Results.Json(new { delete_id = "delete-1" });
 
@@ -1457,12 +1457,12 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         Assert.Equal(expectedBody, Assert.Single(_homeserver.Requests).Body);
     }
 
-    public static TheoryData<SynapseAdminRoomDeleteRequest, string> RoomDeleteBodies => new()
+    public static TheoryData<RoomDeleteRequest, string> RoomDeleteBodies => new()
     {
         // What RoomService sends.
-        { new SynapseAdminRoomDeleteRequest { Block = false, Purge = true }, """{"block":false,"purge":true}""" },
+        { new RoomDeleteRequest { Block = false, Purge = true }, """{"block":false,"purge":true}""" },
         {
-            new SynapseAdminRoomDeleteRequest
+            new RoomDeleteRequest
             {
                 NewRoomUserId = "@admin:example.com", RoomName = "Notice", Block = true, Purge = false, Message = "Moved"
             },
@@ -1470,7 +1470,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         },
         // An empty string is a value, not a missing one.
         {
-            new SynapseAdminRoomDeleteRequest { RoomName = "", Block = true, Purge = true },
+            new RoomDeleteRequest { RoomName = "", Block = true, Purge = true },
             """{"room_name":"","block":true,"purge":true}"""
         },
     };
@@ -1610,7 +1610,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = new TuwunelAdminGateway(CreateHomeserver());
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() =>
-            gateway.DeleteRoomAsync("!room:example.com", new SynapseAdminRoomDeleteRequest { Block = block, Purge = true }));
+            gateway.DeleteRoomAsync("!room:example.com", new RoomDeleteRequest { Block = block, Purge = true }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.DeleteRoomAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);
@@ -1641,7 +1641,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     [Fact]
     public void UserUpsertRequest_DeclaresOnlyDocumentedParameters()
     {
-        var names = typeof(SynapseAdminUserUpsertRequest).GetProperties()
+        var names = typeof(UserUpsertRequest).GetProperties()
             .Select(p => p.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonPropertyNameAttribute), false)
                 .Cast<System.Text.Json.Serialization.JsonPropertyNameAttribute>().Single().Name);
 
@@ -1658,7 +1658,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com" }, statusCode: 201);
 
         await _gateway.UpdateUserAsync("@alice:example.com",
-            new SynapseAdminUserUpsertRequest { Password = "pw", DisplayName = "Al", Admin = true, Deactivated = false });
+            new UserUpsertRequest { Password = "pw", DisplayName = "Al", Admin = true, Deactivated = false });
 
         var request = Assert.Single(_homeserver.Requests);
         Assert.Equal(("PUT", "/_synapse/admin/v2/users/%40alice%3aexample.com"), (request.Method, request.Target));
@@ -1674,7 +1674,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     {
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com" });
 
-        await _gateway.UpdateUserAsync("@alice:example.com", new SynapseAdminUserUpsertRequest { DisplayName = "", AvatarUrl = "" });
+        await _gateway.UpdateUserAsync("@alice:example.com", new UserUpsertRequest { DisplayName = "", AvatarUrl = "" });
 
         Assert.Equal("""{"displayname":"","avatar_url":""}""", Assert.Single(_homeserver.Requests).Body);
     }
@@ -1752,7 +1752,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         ["ShadowBan"] = (g, ct) => g.SetUserShadowBannedAsync("@alice:example.com", true, ct),
         ["LiftShadowBan"] = (g, ct) => g.SetUserShadowBannedAsync("@alice:example.com", false, ct),
         ["ResetPassword"] = (g, ct) => g.ResetPasswordAsync("@alice:example.com",
-            new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = false }, ct),
+            new ResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = false }, ct),
     };
 
     public static TheoryData<string> UserStateMethodNames => new(UserStateMethods.Keys);
@@ -1805,7 +1805,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { });
 
         await _gateway.ResetPasswordAsync("@alice:example.com",
-            new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
+            new ResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
 
         Assert.Equal(
             new CapturedRequest("POST", ResetPasswordTarget, "application/json; charset=utf-8",
@@ -1835,7 +1835,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         var gateway = await CreateTuwunelGatewaySignedInAsAsync("@alice:example.com");
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.ResetPasswordAsync(
-            "@alice:example.com", new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices }));
+            "@alice:example.com", new ResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.ResetPasswordAsync), error.Operation);
         Assert.Empty(_homeserver.Requests);
@@ -1849,7 +1849,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com", deactivated = true });
 
         var error = await Assert.ThrowsAsync<OperationNotSupportedByHomeserverException>(() => gateway.ResetPasswordAsync(
-            "@alice:example.com", new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = true }));
+            "@alice:example.com", new ResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = true }));
 
         Assert.Equal(nameof(TuwunelAdminGateway.ResetPasswordAsync), error.Operation);
         Assert.Equal([("GET", "/_synapse/admin/v2/users/%40alice%3aexample.com")], _homeserver.Requests.Select(r => (r.Method, r.Target)));
@@ -1864,7 +1864,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.Respond = () => Results.Json(new { name = "@alice:example.com", deactivated = false });
 
         await gateway.ResetPasswordAsync("@alice:example.com",
-            new SynapseAdminResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
+            new ResetPasswordRequest { NewPassword = "new-secret", LogoutDevices = logoutDevices });
 
         Assert.Equal(
             [
@@ -1919,10 +1919,10 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         [nameof(SynapseAdminGateway.DeleteEventReportAsync)] = g => g.DeleteEventReportAsync("1"),
         [nameof(SynapseAdminGateway.GetEventReportDetailsAsync)] = g => g.GetEventReportDetailsAsync("1"),
         [nameof(SynapseAdminGateway.RenewAccountValidityAsync)] = g => g.RenewAccountValidityAsync(
-            new SynapseAdminAccountValidityRequest { UserId = "@alice:example.com" }),
+            new AccountValidityRequest { UserId = "@alice:example.com" }),
         [nameof(SynapseAdminGateway.GetUserExperimentalFeaturesAsync)] = g => g.GetUserExperimentalFeaturesAsync("@alice:example.com"),
         [nameof(SynapseAdminGateway.SetUserExperimentalFeaturesAsync)] = g => g.SetUserExperimentalFeaturesAsync("@alice:example.com",
-            new SynapseAdminExperimentalFeaturesRequest()),
+            new ExperimentalFeaturesRequest()),
         [nameof(SynapseAdminGateway.GetBackgroundUpdatesStatusAsync)] = g => g.GetBackgroundUpdatesStatusAsync(),
         [nameof(SynapseAdminGateway.SetBackgroundUpdatesEnabledAsync)] = g => g.SetBackgroundUpdatesEnabledAsync(false),
         [nameof(SynapseAdminGateway.StartBackgroundUpdatesJobAsync)] = g => g.StartBackgroundUpdatesJobAsync("populate_stats_process_rooms"),
@@ -2080,7 +2080,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "PUT";
         _homeserver.Respond = () => Results.Json(new { });
 
-        await _gateway.RenameUserDeviceAsync("@alice:example.com", deviceId, new SynapseAdminDeviceUpdateRequest { DisplayName = "Work phone" });
+        await _gateway.RenameUserDeviceAsync("@alice:example.com", deviceId, new DeviceUpdateRequest { DisplayName = "Work phone" });
 
         Assert.Equal(
             new CapturedRequest("PUT", $"{UserDevicesTarget}/{encodedDeviceId}", "application/json; charset=utf-8",
@@ -2094,7 +2094,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { });
 
-        await _gateway.DeleteUserDevicesAsync("@alice:example.com", new SynapseAdminDeleteDevicesRequest { Devices = ["QBUAZIFURK", "my phone"] });
+        await _gateway.DeleteUserDevicesAsync("@alice:example.com", new DeleteDevicesRequest { Devices = ["QBUAZIFURK", "my phone"] });
 
         Assert.Equal(
             new CapturedRequest("POST", "/_synapse/admin/v2/users/%40alice%3aexample.com/delete_devices", "application/json; charset=utf-8",
@@ -2125,9 +2125,9 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
     {
         [nameof(SynapseAdminGateway.GetUserDevicesAsync)] = (g, ct) => g.GetUserDevicesAsync("@alice:example.com", ct),
         [nameof(SynapseAdminGateway.RenameUserDeviceAsync)] = (g, ct) => g.RenameUserDeviceAsync("@alice:example.com", "QBUAZIFURK",
-            new SynapseAdminDeviceUpdateRequest { DisplayName = "Work phone" }, ct),
+            new DeviceUpdateRequest { DisplayName = "Work phone" }, ct),
         [nameof(SynapseAdminGateway.DeleteUserDevicesAsync)] = (g, ct) => g.DeleteUserDevicesAsync("@alice:example.com",
-            new SynapseAdminDeleteDevicesRequest { Devices = ["QBUAZIFURK"] }, ct),
+            new DeleteDevicesRequest { Devices = ["QBUAZIFURK"] }, ct),
         [nameof(SynapseAdminGateway.GetUserWhoisAsync)] = (g, ct) => g.GetUserWhoisAsync("@alice:example.com", ct),
     };
 
@@ -2269,7 +2269,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
 
     private const string RedactTarget = "/_synapse/admin/v1/user/%40alice%3aexample.com/redact";
 
-    private static SynapseAdminUserRedactRequest RedactInUserRooms() =>
+    private static UserRedactRequest RedactInUserRooms() =>
         new() { Rooms = [], Limit = 1000, UseAdmin = false };
 
     /// <summary>
@@ -2296,7 +2296,7 @@ public sealed class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
         _homeserver.AllowedMethod = "POST";
         _homeserver.Respond = () => Results.Json(new { redact_id = "redact-2" });
 
-        await _gateway.RedactUserEventsAsync("@alice:example.com", new SynapseAdminUserRedactRequest
+        await _gateway.RedactUserEventsAsync("@alice:example.com", new UserRedactRequest
         {
             Rooms = ["!a:example.com", "!b:example.com"],
             Reason = "spam",

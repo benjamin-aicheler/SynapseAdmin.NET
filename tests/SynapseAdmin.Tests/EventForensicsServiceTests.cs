@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
@@ -66,7 +66,7 @@ public sealed class EventForensicsServiceTests
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("get_SupportsAdminApi", _ => true)
-            .On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<SynapseAdminFetchEventResponse>(FetchEventJson))));
+            .On("FetchEventAsync", _ => Task.FromResult(JsonSerializer.Deserialize<FetchEventResponse>(FetchEventJson))));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
 

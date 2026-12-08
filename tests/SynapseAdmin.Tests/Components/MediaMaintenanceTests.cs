@@ -9,9 +9,10 @@ using Microsoft.Extensions.Localization;
 using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
+using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Models;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Resources;
 using SynapseAdmin.Services;
 using Xunit;
@@ -27,7 +28,7 @@ public class MediaMaintenanceTests : DetailPageTestBase
 {
     private readonly Stub _gateway;
     private Func<object?[], object?> _deleteLocalMedia = _ =>
-        Task.FromResult<SynapseAdminDeleteMediaResponse?>(new SynapseAdminDeleteMediaResponse { Total = 2, DeletedMedia = ["a", "b"] });
+        Task.FromResult<DeleteMediaResponse?>(new DeleteMediaResponse { Total = 2, DeletedMedia = ["a", "b"] });
 
     public MediaMaintenanceTests()
     {
@@ -96,7 +97,7 @@ public class MediaMaintenanceTests : DetailPageTestBase
     [Fact]
     public async Task RefusedDeletion_ShowsTheNotSupportedWarning()
     {
-        _deleteLocalMedia = _ => Task.FromException<SynapseAdminDeleteMediaResponse?>(
+        _deleteLocalMedia = _ => Task.FromException<DeleteMediaResponse?>(
             new OperationNotSupportedByHomeserverException(nameof(IMatrixGateway.DeleteLocalMediaAsync)));
         var cut = Render<MediaMaintenance>();
 

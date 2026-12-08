@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using SynapseAdmin.Interfaces;
-using SynapseAdmin.Interfaces.Gateways;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Interfaces;
+using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
@@ -26,7 +26,7 @@ public sealed class RoomServiceCacheKeyTests : IDisposable
             .On("get_HomeserverUrl", _ => "https://HS.example/")
             .On("GetLargestRoomsAsync", _ => Task.FromResult<RoomStatisticsResponse?>(new() { Rooms = [new() { RoomId = RoomId }] }))
             .On("GetRoomDetailsAsync", _ =>
-                Task.FromResult<SynapseAdminRoomListResult.SynapseAdminRoomListResultRoom?>(new() { RoomId = RoomId, Name = "Lobby" })));
+                Task.FromResult<RoomListResponse.Room?>(new() { RoomId = RoomId, Name = "Lobby" })));
         var session = Stub.Create<IMatrixSessionService>(s => s.On("get_Gateway", _ => gateway));
         var localizer = new KeyLocalizer();
         _rooms = new RoomService(session, NullLogger<RoomService>.Instance, localizer, _cache);

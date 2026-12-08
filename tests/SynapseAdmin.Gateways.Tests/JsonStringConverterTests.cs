@@ -1,9 +1,9 @@
 using System.Text.Json;
-using SynapseAdmin.Infrastructure.Serialization;
-using SynapseAdmin.Models.Responses;
+using SynapseAdmin.Gateways.Infrastructure.Serialization;
+using SynapseAdmin.Gateways.Models.Responses;
 using Xunit;
 
-namespace SynapseAdmin.Tests;
+namespace SynapseAdmin.Gateways.Tests;
 
 public class JsonStringConverterTests
 {
@@ -36,7 +36,7 @@ public class JsonStringConverterTests
         }
         """;
 
-        var parsed = JsonSerializer.Deserialize<SynapseAdminUserMediaResult>(json, Options);
+        var parsed = JsonSerializer.Deserialize<UserMediaResponse>(json, Options);
 
         Assert.NotNull(parsed);
         Assert.Equal("50", parsed.NextToken);
