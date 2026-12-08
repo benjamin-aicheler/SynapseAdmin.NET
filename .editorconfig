@@ -1,6 +1,8 @@
 # Formatting reference for SynapseAdmin.NET (decision H-01, #396).
-# Records the existing code style. The one analyzer severity below, IDE0005, is shown by the editor only: builds don't run
-# the IDE style rules (EnforceCodeStyleInBuild is not set), so the build output and CI are unchanged.
+# Records the existing code style. The analyzer severities below are the rules the 2026-11 refactor fixed
+# (docs/archive/2026-11-refactor-plan.md, §1.3), so that new findings show as warnings. Builds don't run the IDE rules
+# (EnforceCodeStyleInBuild is not set), so the editor alone shows those; the CA rules also show in the build and CI, as
+# warnings that fail nothing. CA1508 is left out: its remaining findings are re-checks after an await, which it misreads.
 # The LibMatrix/ and ArcaneLibs/ submodules have their own .editorconfig (root = true) and are not affected.
 root = true
 
@@ -17,8 +19,22 @@ indent_size = 4
 [*.cs]
 csharp_new_line_before_open_brace = all
 dotnet_sort_system_directives_first = false
-# Unused using directives show as warnings in the editor (VS Code, Visual Studio, Rider), not only greyed out.
+# Editor only (VS Code, Visual Studio, Rider):
+# unused using directive
 dotnet_diagnostic.IDE0005.severity = warning
+# formatting that differs from the options in this file
+dotnet_diagnostic.IDE0055.severity = warning
+# modifier order (static new, not new static)
+dotnet_diagnostic.IDE0036.severity = warning
+# missing accessibility modifier
+dotnet_diagnostic.IDE0040.severity = warning
+# private field that could be readonly
+dotnet_diagnostic.IDE0044.severity = warning
+# Editor, build and CI:
+# field initialized to its default value (= false, = 0, = null)
+dotnet_diagnostic.CA1805.severity = warning
+# JsonSerializerOptions created per call instead of kept in a static readonly field
+dotnet_diagnostic.CA1869.severity = warning
 
 [*.{json,yml,yaml,csproj,props,targets,slnx,xml,resx}]
 indent_size = 2
