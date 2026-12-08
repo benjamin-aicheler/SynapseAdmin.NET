@@ -26,69 +26,69 @@ public interface IMatrixGateway
     string ServerVersion { get; }
 
     // --- User Management (Admin/Synapse) ---
-    Task<GatewayUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default);
-    Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
+    Task<UserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default);
+    Task<UserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default);
     Task DeactivateUserAsync(string userId, bool erase, CancellationToken cancellationToken = default);
     Task QuarantineMediaByUserIdAsync(string userId, CancellationToken cancellationToken = default);
-    Task<GatewayLoginResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
-    Task<GatewaySendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
+    Task<AccessTokenResponse> LoginAsUserAsync(string userId, TimeSpan expireIn, CancellationToken cancellationToken = default);
+    Task<SendServerNoticeResponse?> SendServerNoticeAsync(string userId, object content, string? type = null, string? stateKey = null, CancellationToken cancellationToken = default);
     /// <param name="searchTerm">Optional substring filter on user ID or display name (Synapse <c>search_term</c>).</param>
-    Task<GatewayUserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
-    Task<GatewayUserListResult.GatewayUserListResultUser?> UpdateUserAsync(string userId, GatewayUserUpsertRequest request, CancellationToken cancellationToken = default);
+    Task<UserMediaStatisticsResponse?> GetUserMediaStatisticsAsync(int limit = 10, string orderBy = "media_length", string dir = "b", string? searchTerm = null, CancellationToken cancellationToken = default);
+    Task<UserListResult.User?> UpdateUserAsync(string userId, UserUpsertRequest request, CancellationToken cancellationToken = default);
     /// <summary>Suspends or unsuspends a local account (<c>PUT /_synapse/admin/v1/suspend/{userId}</c>).</summary>
     Task SetUserSuspendedAsync(string userId, bool suspend, CancellationToken cancellationToken = default);
     /// <summary>Shadow-bans a local account or lifts the ban (<c>POST</c> or <c>DELETE /_synapse/admin/v1/users/{userId}/shadow_ban</c>).</summary>
     Task SetUserShadowBannedAsync(string userId, bool shadowBanned, CancellationToken cancellationToken = default);
     /// <summary>Sets a new password for a local account (<c>POST /_synapse/admin/v1/reset_password/{userId}</c>).</summary>
-    Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default);
-    Task<GatewayUserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default);
+    Task ResetPasswordAsync(string userId, ResetPasswordRequest request, CancellationToken cancellationToken = default);
+    Task<UserMembershipsResponse?> GetUserMembershipsAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>One page of media uploaded by a local user. <paramref name="from"/> is the item offset.</summary>
-    Task<GatewayUserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default);
+    Task<UserMediaResult?> GetUserMediaAsync(string userId, int from, int limit, string orderBy = "created_ts", string dir = "b", CancellationToken cancellationToken = default);
     /// <summary>
     /// Deletes the first <paramref name="limit"/> of a local user's uploads, newest first, protected and quarantined
     /// media and avatars included (<c>DELETE /_synapse/admin/v1/users/{userId}/media</c>, #599). <c>total</c> is the
     /// number this call deleted.
     /// </summary>
-    Task<GatewayDeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default);
-    Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default);
-    Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default);
-    Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default);
+    Task<DeleteMediaResponse?> DeleteUserMediaAsync(string userId, int limit, CancellationToken cancellationToken = default);
+    Task<ExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default);
+    Task SetUserExperimentalFeaturesAsync(string userId, ExperimentalFeaturesRequest request, CancellationToken cancellationToken = default);
+    Task<AccountValidityResponse?> RenewAccountValidityAsync(AccountValidityRequest request, CancellationToken cancellationToken = default);
     /// <summary>A local user's devices (<c>GET /_synapse/admin/v2/users/{userId}/devices</c>, #598).</summary>
-    Task<GatewayUserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default);
+    Task<UserDeviceListResult?> GetUserDevicesAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>Renames one of a local user's devices (<c>PUT /_synapse/admin/v2/users/{userId}/devices/{deviceId}</c>, #598).</summary>
-    Task RenameUserDeviceAsync(string userId, string deviceId, GatewayDeviceUpdateRequest request, CancellationToken cancellationToken = default);
+    Task RenameUserDeviceAsync(string userId, string deviceId, DeviceUpdateRequest request, CancellationToken cancellationToken = default);
     /// <summary>
     /// Deletes some of a local user's devices and invalidates their access tokens
     /// (<c>POST /_synapse/admin/v2/users/{userId}/delete_devices</c>, #598).
     /// </summary>
-    Task DeleteUserDevicesAsync(string userId, GatewayDeleteDevicesRequest request, CancellationToken cancellationToken = default);
+    Task DeleteUserDevicesAsync(string userId, DeleteDevicesRequest request, CancellationToken cancellationToken = default);
     /// <summary>A local user's recent connections (<c>GET /_synapse/admin/v1/whois/{userId}</c>, #598).</summary>
-    Task<GatewayWhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default);
+    Task<WhoisResponse?> GetUserWhoisAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>
     /// Starts redacting a user's events as a background task (<c>POST /_synapse/admin/v1/user/{userId}/redact</c>, #600)
     /// and returns its <c>redact_id</c>.
     /// </summary>
-    Task<GatewayUserRedactResponse?> RedactUserEventsAsync(string userId, GatewayUserRedactRequest request, CancellationToken cancellationToken = default);
+    Task<UserRedactResponse?> RedactUserEventsAsync(string userId, UserRedactRequest request, CancellationToken cancellationToken = default);
     /// <summary>
     /// The status of a redaction (<c>GET /_synapse/admin/v1/user/redact_status/{redactId}</c>, #600); <c>null</c> for a
     /// redaction the homeserver doesn't know (any more).
     /// </summary>
-    Task<GatewayUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default);
+    Task<UserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default);
 
     // --- Room Management (Admin/Synapse) ---
-    Task<GatewayRoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default);
-    Task<GatewayRoomListResult.GatewayRoomListResultRoom?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default);
-    Task<GatewayRoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default);
-    Task<GatewayRoomStateResult?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default);
-    Task<GatewayRoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default);
-    Task<GatewayRoomDeleteResponse?> DeleteRoomAsync(string roomId, GatewayRoomDeleteRequest request, CancellationToken cancellationToken = default);
+    Task<RoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default);
+    Task<RoomListResult.Room?> GetRoomDetailsAsync(string roomId, CancellationToken cancellationToken = default);
+    Task<RoomMemberListResult?> GetRoomMembersAsync(string roomId, CancellationToken cancellationToken = default);
+    Task<RoomStateResult?> GetRoomStateAsync(string roomId, string? type = null, CancellationToken cancellationToken = default);
+    Task<RoomMediaListResult?> GetRoomMediaListAsync(string roomId, CancellationToken cancellationToken = default);
+    Task<RoomDeleteResponse?> DeleteRoomAsync(string roomId, RoomDeleteRequest request, CancellationToken cancellationToken = default);
     /// <summary>The status of one room deletion, or <c>null</c> if the homeserver doesn't know it (anymore) or has no such endpoint.</summary>
-    Task<GatewayRoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default);
+    Task<RoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default);
     /// <summary>The room's active and recent deletions, or <c>null</c> if there are none or the homeserver has no such endpoint.</summary>
-    Task<GatewayRoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default);
+    Task<RoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default);
     Task QuarantineMediaByRoomIdAsync(string roomId, CancellationToken cancellationToken = default);
     Task BlockRoomAsync(string roomId, bool block, CancellationToken cancellationToken = default);
-    Task<GatewayRoomBlockStatusResponse?> GetRoomBlockStatusAsync(string roomId, CancellationToken cancellationToken = default);
+    Task<RoomBlockStatusResponse?> GetRoomBlockStatusAsync(string roomId, CancellationToken cancellationToken = default);
     /// <summary>
     /// Grants a user the highest power level of a local user who is joined to the room, and invites the user if they
     /// aren't in the room and it isn't public (<c>POST /_synapse/admin/v1/rooms/{roomId}/make_room_admin</c>, #587).
@@ -104,14 +104,14 @@ public interface IMatrixGateway
     /// doesn't document them, but Synapse and Tuwunel read them for a room ID and replace them with the alias's servers for
     /// an alias.
     /// </summary>
-    Task<GatewayJoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default);
-    Task<GatewayRoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default);
-    Task<GatewayRoomMessagesResponse?> GetRoomMessagesAsync(string roomId, int? limit = null, string? from = null, string? dir = null, string? filter = null, string? to = null, CancellationToken cancellationToken = default);
-    Task<GatewayPurgeHistoryResponse?> PurgeRoomHistoryAsync(string roomId, GatewayPurgeHistoryRequest request, CancellationToken cancellationToken = default);
-    Task<GatewayPurgeHistoryStatusResponse?> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken cancellationToken = default);
+    Task<JoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default);
+    Task<RoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default);
+    Task<RoomMessagesResponse?> GetRoomMessagesAsync(string roomId, int? limit = null, string? from = null, string? dir = null, string? filter = null, string? to = null, CancellationToken cancellationToken = default);
+    Task<PurgeHistoryResponse?> PurgeRoomHistoryAsync(string roomId, PurgeHistoryRequest request, CancellationToken cancellationToken = default);
+    Task<PurgeHistoryStatusResponse?> GetPurgeHistoryStatusAsync(string purgeId, CancellationToken cancellationToken = default);
 
     // --- Room Directory (Standard CS API) ---
-    Task<GatewayMatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default);
+    Task<MatrixPublicRoomDirectoryResult?> GetPublicRoomsAsync(int limit, string? since = null, string? searchTerm = null, CancellationToken cancellationToken = default);
     Task<string?> GetRoomDirectoryVisibilityAsync(string roomId, CancellationToken cancellationToken = default);
     Task SetRoomDirectoryVisibilityAsync(string roomId, string visibility, CancellationToken cancellationToken = default);
     Task PutRoomAliasAsync(string roomAlias, string roomId, CancellationToken cancellationToken = default);
@@ -119,35 +119,35 @@ public interface IMatrixGateway
     Task<List<string>?> GetLocalRoomAliasesAsync(string roomId, CancellationToken cancellationToken = default);
 
     // --- Federation (Admin/Synapse) ---
-    Task<GatewayDestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default);
+    Task<DestinationListResult?> GetFederationDestinationListAsync(string? from, int limit, string direction, CancellationToken cancellationToken = default);
     Task ResetFederationConnectionTimeoutAsync(string destination, CancellationToken cancellationToken = default);
 
     // --- Event Reports (Admin/Synapse) ---
-    Task<GatewayEventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, GatewayEventReportListFilter? filter = null, CancellationToken cancellationToken = default);
-    Task<GatewayEventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default);
+    Task<EventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default);
+    Task<EventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default);
     Task DeleteEventReportAsync(string reportId, CancellationToken cancellationToken = default);
 
     // --- Event Forensics (Admin/Synapse) ---
-    Task<GatewayFetchEventResponse?> FetchEventAsync(string eventId, CancellationToken cancellationToken = default);
-    Task<GatewayEventContextResponse?> GetEventContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default);
-    Task<GatewayRoomHierarchyResponse?> GetRoomHierarchyAsync(string roomId, string? from, int limit, int maxDepth, CancellationToken cancellationToken = default);
-    Task<GatewayRoomMessageContextResponse?> GetRoomMessageContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default);
-    Task<GatewayTimestampToEventResponse?> GetEventForTimestampAsync(string roomId, long ts, string dir, CancellationToken cancellationToken = default);
+    Task<FetchEventResponse?> FetchEventAsync(string eventId, CancellationToken cancellationToken = default);
+    Task<EventContextResponse?> GetEventContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default);
+    Task<RoomHierarchyResponse?> GetRoomHierarchyAsync(string roomId, string? from, int limit, int maxDepth, CancellationToken cancellationToken = default);
+    Task<RoomMessageContextResponse?> GetRoomMessageContextAsync(string roomId, string eventId, int limit, CancellationToken cancellationToken = default);
+    Task<TimestampToEventResponse?> GetEventForTimestampAsync(string roomId, long ts, string dir, CancellationToken cancellationToken = default);
 
     // --- Registration Tokens (Admin/Synapse) ---
-    Task<List<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default);
-    Task<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken?> CreateRegistrationTokenAsync(GatewayRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default);
-    Task UpdateRegistrationTokenAsync(string token, GatewayRegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default);
+    Task<List<RegistrationTokenListResult.RegistrationToken>> GetRegistrationTokensAsync(CancellationToken cancellationToken = default);
+    Task<RegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default);
+    Task UpdateRegistrationTokenAsync(string token, RegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default);
     Task DeleteRegistrationTokenAsync(string token, CancellationToken cancellationToken = default);
 
     // --- Server Admin ---
-    Task<GatewayVersionResponse?> GetSynapseVersionAsync(CancellationToken cancellationToken = default);
+    Task<VersionResponse?> GetSynapseVersionAsync(CancellationToken cancellationToken = default);
 
     // --- Media (Standard/Admin) ---
     /// <summary>Opens a media download, forwarding an optional byte range. The caller must dispose the result.</summary>
-    Task<GatewayMediaDownload> OpenMediaAsync(string mxcUri, GatewayMediaByteRange? range = null, CancellationToken cancellationToken = default);
-    Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
-    Task<GatewayMediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default);
+    Task<MediaDownload> OpenMediaAsync(string mxcUri, MediaByteRange? range = null, CancellationToken cancellationToken = default);
+    Task<MediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
+    Task<MediaMetadataResponse.MediaInfo?> GetMediaMetadataAsync(string mxcUri, CancellationToken cancellationToken = default);
     Task QuarantineMediaAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
     Task QuarantineMediaAsync(string mxcUri, CancellationToken cancellationToken = default);
     Task UnquarantineMediaAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
@@ -158,11 +158,11 @@ public interface IMatrixGateway
     Task ProtectMediaAsync(string mxcUri, CancellationToken cancellationToken = default);
     Task UnprotectMediaAsync(string serverName, string mediaId, CancellationToken cancellationToken = default);
     Task UnprotectMediaAsync(string mxcUri, CancellationToken cancellationToken = default);
-    Task<GatewayPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default);
-    Task<GatewayDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default);
+    Task<PurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default);
+    Task<DeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default);
 
     // --- Background Updates ---
-    Task<GatewayBackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default);
-    Task<GatewayBackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default);
+    Task<BackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default);
+    Task<BackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default);
     Task StartBackgroundUpdatesJobAsync(string jobName, CancellationToken cancellationToken = default);
 }

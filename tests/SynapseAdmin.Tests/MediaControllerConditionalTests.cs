@@ -35,21 +35,21 @@ public class MediaControllerConditionalTests
 
     private sealed class ConfigurableMediaService : IMediaService
     {
-        public Func<OperationResult<GatewayMediaDownload>> StreamResult { get; set; } =
-            () => OperationResult<GatewayMediaDownload>.Ok(new GatewayMediaDownload
+        public Func<OperationResult<MediaDownload>> StreamResult { get; set; } =
+            () => OperationResult<MediaDownload>.Ok(new MediaDownload
             {
-                Status = GatewayMediaDownloadStatus.Full,
+                Status = MediaDownloadStatus.Full,
                 Content = new TrackingStream([1, 2, 3, 4])
             });
 
-        public Func<OperationResult<GatewayMediaMetadataResponse.MediaInfo>> MetadataResult { get; set; } =
-            () => OperationResult<GatewayMediaMetadataResponse.MediaInfo>.Failure("no metadata");
+        public Func<OperationResult<MediaMetadataResponse.MediaInfo>> MetadataResult { get; set; } =
+            () => OperationResult<MediaMetadataResponse.MediaInfo>.Failure("no metadata");
 
         public List<TrackingStream> OpenedStreams { get; } = [];
         public int StreamFetchCount { get; private set; }
         public int MetadataFetchCount { get; private set; }
 
-        public Task<OperationResult<GatewayMediaDownload>> OpenMediaAsync(string mxc, GatewayMediaByteRange? range = null, CancellationToken token = default)
+        public Task<OperationResult<MediaDownload>> OpenMediaAsync(string mxc, MediaByteRange? range = null, CancellationToken token = default)
         {
             StreamFetchCount++;
             var result = StreamResult();
@@ -57,7 +57,7 @@ public class MediaControllerConditionalTests
             return Task.FromResult(result);
         }
 
-        public Task<OperationResult<GatewayMediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default)
+        public Task<OperationResult<MediaMetadataResponse.MediaInfo>> GetMediaMetadataAsync(string mxc, CancellationToken token = default)
         {
             MetadataFetchCount++;
             return Task.FromResult(MetadataResult());
@@ -68,8 +68,8 @@ public class MediaControllerConditionalTests
         public Task<OperationResult> DeleteMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> ProtectMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
         public Task<OperationResult> UnprotectMediaAsync(string mxc, CancellationToken token = default) => throw new NotImplementedException();
-        public Task<OperationResult<GatewayPurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) => throw new NotImplementedException();
-        public Task<OperationResult<GatewayDeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) => throw new NotImplementedException();
+        public Task<OperationResult<PurgeMediaCacheResponse>> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken token = default) => throw new NotImplementedException();
+        public Task<OperationResult<DeleteMediaResponse>> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken token = default) => throw new NotImplementedException();
     }
 
     private sealed class ConfigurableSessionService : IMatrixSessionService
@@ -132,7 +132,7 @@ public class MediaControllerConditionalTests
     public async Task MatchingETag_ForDeletedMedia_Returns404(Endpoint endpoint)
     {
         var etag = await GetCachedETag();
-        _media.StreamResult = () => OperationResult<GatewayMediaDownload>.Failure("not found");
+        _media.StreamResult = () => OperationResult<MediaDownload>.Failure("not found");
 
         var result = await Invoke(CreateController(etag), endpoint);
 
@@ -145,7 +145,7 @@ public class MediaControllerConditionalTests
     {
         var etag = await GetCachedETag();
         // Synapse refuses to serve quarantined media; MediaService surfaces that as a failed stream result.
-        _media.StreamResult = () => OperationResult<GatewayMediaDownload>.Failure("Media is quarantined", MudBlazor.Severity.Warning);
+        _media.StreamResult = () => OperationResult<MediaDownload>.Failure("Media is quarantined", MudBlazor.Severity.Warning);
 
         var result = await Invoke(CreateController(etag), endpoint);
 
@@ -156,7 +156,7 @@ public class MediaControllerConditionalTests
     [MemberData(nameof(Endpoints))]
     public async Task WildcardValidator_ForMissingMedia_Returns404(Endpoint endpoint)
     {
-        _media.StreamResult = () => OperationResult<GatewayMediaDownload>.Failure("not found");
+        _media.StreamResult = () => OperationResult<MediaDownload>.Failure("not found");
 
         var result = await Invoke(CreateController("*"), endpoint);
 
@@ -265,8 +265,8 @@ public class MediaControllerConditionalTests
     {
         if (mediaType != null)
         {
-            _media.MetadataResult = () => OperationResult<GatewayMediaMetadataResponse.MediaInfo>.Ok(
-                new GatewayMediaMetadataResponse.MediaInfo { MediaType = mediaType });
+            _media.MetadataResult = () => OperationResult<MediaMetadataResponse.MediaInfo>.Ok(
+                new MediaMetadataResponse.MediaInfo { MediaType = mediaType });
         }
 
         var controller = CreateController(null);

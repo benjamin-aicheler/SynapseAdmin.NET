@@ -13,12 +13,12 @@ public interface IHomeserverDiscoveryClient
     /// Resolves the client (and, if reachable, federation) base URLs for a homeserver entered by the user.
     /// Throws <see cref="Models.HomeserverNotAllowedException"/> when the policy refuses a destination.
     /// </summary>
-    Task<GatewayHomeserverEndpoints> DiscoverAsync(string homeserverUrl, CancellationToken cancellationToken = default);
+    Task<HomeserverEndpoints> DiscoverAsync(string homeserverUrl, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Performs an <c>m.login.password</c> login against an already discovered client base URL.
     /// Throws <see cref="Models.HomeserverRateLimitedException"/> when the homeserver answers <c>429</c> or
     /// <c>M_LIMIT_EXCEEDED</c>, and an <see cref="HttpRequestException"/> with the status code for any other refusal.
     /// </summary>
-    Task<GatewayLoginResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default);
+    Task<AccessTokenResponse> LoginAsync(string clientBaseUrl, string username, string password, CancellationToken cancellationToken = default);
 }

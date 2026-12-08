@@ -1,6 +1,6 @@
 using SynapseAdmin.Gateways.Models.Responses;
 using SynapseAdmin.Models.ViewModels;
-using Device = SynapseAdmin.Gateways.Models.Responses.GatewayUserDeviceListResult.GatewayUserDevice;
+using Device = SynapseAdmin.Gateways.Models.Responses.UserDeviceListResult.Device;
 
 namespace SynapseAdmin.Extensions.Mapping;
 
@@ -25,7 +25,7 @@ public static class UserDeviceMappingExtensions
         return devices.Select(ToViewModel).ToList();
     }
 
-    public static UserConnectionViewModel ToViewModel(this GatewayWhoisResponse.WhoisConnection connection)
+    public static UserConnectionViewModel ToViewModel(this WhoisResponse.WhoisConnection connection)
     {
         return new UserConnectionViewModel
         {
@@ -39,7 +39,7 @@ public static class UserDeviceMappingExtensions
     /// The connections of every device key and session in one list, newest first, those without a time last. Synapse
     /// and Tuwunel put them all under the empty device key.
     /// </summary>
-    public static List<UserConnectionViewModel> ToConnectionViewModels(this GatewayWhoisResponse whois)
+    public static List<UserConnectionViewModel> ToConnectionViewModels(this WhoisResponse whois)
     {
         return (whois.Devices ?? [])
             .SelectMany(d => d.Value?.Sessions ?? [])

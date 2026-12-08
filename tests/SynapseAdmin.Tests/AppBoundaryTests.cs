@@ -1,3 +1,4 @@
+using SynapseAdmin.Gateways.Interfaces;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -24,6 +25,27 @@ public class AppBoundaryTests
             .ToList();
 
         Assert.Empty(misplaced);
+    }
+
+    /// <summary>
+    /// The gateway's DTOs carry no prefix (ADR 0008), so no app type may have the simple name of a public top-level
+    /// gateway type: in a file of the app's namespace that imports the gateway's, the app's type would win without a
+    /// warning.
+    /// </summary>
+    [Fact]
+    public void App_SharesNoTypeNameWithTheGateway()
+    {
+        var gatewayNames = typeof(IMatrixGateway).Assembly.GetExportedTypes()
+            .Where(t => !t.IsNested)
+            .Select(t => t.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var clashes = typeof(Program).Assembly.GetTypes()
+            .Where(t => !t.IsNested && gatewayNames.Contains(t.Name))
+            .Select(t => t.FullName)
+            .ToList();
+
+        Assert.Empty(clashes);
     }
 
     /// <summary>

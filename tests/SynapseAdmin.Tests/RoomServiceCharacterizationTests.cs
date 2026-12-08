@@ -17,7 +17,7 @@ using SynapseAdmin.Tests.Components;
 using SynapseAdmin.Tests.TestSupport;
 using SynapseAdmin.TestSupport;
 using Xunit;
-using Room = SynapseAdmin.Gateways.Models.Responses.GatewayRoomListResult.GatewayRoomListResultRoom;
+using Room = SynapseAdmin.Gateways.Models.Responses.RoomListResult.Room;
 
 namespace SynapseAdmin.Tests;
 
@@ -68,7 +68,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(RoomId, args[0]);
-                var request = Assert.IsType<GatewayRoomDeleteRequest>(args[1]);
+                var request = Assert.IsType<RoomDeleteRequest>(args[1]);
                 Assert.Equal((true, false, (string?)null, (string?)null, (string?)null),
                     (request.Block, request.Purge, request.NewRoomUserId, request.RoomName, request.Message));
                 Assert.Equal(ct, args[2]);
@@ -116,7 +116,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
             (args, ct) =>
             {
                 Assert.Equal(RoomId, args[0]);
-                var request = Assert.IsType<GatewayPurgeHistoryRequest>(args[1]);
+                var request = Assert.IsType<PurgeHistoryRequest>(args[1]);
                 Assert.Equal(((bool?)true, "$e", (long?)99), (request.DeleteLocalEvents, request.PurgeUpToEventId, request.PurgeUpToTs));
                 Assert.Equal(ct, args[2]);
             },
@@ -327,13 +327,13 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     private static readonly Dictionary<string, object?> DeleteRequestArguments =
         new() { ["RoomId"] = SanitizedRoomId, ["Block"] = true, ["Purge"] = false };
 
-    private RoomService DeletingService(Func<Task<GatewayRoomDeleteResponse?>> response) =>
+    private RoomService DeletingService(Func<Task<RoomDeleteResponse?>> response) =>
         CreateService(Stub.Create<IMatrixGateway>(s => s.On("DeleteRoomAsync", _ => response())));
 
     [Fact]
     public async Task Delete_WithDeleteId_ReportsTheRequest_ReturnsTheId_AndLogsIt()
     {
-        var service = DeletingService(() => Task.FromResult<GatewayRoomDeleteResponse?>(new() { DeleteId = DeleteId }));
+        var service = DeletingService(() => Task.FromResult<RoomDeleteResponse?>(new() { DeleteId = DeleteId }));
 
         var result = await service.DeleteRoomAsync(RoomId, block: true, purge: false, _cts.Token);
 
@@ -350,7 +350,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [InlineData(true, "  ")]
     public async Task Delete_WithoutDeleteId_ReportsTheRequest_WithAWarning(bool hasBody, string? deleteId)
     {
-        var response = hasBody ? new GatewayRoomDeleteResponse { DeleteId = deleteId } : null;
+        var response = hasBody ? new RoomDeleteResponse { DeleteId = deleteId } : null;
         var service = DeletingService(() => Task.FromResult(response));
 
         var result = await service.DeleteRoomAsync(RoomId, block: true, purge: false, _cts.Token);
@@ -378,7 +378,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
             DeleteRequestArguments, error);
     }
 
-    private RoomService DeletionStatusService(GatewayRoomDeleteStatusResponse? status) =>
+    private RoomService DeletionStatusService(RoomDeleteStatusResponse? status) =>
         CreateService(Stub.Create<IMatrixGateway>(s => s.On("GetRoomDeleteStatusAsync", _ => Task.FromResult(status))));
 
     [Theory]
@@ -435,11 +435,11 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [InlineData("d2", ":active", "d2:scheduled")]
     public async Task ActiveDeletion_PicksTheRunningDeletion_ActiveBeforeScheduled(string? expected, params string[] entries)
     {
-        var statuses = new GatewayRoomDeleteStatusListResponse
+        var statuses = new RoomDeleteStatusListResponse
         {
-            Results = entries.Select(e => e.Split(':')).Select(p => new GatewayRoomDeleteStatusResponse { DeleteId = p[0], RoomId = RoomId, Status = p[1] }).ToList()
+            Results = entries.Select(e => e.Split(':')).Select(p => new RoomDeleteStatusResponse { DeleteId = p[0], RoomId = RoomId, Status = p[1] }).ToList()
         };
-        var service = CreateService(Stub.Create<IMatrixGateway>(s => s.On("GetRoomDeleteStatusesAsync", _ => Task.FromResult<GatewayRoomDeleteStatusListResponse?>(statuses))));
+        var service = CreateService(Stub.Create<IMatrixGateway>(s => s.On("GetRoomDeleteStatusesAsync", _ => Task.FromResult<RoomDeleteStatusListResponse?>(statuses))));
 
         var result = await service.GetActiveRoomDeletionAsync(RoomId, _cts.Token);
 
@@ -465,8 +465,8 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [InlineData(null, null)]
     public async Task PurgeStatus_Failed_LogsTheHomeserversError(string? error, string? loggedError)
     {
-        var status = new GatewayPurgeHistoryStatusResponse { Status = "failed", Error = error };
-        var service = CreateService(Stub.Create<IMatrixGateway>(s => s.On("GetPurgeHistoryStatusAsync", _ => Task.FromResult<GatewayPurgeHistoryStatusResponse?>(status))));
+        var status = new PurgeHistoryStatusResponse { Status = "failed", Error = error };
+        var service = CreateService(Stub.Create<IMatrixGateway>(s => s.On("GetPurgeHistoryStatusAsync", _ => Task.FromResult<PurgeHistoryStatusResponse?>(status))));
 
         var result = await service.GetPurgeHistoryStatusAsync(PurgeId, _cts.Token);
 
@@ -479,7 +479,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Purge_Success_RemembersThePurgeId()
     {
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("PurgeRoomHistoryAsync", _ => Task.FromResult<GatewayPurgeHistoryResponse?>(new() { PurgeId = "p1" })));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("PurgeRoomHistoryAsync", _ => Task.FromResult<PurgeHistoryResponse?>(new() { PurgeId = "p1" })));
         var service = CreateService(gateway);
 
         var result = await service.PurgeRoomHistoryAsync(RoomId, new PurgeHistoryViewModel(), _cts.Token);
@@ -495,7 +495,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [InlineData("  ")]
     public async Task Purge_WithoutPurgeId_SucceedsWithAWarning_AndRemembersNothing(string purgeId)
     {
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("PurgeRoomHistoryAsync", _ => Task.FromResult<GatewayPurgeHistoryResponse?>(new() { PurgeId = purgeId })));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("PurgeRoomHistoryAsync", _ => Task.FromResult<PurgeHistoryResponse?>(new() { PurgeId = purgeId })));
         var service = CreateService(gateway);
 
         var result = await service.PurgeRoomHistoryAsync(RoomId, new PurgeHistoryViewModel(), _cts.Token);
@@ -512,7 +512,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     public async Task BlockStatus_Success_ReturnsTheMappedState_WithoutLogging(bool block, string? userId)
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetRoomBlockStatusAsync",
-            _ => Task.FromResult<GatewayRoomBlockStatusResponse?>(new() { Block = block, UserId = userId })));
+            _ => Task.FromResult<RoomBlockStatusResponse?>(new() { Block = block, UserId = userId })));
 
         var result = await CreateService(gateway).GetRoomBlockStatusAsync(RoomId, _cts.Token);
 
@@ -527,10 +527,10 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [InlineData("LocalAliases")]
     public async Task Read_Success_ReturnsTheGatewayResult_WithoutLogging(string name)
     {
-        var status = new GatewayPurgeHistoryStatusResponse { Status = "complete" };
+        var status = new PurgeHistoryStatusResponse { Status = "complete" };
         List<string> aliases = ["#a:example.com"];
         var gateway = Stub.Create<IMatrixGateway>(s => s
-            .On("GetPurgeHistoryStatusAsync", _ => Task.FromResult<GatewayPurgeHistoryStatusResponse?>(status))
+            .On("GetPurgeHistoryStatusAsync", _ => Task.FromResult<PurgeHistoryStatusResponse?>(status))
             .On("GetRoomDirectoryVisibilityAsync", _ => Task.FromResult<string?>("public"))
             .On("GetLocalRoomAliasesAsync", _ => Task.FromResult<List<string>?>(aliases)));
 
@@ -539,7 +539,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
         ResultAssert.Success(result, "");
         object? data = result switch
         {
-            OperationResult<GatewayPurgeHistoryStatusResponse> r => r.Data,
+            OperationResult<PurgeHistoryStatusResponse> r => r.Data,
             OperationResult<string> r => r.Data,
             OperationResult<List<string>> r => r.Data,
             _ => throw new InvalidOperationException(result.GetType().ToString()),
@@ -554,7 +554,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
             .On("GetRoomDetailsAsync", _ => Task.FromResult<Room?>(new Room { RoomId = RoomId }))
-            .On("GetRoomMediaListAsync", _ => Task.FromResult<GatewayRoomMediaListResult?>(null)));
+            .On("GetRoomMediaListAsync", _ => Task.FromResult<RoomMediaListResult?>(null)));
 
         var result = await CreateService(gateway).GetRoomDetailsAsync(RoomId, _cts.Token);
 
@@ -638,7 +638,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     {
         var error = new InvalidOperationException("boom");
         var gateway = Stub.Create<IMatrixGateway>(s => s
-            .On("GetLargestRoomsAsync", _ => Task.FromResult<GatewayRoomStatisticsResponse?>(new() { Rooms = [new() { RoomId = RoomId, EstimatedSize = 7 }] }))
+            .On("GetLargestRoomsAsync", _ => Task.FromResult<RoomStatisticsResponse?>(new() { Rooms = [new() { RoomId = RoomId, EstimatedSize = 7 }] }))
             .Fault("GetRoomDetailsAsync", error));
 
         var result = await CreateService(gateway).GetLargestRoomsAsync(_cts.Token);
@@ -653,7 +653,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     public async Task LargestRooms_NameLookupCancelled_KeepsTheRoomId_WithoutLogging()
     {
         var gateway = Stub.Create<IMatrixGateway>(s => s
-            .On("GetLargestRoomsAsync", _ => Task.FromResult<GatewayRoomStatisticsResponse?>(new() { Rooms = [new() { RoomId = RoomId }] }))
+            .On("GetLargestRoomsAsync", _ => Task.FromResult<RoomStatisticsResponse?>(new() { Rooms = [new() { RoomId = RoomId }] }))
             .Fault("GetRoomDetailsAsync", new TaskCanceledException()));
 
         var result = await CreateService(gateway).GetLargestRoomsAsync(_cts.Token);
@@ -764,7 +764,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     public async Task Join_Success_NamesTheUserAndTheJoinedRoom_AndLogsInformation(string room, string? answered, string named)
     {
         var gateway = TableGateway(s => s.On("JoinUserToRoomAsync",
-            _ => Task.FromResult<GatewayJoinRoomResponse?>(new() { RoomId = answered })));
+            _ => Task.FromResult<JoinRoomResponse?>(new() { RoomId = answered })));
 
         var result = await CreateService(gateway, ArgumentLocalizer()).JoinUserToRoomAsync(room, "@bob:example.com", token: _cts.Token);
 
@@ -804,7 +804,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     public async Task Join_RoomIdWithoutADomain_IsSent()
     {
         var gateway = TableGateway(out var stub, s => s.On("JoinUserToRoomAsync",
-            _ => Task.FromResult<GatewayJoinRoomResponse?>(new() { RoomId = "!QxR7a-Kq_9abc" })));
+            _ => Task.FromResult<JoinRoomResponse?>(new() { RoomId = "!QxR7a-Kq_9abc" })));
 
         var result = await CreateService(gateway).JoinUserToRoomAsync("!QxR7a-Kq_9abc", "@bob:example.com", token: _cts.Token);
 
@@ -817,7 +817,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     public async Task Join_Alias_IsSentTrimmed_WithoutServers()
     {
         var gateway = TableGateway(out var stub, s => s.On("JoinUserToRoomAsync",
-            _ => Task.FromResult<GatewayJoinRoomResponse?>(new() { RoomId = JoinRoomId })));
+            _ => Task.FromResult<JoinRoomResponse?>(new() { RoomId = JoinRoomId })));
 
         var result = await CreateService(gateway).JoinUserToRoomAsync("  #my room:example.com ", "@bob:example.com", ["", " "], _cts.Token);
 
@@ -874,7 +874,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     public async Task Join_ServerDuplicates_AreComparedOrdinally()
     {
         var gateway = TableGateway(out var stub, s => s.On("JoinUserToRoomAsync",
-            _ => Task.FromResult<GatewayJoinRoomResponse?>(new() { RoomId = JoinRoomId })));
+            _ => Task.FromResult<JoinRoomResponse?>(new() { RoomId = JoinRoomId })));
 
         await CreateService(gateway).JoinUserToRoomAsync(JoinRoomId, "@bob:example.com", ["A.org", "a.org", "A.org"], _cts.Token);
 
@@ -886,10 +886,10 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     private static readonly DateTimeOffset JumpAt = DateTimeOffset.FromUnixTimeMilliseconds(1_700_000_000_000);
     private static readonly Dictionary<string, object?> JumpArguments = new() { ["Timestamp"] = 1_700_000_000_000L, ["RoomId"] = SanitizedRoomId };
 
-    private static GatewayEvent Message(string id, string type = "m.room.message") =>
+    private static RoomEvent Message(string id, string type = "m.room.message") =>
         new() { EventId = id, Type = type, Sender = "@u:hs", OriginServerTs = 1, Content = JsonDocument.Parse("""{"body":"secret"}""").RootElement };
 
-    private static GatewayRoomMessageContextResponse JumpContext(string? start = "older", string? end = "newer") => new()
+    private static RoomMessageContextResponse JumpContext(string? start = "older", string? end = "newer") => new()
     {
         Start = start,
         End = end,
@@ -898,8 +898,8 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
         EventsAfter = [Message("$a1"), Message("$a2")],
     };
 
-    private static IMatrixGateway JumpGateway(out Stub stub, GatewayTimestampToEventResponse? before, GatewayTimestampToEventResponse? after,
-        GatewayRoomMessageContextResponse? context) =>
+    private static IMatrixGateway JumpGateway(out Stub stub, TimestampToEventResponse? before, TimestampToEventResponse? after,
+        RoomMessageContextResponse? context) =>
         TableGateway(out stub, s => s
             .On(nameof(IMatrixGateway.GetEventForTimestampAsync), a => Task.FromResult((string)a[2]! == "b" ? before : after))
             .On(nameof(IMatrixGateway.GetRoomMessageContextAsync), _ => Task.FromResult(context)));
@@ -996,7 +996,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     {
         var error = new InvalidOperationException("boom");
         var gateway = TableGateway(s => s
-            .On(nameof(IMatrixGateway.GetEventForTimestampAsync), _ => Task.FromResult<GatewayTimestampToEventResponse?>(new() { EventId = "$e" }))
+            .On(nameof(IMatrixGateway.GetEventForTimestampAsync), _ => Task.FromResult<TimestampToEventResponse?>(new() { EventId = "$e" }))
             .Fault(method, error));
 
         var result = await CreateService(gateway).GetRoomMessagesAtAsync(RoomId, JumpAt, _cts.Token);
@@ -1019,10 +1019,10 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
 
     // ---- Space children (#588) ---------------------------------------------------------------------------
 
-    private static GatewaySpaceChildEvent Link(string roomId, string content = """{ "via": ["hs"] }""", string type = "m.space.child") =>
+    private static SpaceChildEvent Link(string roomId, string content = """{ "via": ["hs"] }""", string type = "m.space.child") =>
         new() { Type = type, StateKey = roomId, Content = JsonDocument.Parse(content).RootElement };
 
-    private static IMatrixGateway HierarchyGateway(out Stub stub, GatewayRoomHierarchyResponse? page) =>
+    private static IMatrixGateway HierarchyGateway(out Stub stub, RoomHierarchyResponse? page) =>
         TableGateway(out stub, s => s.On(nameof(IMatrixGateway.GetRoomHierarchyAsync), _ => Task.FromResult(page)));
 
     [Fact]
@@ -1049,7 +1049,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task SpaceChildren_FirstPage_NamesTheSpacesValidLinks_AndTheOtherEntriesDetails()
     {
-        var page = new GatewayRoomHierarchyResponse
+        var page = new RoomHierarchyResponse
         {
             Rooms =
             [
@@ -1084,7 +1084,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task SpaceChildren_FirstPageWithoutTheSpace_HasNoChildrenList()
     {
-        var gateway = HierarchyGateway(out _, new GatewayRoomHierarchyResponse { Rooms = [new() { RoomId = "!c1:hs" }] });
+        var gateway = HierarchyGateway(out _, new RoomHierarchyResponse { Rooms = [new() { RoomId = "!c1:hs" }] });
 
         var result = await CreateService(gateway).GetSpaceChildrenAsync(RoomId, token: _cts.Token);
 
@@ -1095,7 +1095,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task SpaceChildren_LaterPage_AddsDetailsOnly()
     {
-        var page = new GatewayRoomHierarchyResponse { Rooms = [new() { RoomId = "!c9:hs", Name = "Nine" }] };
+        var page = new RoomHierarchyResponse { Rooms = [new() { RoomId = "!c9:hs", Name = "Nine" }] };
         var gateway = HierarchyGateway(out _, page);
 
         var result = await CreateService(gateway).GetSpaceChildrenAsync(RoomId, "next", _cts.Token);
@@ -1110,7 +1110,7 @@ public sealed class RoomServiceCharacterizationTests : IDisposable
     [InlineData("")]
     public async Task SpaceChildren_NullAnswerOrEmptyToken_MeansNoMorePages(string? token)
     {
-        var gateway = HierarchyGateway(out _, token == null ? null : new GatewayRoomHierarchyResponse { NextBatch = token });
+        var gateway = HierarchyGateway(out _, token == null ? null : new RoomHierarchyResponse { NextBatch = token });
 
         var result = await CreateService(gateway).GetSpaceChildrenAsync(RoomId, token: _cts.Token);
 

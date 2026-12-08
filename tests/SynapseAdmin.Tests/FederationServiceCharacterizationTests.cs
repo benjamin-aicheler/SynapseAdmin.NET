@@ -173,8 +173,8 @@ public sealed class FederationServiceCharacterizationTests : IDisposable
         var error = new InvalidOperationException("boom");
         var calls = 0;
         var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetFederationDestinationListAsync", _ => ++calls == 1
-            ? Task.FromResult<GatewayDestinationListResult?>(Page("cursor\n1", "a.example"))
-            : Task.FromException<GatewayDestinationListResult?>(error)));
+            ? Task.FromResult<DestinationListResult?>(Page("cursor\n1", "a.example"))
+            : Task.FromException<DestinationListResult?>(error)));
 
         var result = await CreateService(gateway).GetAllDestinationsAsync(_cts.Token);
 
@@ -194,7 +194,7 @@ public sealed class FederationServiceCharacterizationTests : IDisposable
         {
             calls++;
             _cts.Cancel();
-            return Task.FromResult<GatewayDestinationListResult?>(Page("cursor-1", "a.example"));
+            return Task.FromResult<DestinationListResult?>(Page("cursor-1", "a.example"));
         }));
 
         var result = await CreateService(gateway).GetAllDestinationsAsync(_cts.Token);
@@ -204,18 +204,18 @@ public sealed class FederationServiceCharacterizationTests : IDisposable
         Assert.Empty(_logger.Entries);
     }
 
-    private static GatewayDestinationListResult Page(string? nextToken, params string[] destinations) =>
+    private static DestinationListResult Page(string? nextToken, params string[] destinations) =>
         Page(nextToken, destinations.Length, destinations);
 
-    private static GatewayDestinationListResult Page(string? nextToken, int total, params string[] destinations) => new()
+    private static DestinationListResult Page(string? nextToken, int total, params string[] destinations) => new()
     {
         Total = total,
         NextToken = nextToken,
-        Destinations = destinations.Select(d => new GatewayDestinationListResult.GatewayDestinationListResultDestination { Destination = d }).ToList(),
+        Destinations = destinations.Select(d => new DestinationListResult.FederationDestination { Destination = d }).ToList(),
     };
 
     /// <summary>A gateway that answers the list requests with these pages in order.</summary>
-    private static IMatrixGateway PagedGateway(out Stub stub, params GatewayDestinationListResult?[] pages)
+    private static IMatrixGateway PagedGateway(out Stub stub, params DestinationListResult?[] pages)
     {
         var next = 0;
         var gateway = Stub.Create<IMatrixGateway>(out stub);

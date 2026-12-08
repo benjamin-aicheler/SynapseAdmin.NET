@@ -12,7 +12,7 @@ public static class EventContextMappingExtensions
     /// The context oldest first on both sides: the API returns <c>events_before</c> newest first, so the mapper lists
     /// them in reverse.
     /// </summary>
-    public static EventContextViewModel ToContextViewModel(this GatewayEventContextResponse context)
+    public static EventContextViewModel ToContextViewModel(this EventContextResponse context)
     {
         return new EventContextViewModel
         {

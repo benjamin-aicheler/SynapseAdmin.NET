@@ -36,7 +36,7 @@ public class JsonStringConverterTests
         }
         """;
 
-        var parsed = JsonSerializer.Deserialize<GatewayUserMediaResult>(json, Options);
+        var parsed = JsonSerializer.Deserialize<UserMediaResult>(json, Options);
 
         Assert.NotNull(parsed);
         Assert.Equal("50", parsed.NextToken);

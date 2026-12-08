@@ -29,7 +29,7 @@ internal sealed class TuwunelAdminGateway(
     /// rooms. Both filter by directory visibility for <c>public_rooms</c>, and both count and page after filtering.
     /// </para>
     /// </summary>
-    public override Task<GatewayRoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
+    public override Task<RoomListResult?> GetRoomListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, bool? publicRooms = null, bool? emptyRooms = null, CancellationToken cancellationToken = default)
     {
         if (RoomSortKeys.IsLargestFirst(orderBy))
         {
@@ -45,7 +45,7 @@ internal sealed class TuwunelAdminGateway(
     /// Synapse keeps. It honors <c>keep_profiles</c>, but no correction in the gateway can make the selection match, so
     /// nothing is sent.
     /// </summary>
-    public override Task<GatewayDeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default) =>
+    public override Task<DeleteMediaResponse?> DeleteLocalMediaAsync(long beforeTs, long sizeGt, bool keepProfiles, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     // Room deletion is refused with both of its status reads (#559). Tuwunel (1.8.1, 2.0.0) serves the three routes with
@@ -55,15 +55,15 @@ internal sealed class TuwunelAdminGateway(
     // in another tool isn't reported as done either.
 
     /// <summary>Refused (#559): Tuwunel's deletion can purge after failed evictions and hide failed purge steps.</summary>
-    public override Task<GatewayRoomDeleteResponse?> DeleteRoomAsync(string roomId, GatewayRoomDeleteRequest request, CancellationToken cancellationToken = default) =>
+    public override Task<RoomDeleteResponse?> DeleteRoomAsync(string roomId, RoomDeleteRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused (#559): Tuwunel's <c>complete</c> doesn't mean what Synapse's does.</summary>
-    public override Task<GatewayRoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default) =>
+    public override Task<RoomDeleteStatusResponse?> GetRoomDeleteStatusAsync(string deleteId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused (#559): Tuwunel's <c>complete</c> doesn't mean what Synapse's does.</summary>
-    public override Task<GatewayRoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default) =>
+    public override Task<RoomDeleteStatusListResponse?> GetRoomDeleteStatusesAsync(string roomId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     // Tuwunel (1.8.1 to 2.0.0) deletes a registration token as soon as it is invalid, the next time tokens are listed or
@@ -72,7 +72,7 @@ internal sealed class TuwunelAdminGateway(
     // the token invalid at once is therefore refused, so Tuwunel doesn't delete it (#548).
 
     /// <summary>Refuses a cap of 0 or an expiry in the past, which Tuwunel would answer by deleting the token (#548).</summary>
-    public override Task<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken?> CreateRegistrationTokenAsync(GatewayRegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
+    public override Task<RegistrationTokenListResult.RegistrationToken?> CreateRegistrationTokenAsync(RegistrationTokenCreateRequest request, CancellationToken cancellationToken = default)
     {
         if (request.UsesAllowed == 0 || IsInThePast(request.ExpiryTime))
         {
@@ -86,7 +86,7 @@ internal sealed class TuwunelAdminGateway(
     /// Refuses an expiry in the past, and a cap at or below the token's uses so far, which it reads first (Tuwunel
     /// consumes a use in one step, so <c>completed</c> is every use). Only that read is sent before a refusal (#548).
     /// </summary>
-    public override async Task UpdateRegistrationTokenAsync(string token, GatewayRegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default)
+    public override async Task UpdateRegistrationTokenAsync(string token, RegistrationTokenUpdateRequest request, CancellationToken cancellationToken = default)
     {
         if (IsInThePast(request.ExpiryTime))
         {
@@ -95,7 +95,7 @@ internal sealed class TuwunelAdminGateway(
 
         if (request.UsesAllowed is { } cap)
         {
-            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<GatewayRegistrationTokenListResult.GatewayRegistrationTokenListResultToken>(
+            var current = await Homeserver.ClientHttpClient.GetFromJsonAsync<RegistrationTokenListResult.RegistrationToken>(
                 $"/_synapse/admin/v1/registration_tokens/{token.UrlEncode()}", cancellationToken: cancellationToken);
             if (cap <= current.Completed)
             {
@@ -112,7 +112,7 @@ internal sealed class TuwunelAdminGateway(
     /// Tuwunel ignores <c>order_by</c> and always sorts users by user ID, so any other key would return a different
     /// order than requested: only <c>name</c> is sent. Its <c>creation_ts</c> of 0 is reported as unknown.
     /// </summary>
-    public override async Task<GatewayUserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public override async Task<UserListResult?> GetUserListAsync(int offset, int limit, string orderBy, string direction, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         if (!string.Equals(orderBy, "name", StringComparison.Ordinal))
         {
@@ -128,7 +128,7 @@ internal sealed class TuwunelAdminGateway(
         return result;
     }
 
-    public override async Task<GatewayUserListResult.GatewayUserListResultUser?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
+    public override async Task<UserListResult.User?> GetUserDetailsAsync(string userId, CancellationToken cancellationToken = default)
     {
         var user = await base.GetUserDetailsAsync(userId, cancellationToken);
         if (user != null)
@@ -146,7 +146,7 @@ internal sealed class TuwunelAdminGateway(
     /// which is how Tuwunel marks an account as active, so it reactivates a deactivated account that Synapse leaves
     /// deactivated: the account is read first, and the reset refused if it is deactivated.
     /// </summary>
-    public override async Task ResetPasswordAsync(string userId, GatewayResetPasswordRequest request, CancellationToken cancellationToken = default)
+    public override async Task ResetPasswordAsync(string userId, ResetPasswordRequest request, CancellationToken cancellationToken = default)
     {
         if (string.Equals(userId, UserId, StringComparison.Ordinal))
         {
@@ -162,7 +162,7 @@ internal sealed class TuwunelAdminGateway(
     }
 
     /// <summary>Tuwunel stores no creation time and sends 0 for it, which would show as 1970.</summary>
-    private static void ClearUnknownCreationTs(GatewayUserListResult.GatewayUserListResultUser user)
+    private static void ClearUnknownCreationTs(UserListResult.User user)
     {
         if (user.CreationTs == 0)
         {
@@ -176,11 +176,11 @@ internal sealed class TuwunelAdminGateway(
     // (ADR 0006, #600).
 
     /// <summary>Refused (#600): Tuwunel can select other events than Synapse for the same request.</summary>
-    public override Task<GatewayUserRedactResponse?> RedactUserEventsAsync(string userId, GatewayUserRedactRequest request, CancellationToken cancellationToken = default) =>
+    public override Task<UserRedactResponse?> RedactUserEventsAsync(string userId, UserRedactRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused (#600), with the redaction: its <c>complete</c> doesn't describe Synapse's selection.</summary>
-    public override Task<GatewayUserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) =>
+    public override Task<UserRedactStatusResponse?> GetUserRedactionStatusAsync(string redactId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     // Tuwunel 1.8.2 and 2.0.0 serve both room recovery endpoints, with differences (#587, SPEC.md §10). Make room
@@ -215,13 +215,13 @@ internal sealed class TuwunelAdminGateway(
     /// </list>
     /// A failed read or invite propagates, so nothing more is sent.
     /// </summary>
-    public override async Task<GatewayJoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default)
+    public override async Task<JoinRoomResponse?> JoinUserToRoomAsync(string roomIdOrAlias, string userId, IReadOnlyList<string>? serverNames = null, CancellationToken cancellationToken = default)
     {
         var roomId = roomIdOrAlias.StartsWith('#') ? await ResolveAliasAsync(roomIdOrAlias, cancellationToken) : roomIdOrAlias;
         if (await HasJoinedLocalMemberAsync(roomId, cancellationToken) && await NeedsInviteBeforeJoinAsync(roomId, cancellationToken))
         {
             var url = $"/_matrix/client/v3/rooms/{roomId.UrlEncode()}/invite";
-            using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, new GatewayMatrixRoomInviteRequest { UserId = userId }, cancellationToken: cancellationToken);
+            using var resp = await Homeserver.ClientHttpClient.PostAsJsonAsync(url, new MatrixRoomInviteRequest { UserId = userId }, cancellationToken: cancellationToken);
             resp.EnsureSuccessStatusCode();
         }
 
@@ -302,11 +302,11 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>
-    public override Task<GatewayEventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, GatewayEventReportListFilter? filter = null, CancellationToken cancellationToken = default) =>
+    public override Task<EventReportListResult?> GetEventReportListAsync(int offset, int limit, string direction, EventReportListFilter? filter = null, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>
-    public override Task<GatewayEventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default) =>
+    public override Task<EventReportDetailsResponse?> GetEventReportDetailsAsync(string reportId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no event report store.</summary>
@@ -314,23 +314,23 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel has no account validity.</summary>
-    public override Task<GatewayAccountValidityResponse?> RenewAccountValidityAsync(GatewayAccountValidityRequest request, CancellationToken cancellationToken = default) =>
+    public override Task<AccountValidityResponse?> RenewAccountValidityAsync(AccountValidityRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's feature flags are server-wide, not per user.</summary>
-    public override Task<GatewayExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default) =>
+    public override Task<ExperimentalFeaturesResponse?> GetUserExperimentalFeaturesAsync(string userId, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's feature flags are server-wide, not per user.</summary>
-    public override Task SetUserExperimentalFeaturesAsync(string userId, GatewayExperimentalFeaturesRequest request, CancellationToken cancellationToken = default) =>
+    public override Task SetUserExperimentalFeaturesAsync(string userId, ExperimentalFeaturesRequest request, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's database (RocksDB) has no background updates.</summary>
-    public override Task<GatewayBackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default) =>
+    public override Task<BackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's database (RocksDB) has no background updates.</summary>
-    public override Task<GatewayBackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default) =>
+    public override Task<BackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: Tuwunel's database (RocksDB) has no background updates.</summary>
@@ -338,14 +338,14 @@ internal sealed class TuwunelAdminGateway(
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>Refused: the room size estimate is PostgreSQL-only, even in Synapse.</summary>
-    public override Task<GatewayRoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default) =>
+    public override Task<RoomStatisticsResponse?> GetLargestRoomsAsync(CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     /// <summary>
     /// Refused. Tuwunel selects cached remote media for <c>POST /_synapse/admin/v1/purge_media_cache</c> by when the file
     /// was stored instead of when it was last accessed, so it would also remove recently used media that Synapse keeps.
     /// </summary>
-    public override Task<GatewayPurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default) =>
+    public override Task<PurgeMediaCacheResponse?> PurgeRemoteMediaCacheAsync(long beforeTs, CancellationToken cancellationToken = default) =>
         throw new OperationNotSupportedByHomeserverException();
 
     private static bool IsInThePast(long? unixMs) =>

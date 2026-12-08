@@ -30,11 +30,11 @@ public class RoomGalleryNullMediaTests : DetailPageTestBase
         _gateway
             .On("get_SupportsAdminApi", _ => true)
             .On("get_HomeserverUrl", _ => "https://hs")
-            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<GatewayRoomListResult.GatewayRoomListResultRoom?>(
+            .On(nameof(IMatrixGateway.GetRoomDetailsAsync), _ => Task.FromResult<RoomListResult.Room?>(
                 new() { RoomId = RoomId, Name = "Alpha Lounge" }))
-            .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<GatewayRoomMemberListResult?>(new()))
-            .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<GatewayRoomStateResult?>(new()))
-            .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ => Task.FromResult<GatewayRoomMediaListResult?>(null));
+            .On(nameof(IMatrixGateway.GetRoomMembersAsync), _ => Task.FromResult<RoomMemberListResult?>(new()))
+            .On(nameof(IMatrixGateway.GetRoomStateAsync), _ => Task.FromResult<RoomStateResult?>(new()))
+            .On(nameof(IMatrixGateway.GetRoomMediaListAsync), _ => Task.FromResult<RoomMediaListResult?>(null));
         var session = Stub.Create<IMatrixSessionService>(s => s
             .On("get_Gateway", _ => gateway)
             .On("get_IsLoggedIn", _ => true));

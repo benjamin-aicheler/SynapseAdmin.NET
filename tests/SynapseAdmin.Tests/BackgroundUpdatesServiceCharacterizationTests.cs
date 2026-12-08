@@ -144,12 +144,12 @@ public sealed class BackgroundUpdatesServiceCharacterizationTests : IDisposable
     [Fact]
     public async Task Status_Success_MapsTheStatus_WithoutLogging()
     {
-        var status = new GatewayBackgroundUpdatesStatusResponse
+        var status = new BackgroundUpdatesStatusResponse
         {
             Enabled = true,
             CurrentUpdates = new() { ["main"] = new() { Name = "populate_stats", TotalItemCount = 5 } },
         };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetBackgroundUpdatesStatusAsync", _ => Task.FromResult<GatewayBackgroundUpdatesStatusResponse?>(status)));
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("GetBackgroundUpdatesStatusAsync", _ => Task.FromResult<BackgroundUpdatesStatusResponse?>(status)));
 
         var result = await CreateService(gateway).GetStatusAsync(_cts.Token);
 
@@ -165,8 +165,8 @@ public sealed class BackgroundUpdatesServiceCharacterizationTests : IDisposable
     [InlineData(false, "BackgroundUpdatesStatus: Paused")]
     public async Task SetEnabled_Success_ReportsTheServersState_WithoutLogging(bool enabled, string message)
     {
-        var response = new GatewayBackgroundUpdatesEnabledResponse { Enabled = enabled };
-        var gateway = Stub.Create<IMatrixGateway>(s => s.On("SetBackgroundUpdatesEnabledAsync", _ => Task.FromResult<GatewayBackgroundUpdatesEnabledResponse?>(response)));
+        var response = new BackgroundUpdatesEnabledResponse { Enabled = enabled };
+        var gateway = Stub.Create<IMatrixGateway>(s => s.On("SetBackgroundUpdatesEnabledAsync", _ => Task.FromResult<BackgroundUpdatesEnabledResponse?>(response)));
 
         var result = await CreateService(gateway).SetEnabledAsync(true, _cts.Token);
 
