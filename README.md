@@ -6,6 +6,7 @@
   <a href="https://github.com/benjamin-aicheler/SynapseAdmin.NET/actions"><img src="https://img.shields.io/github/actions/workflow/status/benjamin-aicheler/SynapseAdmin.NET/dotnet.yml?branch=main" alt="GitHub build status" /></a>
   <a href="https://github.com/benjamin-aicheler/SynapseAdmin.NET/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/benjamin-aicheler/SynapseAdmin.NET/codeql.yml?branch=main&label=CodeQL" alt="CodeQL status" /></a>
   <a href="https://github.com/benjamin-aicheler/SynapseAdmin.NET/pkgs/container/synapseadmin.net"><img src="https://img.shields.io/github/v/release/benjamin-aicheler/SynapseAdmin.NET?label=Docker&logo=github&color=blue" alt="GHCR Docker Image" /></a>
+  <a href="https://hub.docker.com/r/benjaminaicheler/synapseadmin.net"><img src="https://img.shields.io/docker/v/benjaminaicheler/synapseadmin.net?sort=semver&label=Docker%20Hub&logo=docker&color=blue" alt="Docker Hub Image" /></a>
   <a href="#verifying-the-image-signature"><img src="https://img.shields.io/badge/cosign-signed-2E2F5B?style=flat" alt="Images signed with cosign" /></a>
   <img src="https://img.shields.io/badge/.NET_10-512BD4?style=flat&logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/Blazor-512BD4?style=flat&logo=blazor&logoColor=white" alt="Blazor" />
@@ -77,7 +78,7 @@ SynapseAdmin.NET uses **AES-256-GCM** (via PBKDF2-SHA256) to encrypt the ASP.NET
 
 ### Verifying the Image Signature
 
-Every image the CI publishes to GHCR is signed with [cosign](https://github.com/sigstore/cosign) (keyless, through the GitHub Actions workflow's identity), and the signature is recorded in Sigstore's public transparency log. To check that an image was built by this repository's workflow, run cosign v3 or later (cosign v2 reports `no signatures found`):
+Every image the CI publishes to GHCR and Docker Hub is signed with [cosign](https://github.com/sigstore/cosign) (keyless, through the GitHub Actions workflow's identity), and the signature is recorded in Sigstore's public transparency log. To check that an image was built by this repository's workflow, run cosign v3 or later (cosign v2 reports `no signatures found`):
 
 ```bash
 cosign verify ghcr.io/benjamin-aicheler/synapseadmin.net:latest \
@@ -85,7 +86,7 @@ cosign verify ghcr.io/benjamin-aicheler/synapseadmin.net:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Replace `latest` with the tag you deploy, such as `1.17.1`.
+Replace `latest` with the tag you deploy, such as `1.17.1`. For an image from Docker Hub, verify `docker.io/benjaminaicheler/synapseadmin.net` instead.
 
 ## Technologies
 
@@ -130,7 +131,7 @@ dotnet run --project src/SynapseAdmin/SynapseAdmin.csproj
 
 ### Running with Docker
 
-You can run the application using our pre-built images from the [GitHub Container Registry](https://github.com/benjamin-aicheler/SynapseAdmin.NET/pkgs/container/synapseadmin.net).
+You can run the application using our pre-built images from the [GitHub Container Registry](https://github.com/benjamin-aicheler/SynapseAdmin.NET/pkgs/container/synapseadmin.net). The same images, with the same tags, are on [Docker Hub](https://hub.docker.com/r/benjaminaicheler/synapseadmin.net) as `benjaminaicheler/synapseadmin.net`: use that name in place of `ghcr.io/benjamin-aicheler/synapseadmin.net` to pull from there.
 
 #### Using Docker Compose (Recommended)
 The easiest way to get started is by using the default `docker-compose.yml` file. **Important:** Change the `DP_PASSPHRASE` value in the file to a secure, random string to encrypt the Data Protection keys on disk (`./keys`).

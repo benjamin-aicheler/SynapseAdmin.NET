@@ -12,7 +12,7 @@
 - **External systems:**
   - **Target Matrix Homeserver (Synapse >= 1.145.0, Tuwunel >= 1.8.2, or generic Matrix server):** Source of truth for all Matrix state, authentication, media, and administration operations via `/.well-known/matrix/*`, `/_matrix/client/*`, `/_matrix/federation/v1/version`, and `/_synapse/admin/*`.
   - **Google Fonts CDN (`fonts.googleapis.com`):** Delivers the `Roboto` web font referenced in `src/SynapseAdmin/Components/App.razor`.
-  - **GitHub / GHCR (CI/CD & distribution only):** Hosts source, CI workflows, Dependabot, and signed container images (`ghcr.io/benjamin-aicheler/synapseadmin.net`).
+  - **GitHub / GHCR / Docker Hub (CI/CD & distribution only):** GitHub hosts source, CI workflows and Dependabot; GHCR (`ghcr.io/benjamin-aicheler/synapseadmin.net`) and Docker Hub (`docker.io/benjaminaicheler/synapseadmin.net`) host the same signed container images.
 
 ```mermaid
 flowchart LR
@@ -275,7 +275,7 @@ sequenceDiagram
 - **Hosting:** Self-hosted Docker container (or local .NET process) running as non-root `app` user (`UID 1654`), typically bound to `127.0.0.1:8080:8080` behind a TLS-terminating reverse proxy (Nginx, Caddy, Traefik, etc.), according to the administrator's infrastructure setup. Multi-replica setups require sticky sessions, shared `/app/keys` with matching `DP_PASSPHRASE`, and optionally a distributed `ILoginRateLimitStore` (`README.md`).
 - **CI/CD pipeline:**
   - `.github/workflows/dotnet.yml`: Recursive submodule checkout, `dotnet restore`, `dotnet build`, and `dotnet test` on `main` pushes and PRs.
-  - `.github/workflows/docker-image.yml`: Multi-architecture (`linux/amd64`, `linux/arm64`) Docker Buildx build, push to `ghcr.io/benjamin-aicheler/synapseadmin.net` on `main`/tags/releases, and artifact signing with Sigstore `cosign`.
+  - `.github/workflows/docker-image.yml`: Multi-architecture (`linux/amd64`, `linux/arm64`) Docker Buildx build, push to `ghcr.io/benjamin-aicheler/synapseadmin.net` and to the Docker Hub repository named by the Actions variable `DOCKERHUB_REPOSITORY` (`benjaminaicheler/synapseadmin.net`; skipped when unset, as in forks; login with the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`) on `main`/tags/releases, artifact signing with Sigstore `cosign` in both registries, and, on `main`, the Docker Hub repository description from `DOCKERHUB.md` (`peter-evans/dockerhub-description`).
   - `.github/workflows/codeql.yml`: CodeQL security analysis for `actions`, `csharp`, and `javascript-typescript`.
   - `.github/dependabot.yml`: Weekly dependency PRs for NuGet (app and tests), GitHub Actions, Docker base images, and DevContainers (`LibMatrix` submodule is updated manually). It ignores new .NET major versions, so the app stays on .NET 10 (AGENTS.md, ".NET Version Policy").
 - **Configuration & secrets management:**

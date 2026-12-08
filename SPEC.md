@@ -249,7 +249,7 @@ SynapseAdmin.NET addresses this by acting as a dedicated, containerized administ
 |---|---|---|---|
 | Build & automated test suite | Current `tests/SynapseAdmin.Tests` suite | 100% build & test pass on every PR/push to `main` | `dotnet build` and `dotnet test` in `.github/workflows/dotnet.yml` |
 | Static security analysis | CodeQL workflow enabled | Zero unresolved high/critical CodeQL alerts | `.github/workflows/codeql.yml` (`actions`, `csharp`, `javascript-typescript`) |
-| Container supply chain | Multi-arch GHCR builds | Signed `linux/amd64` and `linux/arm64` images on `main`/releases | `.github/workflows/docker-image.yml` with Sigstore `cosign` |
+| Container supply chain | Multi-arch GHCR and Docker Hub builds | Signed `linux/amd64` and `linux/arm64` images on `main`/releases, with the same tags in both registries | `.github/workflows/docker-image.yml` with Sigstore `cosign` |
 
 ## 13. Risks
 
