@@ -5,8 +5,7 @@ on:
     branches: [ "main" ]
     tags: [ 'v*.*.*' ]
   pull_request:
-    # feature/gateway-naming: temporary integration branch for #643, removed before its merge into main
-    branches: [ "main", "feature/gateway-naming" ]
+    branches: [ "main" ]
   release:
     types: [published]
 
