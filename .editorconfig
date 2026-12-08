@@ -1,5 +1,6 @@
 # Formatting reference for SynapseAdmin.NET (decision H-01, #396).
-# Records the existing code style only: no analyzer severities are set here, so the build output is unchanged.
+# Records the existing code style. The one analyzer severity below, IDE0005, is shown by the editor only: builds don't run
+# the IDE style rules (EnforceCodeStyleInBuild is not set), so the build output and CI are unchanged.
 # The LibMatrix/ and ArcaneLibs/ submodules have their own .editorconfig (root = true) and are not affected.
 root = true
 
@@ -16,6 +17,8 @@ indent_size = 4
 [*.cs]
 csharp_new_line_before_open_brace = all
 dotnet_sort_system_directives_first = false
+# Unused using directives show as warnings in the editor (VS Code, Visual Studio, Rider), not only greyed out.
+dotnet_diagnostic.IDE0005.severity = warning
 
 [*.{json,yml,yaml,csproj,props,targets,slnx,xml,resx}]
 indent_size = 2
