@@ -135,6 +135,136 @@ public class HomeserverDestinationPolicyTests
         Assert.Contains("good.example", policy.Describe());
     }
 
+    // ---- Entry parsing and address forms (#692) ---------------------------------------------------
+
+    /// <summary>
+    /// Blank entries are skipped, so a value of only separators or whitespace means no allowlist, not one that refuses
+    /// every homeserver.
+    /// </summary>
+    [Fact]
+    public void BlankEntries_AreSkipped_AndLeaveNoAllowlist()
+    {
+        var invalid = new List<string>();
+
+        var direct = new HomeserverDestinationPolicy(["", " ", "\t"], invalid.Add);
+        var configured = HomeserverDestinationPolicy.FromConfiguration(" , ;; ", invalid.Add);
+
+        Assert.Empty(invalid);
+        foreach (var policy in new[] { direct, configured })
+        {
+            Assert.False(policy.HasAllowlist);
+            policy.EnsureEntryAllowed(new Uri("https://matrix.org"));
+        }
+    }
+
+    /// <summary>An IPv4-mapped IPv6 address is judged as the IPv4 address it carries.</summary>
+    [Theory]
+    [InlineData("::ffff:127.0.0.1", true)]
+    [InlineData("::ffff:10.0.0.1", true)]
+    [InlineData("::ffff:169.254.169.254", true)]
+    [InlineData("::ffff:192.168.1.10", true)]
+    [InlineData("::ffff:8.8.8.8", false)]
+    public void IsInternal_JudgesIPv4MappedAddressesAsIPv4(string address, bool expected)
+    {
+        Assert.Equal(expected, HomeserverDestinationPolicy.IsInternal(IPAddress.Parse(address)));
+    }
+
+    /// <summary>
+    /// A host name that resolves to an IPv4-mapped internal address is refused at connect time, and a mapped address in a
+    /// listed network is allowed.
+    /// </summary>
+    [Fact]
+    public void ResolvedIPv4MappedAddress_IsCheckedAsIPv4()
+    {
+        var open = HomeserverDestinationPolicy.FromConfiguration(null);
+        var listed = HomeserverDestinationPolicy.FromConfiguration("10.0.0.0/8");
+
+        Assert.False(open.IsAddressAllowed("matrix.example", 443, IPAddress.Parse("::ffff:169.254.169.254")));
+        Assert.False(open.IsAddressAllowed("matrix.example", 443, IPAddress.Parse("::ffff:10.0.0.5")));
+        Assert.True(open.IsAddressAllowed("matrix.example", 443, IPAddress.Parse("::ffff:8.8.8.8")));
+        Assert.True(listed.IsAddressAllowed("matrix.example", 443, IPAddress.Parse("::ffff:10.0.0.5")));
+        Assert.False(listed.IsAddressAllowed("matrix.example", 443, IPAddress.Parse("::ffff:192.168.0.1")));
+    }
+
+    /// <summary>An IPv4-mapped address typed as the homeserver matches the IPv4 network listed for it, and only that one.</summary>
+    [Fact]
+    public void IPv4MappedHostLiteral_MatchesTheListedIPv4Network()
+    {
+        var policy = HomeserverDestinationPolicy.FromConfiguration("10.0.0.0/8");
+
+        policy.EnsureEntryAllowed(new Uri("https://[::ffff:10.0.0.5]"));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureEntryAllowed(new Uri("https://[::ffff:192.168.0.1]")));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureEntryAllowed(new Uri("https://[::ffff:127.0.0.1]")));
+    }
+
+    /// <summary>A bare IP entry lists that one address, on any port, whatever host name resolves to it.</summary>
+    [Theory]
+    [InlineData("10.0.0.5", "10.0.0.5", "10.0.0.6")]
+    [InlineData("fd00::1", "fd00::1", "fd00::2")]
+    [InlineData("[fd00::1]", "fd00::1", "fd00::2")]
+    public void SingleAddressEntry_ListsExactlyThatAddress(string entry, string listed, string neighbour)
+    {
+        var invalid = new List<string>();
+        var policy = HomeserverDestinationPolicy.FromConfiguration(entry, invalid.Add);
+
+        Assert.Empty(invalid);
+        Assert.True(policy.IsAddressAllowed("synapse.lan", 8448, IPAddress.Parse(listed)));
+        Assert.True(policy.IsAddressAllowed("other.lan", 443, IPAddress.Parse(listed)));
+        Assert.False(policy.IsAddressAllowed("synapse.lan", 8448, IPAddress.Parse(neighbour)));
+        var host = listed.Contains(':') ? $"[{listed}]" : listed;
+        policy.EnsureEntryAllowed(new Uri($"https://{host}:8448"));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureEntryAllowed(new Uri($"https://{(neighbour.Contains(':') ? $"[{neighbour}]" : neighbour)}")));
+    }
+
+    /// <summary>
+    /// An address with a port is a <c>host:port</c> entry: HTTPS to that address on that port only. It doesn't list the
+    /// address for a host name that resolves to it.
+    /// </summary>
+    [Theory]
+    [InlineData("10.0.0.5:8448", "10.0.0.5", "10.0.0.5")]
+    [InlineData("[fd00::1]:8448", "[fd00::1]", "fd00::1")]
+    public void AddressWithPortEntry_ListsThatPortOnly(string entry, string uriHost, string address)
+    {
+        var invalid = new List<string>();
+        var policy = HomeserverDestinationPolicy.FromConfiguration(entry, invalid.Add);
+
+        Assert.Empty(invalid);
+        policy.EnsureEntryAllowed(new Uri($"https://{uriHost}:8448"));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureEntryAllowed(new Uri($"https://{uriHost}:9000")));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureEntryAllowed(new Uri($"https://{uriHost}")));
+        Assert.False(policy.IsAddressAllowed(address, 9000, IPAddress.Parse(address)));
+        Assert.False(policy.IsAddressAllowed("synapse.lan", 8448, IPAddress.Parse(address)));
+    }
+
+    /// <summary>Entries that are no host, URL, network or address are reported, and the allowlist refuses everything else.</summary>
+    [Theory]
+    [InlineData("matrix.org/path")]
+    [InlineData("matrix.org?x=1")]
+    [InlineData("bad host")]
+    [InlineData("https://")]
+    [InlineData("http://matrix.org/_matrix")]
+    public void UnparseableEntry_IsReported_AndFailsClosed(string entry)
+    {
+        var invalid = new List<string>();
+        var policy = HomeserverDestinationPolicy.FromConfiguration(entry, invalid.Add);
+
+        Assert.Equal([entry], invalid);
+        Assert.True(policy.HasAllowlist);
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureEntryAllowed(new Uri("https://matrix.org")));
+    }
+
+    /// <summary>Only absolute http(s) URLs pass, at the entry and on every hop, even for a listed host.</summary>
+    [Fact]
+    public void NonHttpOrRelativeUrl_IsRefused()
+    {
+        var policy = HomeserverDestinationPolicy.FromConfiguration("matrix.org");
+
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureEntryAllowed(new Uri("ftp://matrix.org")));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureHopAllowed(new Uri("ftp://matrix.org")));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureHopAllowed(new Uri("file:///etc/passwd")));
+        Assert.Throws<HomeserverNotAllowedException>(() => policy.EnsureHopAllowed(new Uri("/_matrix/client/versions", UriKind.Relative)));
+    }
+
     // ---- End-to-end against controlled loopback endpoints ----------------------------------------
 
     [Fact]
