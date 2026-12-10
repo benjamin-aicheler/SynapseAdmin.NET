@@ -214,6 +214,7 @@ When running behind a reverse proxy with SSL/TLS termination, the application re
   - `matrix.example.com` or `matrix.example.com:8448` allows that host over HTTPS.
   - `http://synapse:8008` allows that host and port over plain HTTP, including private addresses. Use this for a Synapse container on the same Docker network.
   - `10.0.0.0/8` or `10.0.0.5` exempts those addresses from the internal-address rule (HTTPS only).
+  - `10.0.0.5:8448` or `[fd00::1]:8448` allows that address on that port only, over HTTPS.
 
   When the list is non-empty, any homeserver not on it is refused before any request is sent. Delegated public hosts (e.g. `matrix.org` → `matrix-client.matrix.org`) do not need their own entry. Invalid entries are logged and ignored. If the variable is set but contains no valid entry, **all** homeservers are refused (fail closed). The effective policy is logged at startup.
 
