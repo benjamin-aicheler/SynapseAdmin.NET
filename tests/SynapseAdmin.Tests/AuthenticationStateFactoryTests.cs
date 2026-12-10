@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.JSInterop;
 using SynapseAdmin.Interfaces;
 using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Models;
 using SynapseAdmin.Services;
 using SynapseAdmin.Tests.Components;
+using SynapseAdmin.Tests.TestSupport;
 using Xunit;
 
 namespace SynapseAdmin.Tests;
@@ -94,31 +94,5 @@ public sealed class AuthenticationStateFactoryTests
             .On(nameof(IMatrixSessionService.RestoreSessionAsync), _ => Task.FromResult(OperationResult.Ok())));
         storage = new ProtectedLocalStorage(new FakeLocalStorageJsRuntime(), new EphemeralDataProtectionProvider());
         return new MatrixAuthenticationStateProvider(storage, session, new HttpContextAccessor(), NullLogger<MatrixAuthenticationStateProvider>.Instance);
-    }
-
-    /// <summary>In-memory stand-in for the browser's <c>localStorage</c>, as called by <see cref="ProtectedLocalStorage"/>.</summary>
-    private sealed class FakeLocalStorageJsRuntime : IJSRuntime
-    {
-        private readonly Dictionary<string, string> _items = [];
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            InvokeAsync<TValue>(identifier, CancellationToken.None, args);
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
-        {
-            var key = (string)args![0]!;
-            switch (identifier)
-            {
-                case "localStorage.getItem":
-                    return new ValueTask<TValue>((TValue)(object)_items.GetValueOrDefault(key)!);
-                case "localStorage.setItem":
-                    _items[key] = (string)args[1]!;
-                    break;
-                case "localStorage.removeItem":
-                    _items.Remove(key);
-                    break;
-            }
-            return default;
-        }
     }
 }
