@@ -52,7 +52,8 @@ namespace SynapseAdmin.Gateways.Tests;
 /// refusal of both.
 /// Also room recovery (#587): the exact make room admin and join POSTs, their cancellation token and the same error
 /// behavior, Tuwunel's refusal of make room admin, and its join with Synapse's invite first.
-/// The write operations no other test sent (#688) are in <c>SynapseAdminGatewayCharacterizationTests.WriteOperations.cs</c>.
+/// The write operations and reads no other test sent (#688, #691) are in <c>SynapseAdminGatewayCharacterizationTests.WriteOperations.cs</c>
+/// and <c>SynapseAdminGatewayCharacterizationTests.ReadOperations.cs</c>.
 /// </summary>
 public sealed partial class SynapseAdminGatewayCharacterizationTests : IAsyncLifetime
 {
