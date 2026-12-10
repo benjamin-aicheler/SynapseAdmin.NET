@@ -722,9 +722,14 @@ internal class SynapseAdminGateway(
 
     // --- Background Updates ---
 
+    /// <summary>
+    /// Synapse sends <c>total_duration_ms</c> and <c>average_items_per_ms</c> as JSON numbers, which LibMatrix's
+    /// GetFromJsonAsync can't read: it always adds converters that read a <c>double</c> only from a JSON string, so the
+    /// status failed whenever an update was running (#691).
+    /// </summary>
     public override async Task<BackgroundUpdatesStatusResponse?> GetBackgroundUpdatesStatusAsync(CancellationToken cancellationToken = default)
     {
-        return await Homeserver.ClientHttpClient.GetFromJsonAsync<BackgroundUpdatesStatusResponse>("/_synapse/admin/v1/background_updates/status", cancellationToken: cancellationToken);
+        return await GetWithCompatibilityOptionsAsync<BackgroundUpdatesStatusResponse>("/_synapse/admin/v1/background_updates/status", cancellationToken);
     }
 
     public override async Task<BackgroundUpdatesEnabledResponse?> SetBackgroundUpdatesEnabledAsync(bool enabled, CancellationToken cancellationToken = default)
