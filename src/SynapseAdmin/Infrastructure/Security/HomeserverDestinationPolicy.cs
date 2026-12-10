@@ -24,7 +24,8 @@ namespace SynapseAdmin.Infrastructure.Security;
 /// <item><c>host</c> – HTTPS on any port.</item>
 /// <item><c>host:port</c> – HTTPS on that port.</item>
 /// <item><c>https://host[:port]</c> / <c>http://host[:port]</c> – that scheme (and HTTPS) on that port.</item>
-/// <item><c>10.0.0.0/8</c> or a bare IP – exempts those addresses from the internal-address rule.</item>
+/// <item><c>10.0.0.0/8</c> or a bare IP – exempts those addresses from the internal-address rule. An address with a
+/// port (<c>10.0.0.5:8448</c>, <c>[fd00::1]:8448</c>) is a <c>host:port</c> entry.</item>
 /// </list>
 /// </remarks>
 public sealed partial class HomeserverDestinationPolicy : IHomeserverDestinationPolicy
@@ -214,7 +215,10 @@ public sealed partial class HomeserverDestinationPolicy : IHomeserverDestination
             return true;
         }
 
-        if (IPAddress.TryParse(value, out var address) && (address.AddressFamily == AddressFamily.InterNetworkV6 || !value.Contains(':')))
+        // A bare address lists that address on every port. IPAddress.TryParse also accepts an address with a port
+        // ("10.0.0.5:8448", "[fd00::1]:8448"): that is a host:port entry, handled below like any other host.
+        if (IPAddress.TryParse(value, out var address) &&
+            (address.AddressFamily == AddressFamily.InterNetworkV6 ? !value.Contains("]:", StringComparison.Ordinal) : !value.Contains(':')))
         {
             entry = new Entry(null, null, false, new IPNetwork(address, address.AddressFamily == AddressFamily.InterNetwork ? 32 : 128), value);
             return true;
