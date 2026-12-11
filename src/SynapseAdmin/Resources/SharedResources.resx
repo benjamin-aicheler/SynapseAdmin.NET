@@ -530,8 +530,11 @@
   <data name="AgplNotice" xml:space="preserve">
     <value>This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</value>
   </data>
-  <data name="ProjectIncorporates" xml:space="preserve">
-    <value>This project incorporates:</value>
+  <data name="BuiltFromFork" xml:space="preserve">
+    <value>built from the fork</value>
+  </data>
+  <data name="ThirdPartyNoticesIntro" xml:space="preserve">
+    <value>The third-party components that this program includes are listed with their copyright notices and licenses in</value>
   </data>
   <data name="RemoteNetworkInteraction" xml:space="preserve">
     <value>Remote Network Interaction</value>
