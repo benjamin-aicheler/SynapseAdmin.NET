@@ -28,6 +28,8 @@ namespace SynapseAdmin.Components.Shared
         private bool _isLoadingInitial = true;
         private bool _isBatchLoading;
         private bool _hasMoreToLoad;
+        // Counts filter passes: a lookup started under an earlier pass still fills in the metadata it found, but changes
+        // nothing else the current pass owns (#655).
         private int _batchGeneration;
         // Counts room loads: a lookup answer from an earlier load reaches none of the items shown now (#655).
         private int _roomLoad;
@@ -59,6 +61,9 @@ namespace SynapseAdmin.Components.Shared
         private int _unknownTypeCount;
         // The last load stopped at MaxLookupBatchesPerLoad with items left to check.
         private bool _lookupCapReached;
+        // Items whose metadata was looked up, found or not. Only these have a known MediaType and UploadName, so a filter
+        // on either checks this set first (#523). Only a null result (404 M_NOT_FOUND, which Synapse and Tuwunel send for
+        // unknown and uncached remote media) means "no metadata", and such an item is never looked up again.
         private readonly HashSet<string> _loadedMetadataMxcs = [];
         // Items whose lookup failed in this filter pass (#623). A filter hides them like items of unknown type, but the
         // next pass (a filter change or a reload) or Retry (#654) looks them up once more.
@@ -465,6 +470,8 @@ namespace SynapseAdmin.Components.Shared
             return true;
         }
 
+        // Called from gallery-interop.js. IntersectionObserver fires only when the sentinel enters the view, so a load
+        // that leaves it visible needs another trigger ("Check more").
         [JSInvokable]
         public async Task OnSentinelIntersected()
         {
