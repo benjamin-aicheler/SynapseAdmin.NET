@@ -5,8 +5,8 @@ namespace SynapseAdmin.Tests.TestSupport;
 
 /// <summary>
 /// In-memory stand-in for the browser's <c>localStorage</c>, as <see cref="ProtectedLocalStorage"/> calls it. Set
-/// <see cref="ReadError"/> or <see cref="RemoveError"/> to make reads or removals fail, as they do while prerendering or
-/// after the circuit has lost its browser.
+/// <see cref="ReadError"/>, <see cref="WriteError"/> or <see cref="RemoveError"/> to make reads, writes or removals fail,
+/// as they do while prerendering or after the circuit has lost its browser.
 /// </summary>
 internal sealed class FakeLocalStorageJsRuntime : IJSRuntime
 {
@@ -14,6 +14,9 @@ internal sealed class FakeLocalStorageJsRuntime : IJSRuntime
 
     /// <summary>Thrown by every <c>localStorage.getItem</c> call when set.</summary>
     public Exception? ReadError { get; set; }
+
+    /// <summary>Thrown by every <c>localStorage.setItem</c> call when set.</summary>
+    public Exception? WriteError { get; set; }
 
     /// <summary>Thrown by every <c>localStorage.removeItem</c> call when set.</summary>
     public Exception? RemoveError { get; set; }
@@ -33,6 +36,7 @@ internal sealed class FakeLocalStorageJsRuntime : IJSRuntime
                 if (ReadError != null) throw ReadError;
                 return new ValueTask<TValue>((TValue)(object)_items.GetValueOrDefault(key)!);
             case "localStorage.setItem":
+                if (WriteError != null) throw WriteError;
                 _items[key] = (string)args[1]!;
                 break;
             case "localStorage.removeItem":
