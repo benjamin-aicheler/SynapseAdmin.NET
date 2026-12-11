@@ -18,13 +18,13 @@
                     <strong>@L["Framework"]:</strong> .NET 10 Blazor Server
                 </MudListItem>
                 <MudListItem Icon="@Icons.Material.Filled.Code">
-                    <strong>@L["SDK"]:</strong> <MudLink Href="https://github.com/Rory-LibMatrix/LibMatrix" Target="_blank">LibMatrix</MudLink>
+                    <strong>@L["SDK"]:</strong> <MudLink Href="@LibMatrixUrl" Target="_blank">LibMatrix</MudLink>, @L["BuiltFromFork"] <MudLink Href="@LibMatrixForkUrl" Target="_blank">benjamin-aicheler/LibMatrix</MudLink>
                 </MudListItem>
                 <MudListItem Icon="@Icons.Material.Filled.Extension">
-                    <strong>@L["Utilities"]:</strong> <MudLink Href="https://github.com/TheArcaneBrony/ArcaneLibs" Target="_blank">ArcaneLibs</MudLink>, Serilog
+                    <strong>@L["Utilities"]:</strong> <MudLink Href="@ArcaneLibsUrl" Target="_blank">ArcaneLibs</MudLink>, @L["BuiltFromFork"] <MudLink Href="@ArcaneLibsForkUrl" Target="_blank">benjamin-aicheler/ArcaneLibs</MudLink>; Serilog
                 </MudListItem>
                 <MudListItem Icon="@Icons.Custom.Brands.GitHub">
-                    <strong>@L["SourceCode"]:</strong> <MudLink Href="https://github.com/benjamin-aicheler/SynapseAdmin.NET" Target="_blank">GitHub Repository</MudLink>
+                    <strong>@L["SourceCode"]:</strong> <MudLink Href="@SourceCodeUrl" Target="_blank">benjamin-aicheler/SynapseAdmin.NET</MudLink>
                 </MudListItem>
             </MudList>
         </MudCardContent>
@@ -40,14 +40,10 @@
             <MudText Typo="Typo.body2" Class="mb-4">
                 @L["AgplNotice"]
             </MudText>
-            
-            <MudText Typo="Typo.subtitle2" Class="mb-2">@L["ProjectIncorporates"]</MudText>
-            <MudList T="string" Dense="true" Class="mb-4">
-                <MudListItem><strong>LibMatrix</strong>: Licensed under AGPL-3.0</MudListItem>
-                <MudListItem><strong>ArcaneLibs</strong>: Licensed under AGPL-3.0</MudListItem>
-                <MudListItem><strong>MudBlazor</strong>: Licensed under MIT</MudListItem>
-                <MudListItem><strong>Serilog</strong>: Licensed under Apache-2.0</MudListItem>
-            </MudList>
+
+            <MudText Typo="Typo.body2" Class="mb-4">
+                @L["ThirdPartyNoticesIntro"] <MudLink Href="@ThirdPartyNoticesUrl" Target="_blank">THIRD-PARTY-NOTICES.md</MudLink>.
+            </MudText>
 
             <MudDivider Class="my-4" />
             

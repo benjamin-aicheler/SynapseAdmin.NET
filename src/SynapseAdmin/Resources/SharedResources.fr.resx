@@ -496,8 +496,11 @@
   <data name="AgplNotice" xml:space="preserve">
     <value>Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la GNU Affero General Public License telle que publiée par la Free Software Foundation, soit la version 3 de la licence, soit (à votre convenance) toute version ultérieure.</value>
   </data>
-  <data name="ProjectIncorporates" xml:space="preserve">
-    <value>Ce projet intègre :</value>
+  <data name="BuiltFromFork" xml:space="preserve">
+    <value>compilé à partir du fork</value>
+  </data>
+  <data name="ThirdPartyNoticesIntro" xml:space="preserve">
+    <value>Les composants tiers inclus dans ce programme sont répertoriés, avec leurs mentions de droits d'auteur et leurs licences, dans</value>
   </data>
   <data name="RemoteNetworkInteraction" xml:space="preserve">
     <value>Interaction via réseau distant</value>
