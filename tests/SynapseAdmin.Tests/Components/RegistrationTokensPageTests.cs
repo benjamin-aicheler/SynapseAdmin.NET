@@ -87,7 +87,10 @@ public sealed class RegistrationTokensPageTests : DetailPageTestBase
         Assert.Equal("first", deleted[0]);
     }
 
-    /// <summary>A homeserver without the admin API gets an alert instead of the toolbar and table.</summary>
+    /// <summary>
+    /// A homeserver without the admin API gets an alert instead of the toolbar and table, and no token read: the read
+    /// would be refused, and its warning would repeat the alert.
+    /// </summary>
     [Fact]
     public void WithoutAdminApi_ShowsTheAlertInsteadOfTheTable()
     {
@@ -99,5 +102,6 @@ public sealed class RegistrationTokensPageTests : DetailPageTestBase
         Assert.Contains(L["RegistrationTokenApiRequired"].Value, Text(cut.Find(".mud-alert")));
         Assert.Empty(cut.FindAll("table"));
         Assert.DoesNotContain(cut.FindAll("button"), b => Text(b) == L["CreateToken"].Value);
+        Assert.Empty(_tokens.Calls);
     }
 }
