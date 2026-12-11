@@ -1,12 +1,12 @@
-# Synapse Admin API reference (v1.165.0)
+# Synapse Admin API reference (v1.167.0)
 
-The Admin API pages of the official Synapse documentation, release [v1.165.0](https://github.com/element-hq/synapse/releases/tag/v1.165.0) (commit [`0adca7d`](https://github.com/element-hq/synapse/tree/0adca7d1f768f45edf9452e423d32e46d4688767/docs)), collected on 2026-11-23 into one file for this repository.
+The Admin API pages of the official Synapse documentation, release [v1.167.0](https://github.com/element-hq/synapse/releases/tag/v1.167.0) (commit [`798f815`](https://github.com/element-hq/synapse/tree/798f815018d0afbdbb6b8e3421627bb4e0153b5e/docs)), collected on 2026-12-11 into one file for this repository.
 
-- **Rendered original:** <https://element-hq.github.io/synapse/v1.165/usage/administration/admin_api/index.html>
+- **Rendered original:** <https://element-hq.github.io/synapse/v1.167/usage/administration/admin_api/index.html>
 - **Pages and order:** the "Admin API" section of the docs' `SUMMARY.md`.
-- **What changed:** nothing in the text. Each page sits under a `##` section named as in `SUMMARY.md`, so its headings are two levels lower. Links to another page in this file, or to an anchor, point into this file; other relative links point to the v1.165.0 docs site.
-- **License:** Synapse, including its documentation, is licensed under the [AGPL-3.0](https://github.com/element-hq/synapse/blob/v1.165.0/LICENSE-AGPL-3.0), like this repository.
-- **Updating:** replace the file with a newer release's pages; don't edit it by hand.
+- **What changed:** nothing in the text. Each page sits under a `##` section named as in `SUMMARY.md`, so its headings are two levels lower. Links to another page in this file, or to an anchor, point into this file; other relative links point to the v1.167.0 docs site.
+- **License:** Synapse, including its documentation, is licensed under the [AGPL-3.0](https://github.com/element-hq/synapse/blob/v1.167.0/LICENSE-AGPL-3.0), like this repository.
+- **Updating:** replace the file with a newer release's pages, named for that release (`synapse-admin-api-v<version>.md`), and update the links to it; don't edit it by hand.
 
 ## Contents
 
@@ -35,7 +35,7 @@ The Admin API pages of the official Synapse documentation, release [v1.165.0](ht
 
 ## Admin API: introduction
 
-*Source: [`docs/usage/administration/admin_api/README.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/usage/administration/admin_api/README.md) · [rendered](https://element-hq.github.io/synapse/v1.165/usage/administration/admin_api/index.html)*
+*Source: [`docs/usage/administration/admin_api/README.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/usage/administration/admin_api/README.md) · [rendered](https://element-hq.github.io/synapse/v1.167/usage/administration/admin_api/index.html)*
 
 ### The Admin API
 
@@ -46,7 +46,7 @@ server admin. (Note that a server admin is distinct from a room admin.)
 
 An existing user can be marked as a server admin by updating the database directly.
 
-Check your [database settings](https://element-hq.github.io/synapse/v1.165/usage/configuration/config_documentation.html#database) in the configuration file, connect to the correct database using either `psql [database name]` (if using PostgreSQL) or `sqlite3 path/to/your/database.db` (if using SQLite) and elevate the user `@foo:bar.com` to administrator.
+Check your [database settings](https://element-hq.github.io/synapse/v1.167/usage/configuration/config_documentation.html#database) in the configuration file, connect to the correct database using either `psql [database name]` (if using PostgreSQL) or `sqlite3 path/to/your/database.db` (if using SQLite) and elevate the user `@foo:bar.com` to administrator.
 ```sql
 UPDATE users SET admin = 1 WHERE name = '@foo:bar.com';
 ```
@@ -58,7 +58,7 @@ already on your `$PATH` depending on how Synapse was installed.
 Finding your user's `access_token` is client-dependent, but will usually be shown in the client's settings.
 
 #### Making an Admin API request
-For security reasons, we [recommend](https://element-hq.github.io/synapse/v1.165/reverse_proxy.html#synapse-administration-endpoints)
+For security reasons, we [recommend](https://element-hq.github.io/synapse/v1.167/reverse_proxy.html#synapse-administration-endpoints)
 that the Admin API (`/_synapse/admin/...`) should be hidden from public view using a
 reverse proxy. This means you should typically query the Admin API from a terminal on
 the machine which runs Synapse.
@@ -74,7 +74,7 @@ For example, suppose we want to
 [query the account](#query-user-account) of the user
 `@foo:bar.com`. We need an admin access token (e.g.
 `syt_AjfVef2_L33JNpafeif_0feKJfeaf0CQpoZk`), and we need to know which port
-Synapse's [`client` listener](https://element-hq.github.io/synapse/v1.165/usage/configuration/config_documentation.html#listeners) is listening
+Synapse's [`client` listener](https://element-hq.github.io/synapse/v1.167/usage/configuration/config_documentation.html#listeners) is listening
 on (e.g. `8008`). Then we can use the following command to request the account
 information from the Admin API.
 
@@ -89,7 +89,7 @@ For more details on access tokens in Matrix, please refer to the complete
 
 ## Account Validity
 
-*Source: [`docs/admin_api/account_validity.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/account_validity.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/account_validity.html)*
+*Source: [`docs/admin_api/account_validity.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/account_validity.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/account_validity.html)*
 
 ### Account validity API
 
@@ -143,7 +143,7 @@ milliseconds since epoch:
 
 ## Background Updates
 
-*Source: [`docs/usage/administration/admin_api/background_updates.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/usage/administration/admin_api/background_updates.md) · [rendered](https://element-hq.github.io/synapse/v1.165/usage/administration/admin_api/background_updates.html)*
+*Source: [`docs/usage/administration/admin_api/background_updates.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/usage/administration/admin_api/background_updates.md) · [rendered](https://element-hq.github.io/synapse/v1.167/usage/administration/admin_api/background_updates.html)*
 
 ### Background Updates API
 
@@ -253,7 +253,7 @@ The following JSON body parameters are available:
 
 - `job_name` - A string which job to run. Valid values are:
   - `populate_stats_process_rooms` - Recalculate the stats for all rooms.
-  - `regenerate_directory` - Recalculate the [user directory](https://element-hq.github.io/synapse/v1.165/user_directory.html) if it is stale or out of sync.
+  - `regenerate_directory` - Recalculate the [user directory](https://element-hq.github.io/synapse/v1.167/user_directory.html) if it is stale or out of sync.
   - `event_resign` - Re-sign all locally-sent events with the current signing key. This is useful after rotating the server's signing key to ensure all historical events are signed with the new key. Optional additional parameters:
     - `old_key` - Only re-sign events whose signature verifies against this key. Format: `"ed25519:key_id base64_public_key"` (e.g. `"ed25519:my_old_key XGX0JRS2Af3be3knz2fBiRbApjm2Dh61gXDJA8kcJNI"`).
     - `before_ts` - Only re-sign events with a `received_ts` less than this value (milliseconds since the epoch).
@@ -262,7 +262,7 @@ The following JSON body parameters are available:
 
 ## Fetch Event
 
-*Source: [`docs/admin_api/fetch_event.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/fetch_event.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/fetch_event.html)*
+*Source: [`docs/admin_api/fetch_event.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/fetch_event.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/fetch_event.html)*
 
 ### Fetch Event API
 
@@ -320,7 +320,7 @@ Response:
 
 ## Event Reports
 
-*Source: [`docs/admin_api/event_reports.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/event_reports.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/event_reports.html)*
+*Source: [`docs/admin_api/event_reports.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/event_reports.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/event_reports.html)*
 
 ### Show reported events
 
@@ -512,7 +512,7 @@ DELETE /_synapse/admin/v1/event_reports/<report_id>
 
 ## Experimental Features
 
-*Source: [`docs/admin_api/experimental_features.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/experimental_features.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/experimental_features.html)*
+*Source: [`docs/admin_api/experimental_features.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/experimental_features.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/experimental_features.html)*
 
 ### Experimental Features API
 
@@ -570,14 +570,14 @@ user like so:
 
 ## Media
 
-*Source: [`docs/admin_api/media_admin_api.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/media_admin_api.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/media_admin_api.html)*
+*Source: [`docs/admin_api/media_admin_api.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/media_admin_api.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/media_admin_api.html)*
 
 ### Querying media
 
 These APIs allow extracting media information from the homeserver.
 
 Details about the format of the `media_id` and storage of the media in the file system
-are documented under [media repository](https://element-hq.github.io/synapse/v1.165/media_repository.html).
+are documented under [media repository](https://element-hq.github.io/synapse/v1.167/media_repository.html).
 
 To use it, you will need to authenticate by providing an `access_token`
 for a server admin: see [Admin API](#admin-api-introduction).
@@ -985,7 +985,7 @@ from the originating server.
 
 ## Purge History
 
-*Source: [`docs/admin_api/purge_history_api.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/purge_history_api.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/purge_history_api.html)*
+*Source: [`docs/admin_api/purge_history_api.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/purge_history_api.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/purge_history_api.html)*
 
 ### Purge History API
 
@@ -1069,7 +1069,7 @@ To reclaim the disk space and return it to the operating system, you need to run
 
 ## Register Users
 
-*Source: [`docs/admin_api/register_api.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/register_api.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/register_api.html)*
+*Source: [`docs/admin_api/register_api.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/register_api.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/register_api.html)*
 
 ### Shared-Secret Registration
 
@@ -1081,7 +1081,7 @@ non-interactive way. This is generally used for bootstrapping a Synapse
 instance with administrator accounts.
 
 To authenticate yourself to the server, you will need both the shared secret
-([`registration_shared_secret`](https://element-hq.github.io/synapse/v1.165/usage/configuration/config_documentation.html#registration_shared_secret)
+([`registration_shared_secret`](https://element-hq.github.io/synapse/v1.167/usage/configuration/config_documentation.html#registration_shared_secret)
 in the homeserver configuration), and a one-time nonce. If the registration
 shared secret is not configured, this API is not enabled.
 
@@ -1169,7 +1169,7 @@ def generate_mac(nonce, user, password, admin=False, user_type=None):
 
 ## Registration Tokens
 
-*Source: [`docs/usage/administration/admin_api/registration_tokens.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/usage/administration/admin_api/registration_tokens.md) · [rendered](https://element-hq.github.io/synapse/v1.165/usage/administration/admin_api/registration_tokens.html)*
+*Source: [`docs/usage/administration/admin_api/registration_tokens.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/usage/administration/admin_api/registration_tokens.md) · [rendered](https://element-hq.github.io/synapse/v1.167/usage/administration/admin_api/registration_tokens.html)*
 
 ### Registration Tokens
 
@@ -1474,7 +1474,7 @@ GET /_synapse/admin/v1/registration_tokens/1234
 
 ## Manipulate Room Membership
 
-*Source: [`docs/admin_api/room_membership.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/room_membership.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/room_membership.html)*
+*Source: [`docs/admin_api/room_membership.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/room_membership.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/room_membership.html)*
 
 ### Edit Room Membership API
 
@@ -1516,7 +1516,7 @@ Response:
 
 ## Rooms
 
-*Source: [`docs/admin_api/rooms.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/rooms.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/rooms.html)*
+*Source: [`docs/admin_api/rooms.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/rooms.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/rooms.html)*
 
 ### List Room API
 
@@ -2718,7 +2718,7 @@ Response:
 
 ## Scheduled tasks
 
-*Source: [`docs/admin_api/scheduled_tasks.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/scheduled_tasks.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/scheduled_tasks.html)*
+*Source: [`docs/admin_api/scheduled_tasks.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/scheduled_tasks.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/scheduled_tasks.html)*
 
 ### Show scheduled tasks
 
@@ -2782,7 +2782,7 @@ The following fields are returned in the JSON response body along with a `200` H
 
 ## Server Notices
 
-*Source: [`docs/admin_api/server_notices.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/server_notices.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/server_notices.html)*
+*Source: [`docs/admin_api/server_notices.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/server_notices.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/server_notices.html)*
 
 ### Server Notices
 
@@ -2831,13 +2831,13 @@ Once the notice has been sent, the API will return the following response:
 ```
 
 Note that server notices must be enabled in `homeserver.yaml` before this API
-can be used. See [the server notices documentation](https://element-hq.github.io/synapse/v1.165/server_notices.html) for more information.
+can be used. See [the server notices documentation](https://element-hq.github.io/synapse/v1.167/server_notices.html) for more information.
 
 ---
 
 ## Server Announcements
 
-*Source: [`docs/admin_api/server_announcements.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/server_announcements.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/server_announcements.html)*
+*Source: [`docs/admin_api/server_announcements.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/server_announcements.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/server_announcements.html)*
 
 ### Server Announcements
 
@@ -2974,7 +2974,7 @@ Push notifications are not yet sent for announcements.
 
 ## Statistics
 
-*Source: [`docs/admin_api/statistics.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/statistics.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/statistics.html)*
+*Source: [`docs/admin_api/statistics.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/statistics.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/statistics.html)*
 
 ### Users' media usage statistics
 
@@ -3113,7 +3113,7 @@ The following fields are returned in the JSON response body:
 
 ## Users
 
-*Source: [`docs/admin_api/user_admin_api.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/user_admin_api.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/user_admin_api.html)*
+*Source: [`docs/admin_api/user_admin_api.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/user_admin_api.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/user_admin_api.html)*
 
 ### User Admin API
 
@@ -3258,7 +3258,7 @@ Body parameters:
   that threepid from any identity servers it is aware has a binding for it.
 - `external_ids` - **array**, optional. Allow setting the identifier of the external identity
   provider for SSO (Single sign-on). More details are in the configuration manual under the
-  sections [sso](https://element-hq.github.io/synapse/v1.165/usage/configuration/config_documentation.html#sso) and [oidc_providers](https://element-hq.github.io/synapse/v1.165/usage/configuration/config_documentation.html#oidc_providers).
+  sections [sso](https://element-hq.github.io/synapse/v1.167/usage/configuration/config_documentation.html#sso) and [oidc_providers](https://element-hq.github.io/synapse/v1.167/usage/configuration/config_documentation.html#oidc_providers).
   - `auth_provider` - **string**, required. The unique, internal ID of the external identity provider.
     The same as `idp_id` from the homeserver configuration. If using OIDC, this value should be prefixed
     with `oidc-`. Note that no error is raised if the provided value is not in the homeserver configuration.
@@ -3281,7 +3281,7 @@ Body parameters:
 - `user_type` - **string** or null, optional. If not provided, the user type will be
   not be changed. If `null` is given, the user type will be cleared.
   Other allowed options are: `bot` and `support` and any extra values defined in the homserver
-  [configuration](https://element-hq.github.io/synapse/v1.165/usage/configuration/config_documentation.html#user_types).
+  [configuration](https://element-hq.github.io/synapse/v1.167/usage/configuration/config_documentation.html#user_types).
 
 #### List Accounts
 ##### List Accounts (V2)
@@ -3859,9 +3859,9 @@ The following fields are returned in the JSON response body:
 ##### List media uploaded by a user
 Gets a list of all local media that a specific `user_id` has created.
 These are media that the user has uploaded themselves
-([local media](https://element-hq.github.io/synapse/v1.165/media_repository.html#local-media)), as well as
-[URL preview images](https://element-hq.github.io/synapse/v1.165/media_repository.html#url-previews) requested by the user if the
-[feature is enabled](https://element-hq.github.io/synapse/v1.165/usage/configuration/config_documentation.html#url_preview_enabled).
+([local media](https://element-hq.github.io/synapse/v1.167/media_repository.html#local-media)), as well as
+[URL preview images](https://element-hq.github.io/synapse/v1.167/media_repository.html#url-previews) requested by the user if the
+[feature is enabled](https://element-hq.github.io/synapse/v1.167/usage/configuration/config_documentation.html#url_preview_enabled).
 
 By default, the response is ordered by descending creation date and ascending media ID.
 The newest media is on top. You can change the order with parameters
@@ -3972,7 +3972,7 @@ The following fields are returned in the JSON response body:
      Null if there was no access, yet.
   - `media_id` - string - The id used to refer to the media. Details about the format
     are documented under
-    [media repository](https://element-hq.github.io/synapse/v1.165/media_repository.html).
+    [media repository](https://element-hq.github.io/synapse/v1.167/media_repository.html).
   - `media_length` - integer - Length of the media in bytes.
   - `media_type` - string - The MIME-type of the media.
   - `quarantined_by` - string or null - The user ID that initiated the quarantine request
@@ -4430,9 +4430,17 @@ The following parameters should be set in the URL:
 #### Override ratelimiting for users
 
 This API allows to override or disable ratelimiting for a specific user.
-There are specific APIs to set, get and delete a ratelimit.
+There are specific APIs to set, get and delete a ratelimit override.
 
-##### Get status of ratelimit
+An override replaces the rate and burst count of the `rc_message` ratelimiter,
+which applies to sending events and some related actions (e.g. creating rooms,
+updating the user's profile). It does not override the limits of other
+ratelimiters (e.g. `rc_invites` or `rc_joins`).
+
+The exception is disabling ratelimiting: an override with `messages_per_second`
+set to `0` disables **all** ratelimiting for the user.
+
+##### Get status of ratelimit override
 
 The API is:
 
@@ -4460,18 +4468,19 @@ The following parameters should be set in the URL:
 
 The following fields are returned in the JSON response body:
 
-- `messages_per_second` - integer - The number of actions that can
-  be performed in a second. `0` mean that ratelimiting is disabled for this user.
-- `burst_count` - integer - How many actions that can be performed before
+- `messages_per_second` - integer - The number of messages that can
+  be sent in a second. `0` means that ratelimiting is disabled for this user.
+- `burst_count` - integer - How many messages that can be sent before
   being limited.
 
-If **no** custom ratelimit is set, an empty JSON dict is returned.
+If **no** ratelimit override is set, an empty JSON dict is returned and the
+global ratelimits from the homeserver config apply to the user.
 
 ```json
 {}
 ```
 
-##### Set ratelimit
+##### Set ratelimit override
 
 The API is:
 
@@ -4497,23 +4506,27 @@ The following parameters should be set in the URL:
 
 Body parameters:
 
-- `messages_per_second` - positive integer, optional. The number of actions that can
-  be performed in a second. Defaults to `0`.
-- `burst_count` - positive integer, optional. How many actions that can be performed
+- `messages_per_second` - positive integer, optional. The number of messages that can
+  be sent in a second. Defaults to `0`.
+- `burst_count` - positive integer, optional. How many messages that can be sent
   before being limited. Defaults to `0`.
 
-To disable users' ratelimit set both values to `0`.
+To disable ratelimiting for the user entirely set both values to `0`.
 
 **Response**
 
 The following fields are returned in the JSON response body:
 
-- `messages_per_second` - integer - The number of actions that can
-  be performed in a second.
-- `burst_count` - integer - How many actions that can be performed before
+- `messages_per_second` - integer - The number of messages that can
+  be sent in a second.
+- `burst_count` - integer - How many messages that can be sent before
   being limited.
 
-##### Delete ratelimit
+##### Delete ratelimit override
+
+Removes the ratelimit override for the user, so that the global ratelimits from
+the homeserver config apply to the user again. This does **not** disable
+ratelimiting for the user; to do that, set an override with both values `0`.
 
 The API is:
 
@@ -4732,7 +4745,7 @@ _Added in Synapse 1.116.0._
 
 ## Server Version
 
-*Source: [`docs/admin_api/version_api.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/version_api.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/version_api.html)*
+*Source: [`docs/admin_api/version_api.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/version_api.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/version_api.html)*
 
 ### Version API
 
@@ -4762,7 +4775,7 @@ response body.
 
 ## Federation
 
-*Source: [`docs/usage/administration/admin_api/federation.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/usage/administration/admin_api/federation.md) · [rendered](https://element-hq.github.io/synapse/v1.165/usage/administration/admin_api/federation.html)*
+*Source: [`docs/usage/administration/admin_api/federation.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/usage/administration/admin_api/federation.md) · [rendered](https://element-hq.github.io/synapse/v1.167/usage/administration/admin_api/federation.html)*
 
 ### Federation API
 
@@ -4847,7 +4860,7 @@ The following fields are returned in the JSON response body:
   - `failure_ts` - nullable integer - The first time Synapse tried and failed to reach the
     remote server, in ms. This is `null` if communication with the remote server has never failed.
   - `last_successful_stream_ordering` - nullable integer - The stream ordering of the most
-    recent successfully-sent [PDU](https://element-hq.github.io/synapse/v1.165/usage/administration/understanding_synapse_through_grafana_graphs.html#federation)
+    recent successfully-sent [PDU](https://element-hq.github.io/synapse/v1.167/usage/administration/understanding_synapse_through_grafana_graphs.html#federation)
     to this destination, or `null` if this information has not been tracked yet.
 - `next_token`: string representing a positive integer - Indication for pagination. See above.
 - `total` - integer - Total number of destinations.
@@ -4940,7 +4953,7 @@ The following fields are returned in the JSON response body:
   Room objects contain the following fields:
   - `room_id` - string - The ID of the room.
   - `stream_ordering` - integer -  The stream ordering of the most recent
-    successfully-sent [PDU](https://element-hq.github.io/synapse/v1.165/usage/administration/understanding_synapse_through_grafana_graphs.html#federation)
+    successfully-sent [PDU](https://element-hq.github.io/synapse/v1.167/usage/administration/understanding_synapse_through_grafana_graphs.html#federation)
     to this destination in this room.
 - `next_token`: string representing a positive integer - Indication for pagination. See above.
 - `total` - integer - Total number of destinations.
@@ -4981,7 +4994,7 @@ The following parameters should be set in the URL:
 
 ## Client-Server API Extensions
 
-*Source: [`docs/admin_api/client_server_api_extensions.md`](https://github.com/element-hq/synapse/blob/v1.165.0/docs/admin_api/client_server_api_extensions.md) · [rendered](https://element-hq.github.io/synapse/v1.165/admin_api/client_server_api_extensions.html)*
+*Source: [`docs/admin_api/client_server_api_extensions.md`](https://github.com/element-hq/synapse/blob/v1.167.0/docs/admin_api/client_server_api_extensions.md) · [rendered](https://element-hq.github.io/synapse/v1.167/admin_api/client_server_api_extensions.html)*
 
 ### Client-Server API Extensions
 
