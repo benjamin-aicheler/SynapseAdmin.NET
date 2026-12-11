@@ -2,12 +2,11 @@
 
 The "Synapse Admin API" page of the official Tuwunel documentation, releases [v2.0.0](https://github.com/matrix-construct/tuwunel/releases/tag/v2.0.0) (commit [`a3feae1`](https://github.com/matrix-construct/tuwunel/blob/a3feae1a26ec764ee88606c2c68b659a9b5fba8d/docs/development/compliance/synapse-admin.md)) and [v1.8.1](https://github.com/matrix-construct/tuwunel/releases/tag/v1.8.1) (commit [`af3b4ad`](https://github.com/matrix-construct/tuwunel/blob/af3b4ad4cf7ec731081e5e6456d2eabbfabfdf5a/docs/development/compliance/synapse-admin.md)), collected on 2026-11-24 into one file for this repository.
 
-- **What it covers:** Tuwunel serves the Synapse Admin API and documents only which endpoints it serves: method, path, status and a one-line description. It has no pages of its own for parameters, responses or behavior. For those, see the [Synapse Admin API reference](./synapse-admin-api-2026-11-23.md), which is the app's contract. The Tuwunel deviations that the app corrects or refuses are recorded in [SPEC.md](./SPEC.md) §10.
-- **Versions:** v2.0.0 is the latest release. v1.8.1 is the oldest version the app supports, so its page shows what that version doesn't serve yet.
+- **What it covers:** Tuwunel serves the Synapse Admin API and documents only which endpoints it serves: method, path, status and a one-line description. It has no pages of its own for parameters, responses or behavior. For those, see the [Synapse Admin API reference](./synapse-admin-api-v1.167.0.md), which is the app's contract. The Tuwunel deviations that the app corrects or refuses are recorded in [SPEC.md](./SPEC.md) §10.
 - **Rendered original:** <https://matrix-construct.github.io/tuwunel/development/compliance/synapse-admin.html> (latest docs, not a fixed release)
 - **What changed:** nothing in the text. Each release's page sits under a `##` section, so its headings are two levels lower.
 - **License:** Tuwunel, including its documentation, is licensed under the [Apache License 2.0](https://github.com/matrix-construct/tuwunel/blob/v2.0.0/LICENSE). Copyright belongs to the Tuwunel authors. The only change is the heading levels described above.
-- **Updating:** replace the file with a newer release's page; don't edit it by hand.
+- **Updating:** replace the file with a newer release's page, named for the latest release it holds (`tuwunel-admin-api-v<version>.md`), and update the links to it; don't edit it by hand.
 
 ## Contents
 

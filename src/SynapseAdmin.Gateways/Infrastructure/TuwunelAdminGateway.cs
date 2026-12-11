@@ -269,7 +269,7 @@ internal sealed class TuwunelAdminGateway(
     }
 
     // ---- Operations Tuwunel doesn't serve --------------------------------------------------------------
-    // Tuwunel's status page (tuwunel-admin-api-2026-11-24.md) marks these endpoints as not implemented or not
+    // Tuwunel's status page (tuwunel-admin-api-v2.0.0.md) marks these endpoints as not implemented or not
     // applicable, and Tuwunel answers them with 404 M_UNRECOGNIZED. They are refused before anything is sent, so the
     // admin sees the "not supported" warning instead of an error.
 
