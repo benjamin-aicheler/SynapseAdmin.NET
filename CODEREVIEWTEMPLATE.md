@@ -52,9 +52,9 @@ Each area names the AGENTS.md sections it checks against, plus points AGENTS.md 
 - **Architecture & code quality:** "Code Conventions" ("N-Tier Separation", "ViewModel Mapping", "Interfaces & DI", "Gateway Pattern & Capability Checks", "Synapse Admin API as the Contract", "Blazor & MudBlazor UI", "Razor Markup Hygiene", "Localization", "Shared Helpers", "Tuning Values"). If a private member was renamed or removed, check "Tests Bound to Private Names". If code was deleted as unused, check "Dynamically Wired Code".
 - **Error handling & logging:** "Error Handling & Silent Cancellation", "Null Gateway Results", "Logging".
 - **Tests & documentation:**
-  - Changed logic has tests: xUnit, bUnit through `DetailPageTestBase`, the service's `*ServiceCharacterizationTests.cs`, and a `MappingExtensionsTests` test for each new mapper. bUnit tests follow "bUnit Component Tests" and "Test Doubles".
+  - Changed logic has tests: xUnit, bUnit through `DetailPageTestBase`, the service's `*ServiceCharacterizationTests.cs`, and a `MappingExtensionsTests` test for each new mapper. Tests follow "Testing Expectations" and [TESTING.md](./TESTING.md).
   - Every new string is in `SharedResources.resx`, `.de.resx` and `.fr.resx` ([LOCALIZATION.md](./LOCALIZATION.md)).
-  - SPEC.md, ARCHITECTURE.md and AGENTS.md are updated as "Where Documentation Goes" describes. `[Planned]` tags are resolved once a feature is done.
+  - SPEC.md, ARCHITECTURE.md, TESTING.md and AGENTS.md are updated as "Where Documentation Goes" describes. `[Planned]` tags are resolved once a feature is done.
   - Behavior-preserving changes follow [REFACTOR_RULES.md](./REFACTOR_RULES.md).
   - "⚠️ Ask first" changes were agreed: NuGet packages, `.github/workflows/`, Docker security settings, the `LibMatrix/` submodule.
 
@@ -69,7 +69,7 @@ These look like mistakes but are decided and documented. If you think one is wro
 - Code without a static caller that "Dynamically Wired Code" lists.
 - `MatrixSessionService` keeping its own catch blocks instead of `RunGatewayCallAsync`.
 - UI text that describes Synapse's behavior even where another homeserver behaves differently: that server's gateway corrects the difference or refuses the operation (ADR 0006).
-- A gateway's refusal (`OperationNotSupportedByHomeserverException`) logged at `Error` through the method's `logFailure` for an action the admin started, and at `Debug` through `logRefusal` for a read that a page runs by itself (AGENTS.md "What Tuwunel Refuses"), and a plain `NotSupportedException` keeping the method's failure key instead of the "not supported" warning (SPEC.md §15, 2026-11-24).
+- A gateway's refusal (`OperationNotSupportedByHomeserverException`) logged at `Error` through the method's `logFailure` for an action the admin started, and at `Debug` through `logRefusal` for a read that a page runs by itself (AGENTS.md "What Tuwunel Refuses", SPEC.md AC-17), and a plain `NotSupportedException` keeping the method's failure key instead of the "not supported" warning (SPEC.md §15, 2026-11-24).
 - `TuwunelAdminGateway` refusing operations whose route Tuwunel serves: room deletion and its status reads, bulk local media deletion, the remote media cache purge and user list sorts other than `name`. Tuwunel runs them with different semantics (SPEC.md §10).
 - The dashboard's two user list requests: one by `name` for the count and one by `creation_ts` for the latest users, so a homeserver that refuses the sort keeps the count.
 - A nullable `CreationTs`, shown as "Unknown": Tuwunel stores no creation time and sends `0`, which its gateway turns into `null`.

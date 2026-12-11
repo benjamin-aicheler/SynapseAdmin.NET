@@ -59,7 +59,7 @@ public class RoomDetailsBlockTests : DetailPageTestBase
 
     /// <summary>
     /// The Overview's block entry: its label, its one chip and the blocker, if shown. The chip renders a <c>div</c>,
-    /// which closes the list item's <c>p</c>, so everything is found from the list item (AGENTS.md, bUnit pitfalls).
+    /// which closes the list item's <c>p</c>, so everything is found from the list item (TESTING.md, MudBlazor markup).
     /// </summary>
     private static (string Label, string Chip, string? Blocker) BlockEntry(IRenderedComponent<RoomDetails> cut)
     {
