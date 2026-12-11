@@ -38,7 +38,7 @@ flowchart LR
 
 - **Runtime & UI stack:** .NET 10 (`net10.0`), Blazor Server (`InteractiveServerRenderMode` with `prerender: false`), MudBlazor 9.14.0, Serilog 10.0.0.
 - **Git submodule boundary:** `LibMatrix` and `ArcaneLibs` are included as git submodules (`LibMatrix/` on branch `SynapseAdmin.NET`) and must not be modified locally for Synapse Admin workarounds.
-- **Licensing (AGPL-3.0):** The application and its `LibMatrix` / `ArcaneLibs` dependencies are licensed under AGPL-3.0, requiring remote network interaction source disclosure (`LICENSE`, `README.md`, `About.razor`). [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md) lists every shipped third-party component with its copyright notice and license; the About page links to it and to the LibMatrix and ArcaneLibs forks the app is built from instead of repeating the list (#709).
+- **Licensing (AGPL-3.0):** The application and its `LibMatrix` / `ArcaneLibs` dependencies are licensed under AGPL-3.0, requiring remote network interaction source disclosure (`LICENSE`, `README.md`, `About.razor`). [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) lists every shipped third-party component with its copyright notice and license; the About page links to it and to the LibMatrix and ArcaneLibs forks the app is built from instead of repeating the list (#709).
 - **HTTPS / Secure cookie policy:** Authentication cookies enforce `CookieSecurePolicy.Always`. Local loopback HTTP works directly; remote/LAN access requires a TLS-terminating reverse proxy.
 - **Stateful SignalR circuits & process-local caching:** Blazor Interactive Server maintains per-session SignalR circuits, and built-in caches/rate-limit stores use `IMemoryCache`. Multi-replica deployments require sticky sessions and shared `/app/keys` (plus an optional distributed `ILoginRateLimitStore`).
 - **No dedicated database / operator-managed compliance:** No local relational or document DB is used; all Matrix data remains on the target homeserver, while only encrypted keys, rolling logs, and in-memory caches live on the host. Hosting, retention, and regulatory/GDPR compliance are at the discretion of each self-hosting administrator.
@@ -313,19 +313,19 @@ sequenceDiagram
 
 ## 9. Architecture Decisions
 
-Each decision, with its context, rejected alternatives and consequences, is in [`docs/adr/`](./docs/adr/).
+Each decision, with its context, rejected alternatives and consequences, is in [`docs/adr/`](./adr/).
 
 | ADR | Decision | Status | Date |
 |---|---|---|---|
-| [0001](./docs/adr/0001-isolate-sdk-behind-gateway.md) | Isolate `LibMatrix` / `ArcaneLibs` behind `IMatrixGateway`, without modifying the submodules | Accepted | 2026 |
-| [0002](./docs/adr/0002-cookie-bridge.md) | Hand a circuit's session to the auth cookie through a 60 s single-use, antiforgery-bound bridge (`POST /Auth/SignIn`) | Accepted | 2026 |
-| [0003](./docs/adr/0003-policy-checked-discovery.md) | Route unauthenticated discovery and login through `HomeserverDiscoveryClient` and the destination policy, with connect-time IP checks | Accepted | 2026 |
-| [0004](./docs/adr/0004-encrypted-key-ring.md) | Encrypt the Data Protection key ring on disk with `DP_PASSPHRASE` (PBKDF2-SHA256 + AES-256-GCM), no database | Accepted | 2026 |
-| [0005](./docs/adr/0005-media-streaming.md) | Stream protected media through the app, checking existence before `304` and relaying byte ranges | Accepted | 2026 |
-| [0006](./docs/adr/0006-synapse-admin-api-as-contract.md) | The Synapse Admin API is the contract; each server type gets a gateway class that corrects or refuses its deviations | Accepted | 2026-11-24 |
-| [0007](./docs/adr/0007-gateway-class-library.md) | The gateway layer is its own class library, the only one that knows the SDK | Accepted | 2026-12-04 |
-| [0008](./docs/adr/0008-gateway-namespaces-and-dto-names.md) | The gateway gets namespaces of its own and DTO names without prefixes, ending in `Response` | Accepted | 2026-12-08 |
-| [0009](./docs/adr/0009-sdk-exceptions-translated-on-demand.md) | Translate SDK exceptions into gateway exceptions only when a caller needs to tell them apart | Accepted | 2026-12-08 |
+| [0001](./adr/0001-isolate-sdk-behind-gateway.md) | Isolate `LibMatrix` / `ArcaneLibs` behind `IMatrixGateway`, without modifying the submodules | Accepted | 2026 |
+| [0002](./adr/0002-cookie-bridge.md) | Hand a circuit's session to the auth cookie through a 60 s single-use, antiforgery-bound bridge (`POST /Auth/SignIn`) | Accepted | 2026 |
+| [0003](./adr/0003-policy-checked-discovery.md) | Route unauthenticated discovery and login through `HomeserverDiscoveryClient` and the destination policy, with connect-time IP checks | Accepted | 2026 |
+| [0004](./adr/0004-encrypted-key-ring.md) | Encrypt the Data Protection key ring on disk with `DP_PASSPHRASE` (PBKDF2-SHA256 + AES-256-GCM), no database | Accepted | 2026 |
+| [0005](./adr/0005-media-streaming.md) | Stream protected media through the app, checking existence before `304` and relaying byte ranges | Accepted | 2026 |
+| [0006](./adr/0006-synapse-admin-api-as-contract.md) | The Synapse Admin API is the contract; each server type gets a gateway class that corrects or refuses its deviations | Accepted | 2026-11-24 |
+| [0007](./adr/0007-gateway-class-library.md) | The gateway layer is its own class library, the only one that knows the SDK | Accepted | 2026-12-04 |
+| [0008](./adr/0008-gateway-namespaces-and-dto-names.md) | The gateway gets namespaces of its own and DTO names without prefixes, ending in `Response` | Accepted | 2026-12-08 |
+| [0009](./adr/0009-sdk-exceptions-translated-on-demand.md) | Translate SDK exceptions into gateway exceptions only when a caller needs to tell them apart | Accepted | 2026-12-08 |
 
 ## 10. Technical Debt & Risks
 
@@ -335,10 +335,10 @@ Each decision, with its context, rejected alternatives and consequences, is in [
 | In-memory state limits horizontal scaling | `MemoryLoginRateLimitStore`, `SessionBridgeService`, gateway cache, and `RoomService` caches are process-local by default. | Configure sticky sessions and shared `/app/keys` across replicas, and register a distributed `ILoginRateLimitStore` if scaling horizontally (`README.md`). |
 | Unconfigured or weak `DP_PASSPHRASE` | Missing `DP_PASSPHRASE` stores Data Protection keys unencrypted on disk; leaving the sample passphrase in `docker-compose.yml` weakens at-rest encryption; rotating it invalidates existing sessions. | Startup logs a warning when unset; document production passphrase generation and rotation impact in `README.md`. |
 | Misconfigured `TRUSTED_PROXIES` behind a reverse proxy | If the proxy isn't trusted, the app sees the proxy's address instead of the client's, so every client behind it shares one login rate-limit bucket. If no client IP reaches the app at all, logins share the `"unknown"` bucket. | Trust loopback, RFC 1918, and RFC 4193 proxies by default with `ForwardLimit = 1`; log a warning when the client IP is missing; document the proxy headers and `TRUSTED_PROXIES` in `README.md`. |
-| `LibMatrix` exceptions reach the app at run time | Failures the gateway doesn't translate reach `RunGatewayCallAsync`'s general catch and the logs as `MatrixException`, `LibMatrixException` or `HttpRequestException`; nothing in the app names or inspects them (`AppBoundaryTests`). | Accepted on purpose; translate in one place when a caller first has to tell an SDK error apart ([ADR 0009](./docs/adr/0009-sdk-exceptions-translated-on-demand.md), #642). |
+| `LibMatrix` exceptions reach the app at run time | Failures the gateway doesn't translate reach `RunGatewayCallAsync`'s general catch and the logs as `MatrixException`, `LibMatrixException` or `HttpRequestException`; nothing in the app names or inspects them (`AppBoundaryTests`). | Accepted on purpose; translate in one place when a caller first has to tell an SDK error apart ([ADR 0009](./adr/0009-sdk-exceptions-translated-on-demand.md), #642). |
 | Manual git submodule updates | Dependabot cannot update `LibMatrix/` or `ArcaneLibs/` (`.github/dependabot.yml`), risking stale SDK dependencies. | Periodically review and update the `LibMatrix` submodule manually. |
 | Coupling to undocumented Synapse / Tuwunel API quirks | Upstream changes to `next_token` types, `creation_ts` units (ms vs s across v3/v2), `avatar` naming, localpart media-stats filtering, the room list's per-brand sort direction (#541), or `from` staying an item offset on the numbered tables (#551) could break endpoints. | Isolated inside `SynapseAdminGateway`, `TuwunelAdminGateway` and mapping extensions, covered by serialization, pagination, and deduplication unit tests. |
-| Tuwunel's admin API coverage changes per release | `TuwunelAdminGateway` refuses the operations Tuwunel 2.0.0 doesn't serve or runs with different semantics (SPEC.md §10). A later release may serve one of them, which the app keeps refusing, or change one the app allows. | Re-check [Tuwunel's status page](./tuwunel-admin-api-v2.0.0.md) and the handlers of each new Tuwunel release; lifting a refusal is one deleted override with its wire test. |
+| Tuwunel's admin API coverage changes per release | `TuwunelAdminGateway` refuses the operations Tuwunel 2.0.0 doesn't serve or runs with different semantics (SPEC.md §10). A later release may serve one of them, which the app keeps refusing, or change one the app allows. | Re-check [Tuwunel's status page](./reference/tuwunel-admin-api-v2.0.0.md) and the handlers of each new Tuwunel release; lifting a refusal is one deleted override with its wire test. |
 | External Google Fonts CDN link (`App.razor`) | Browser requests `fonts.googleapis.com` for Roboto; air-gapped or strict-CSP environments will fall back to system fonts or log CSP violations. | Accepted for now (offline/air-gapped environments are not currently targeted); can self-host Roboto CSS/woff2 assets in `wwwroot/` later if needed. |
 
 ## 11. Glossary

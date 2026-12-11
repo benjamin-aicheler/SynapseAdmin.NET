@@ -4,7 +4,7 @@
 > **What this is:** the task list for a behavior-preserving refactor of SynapseAdmin.NET, built from a read-only code-quality and architecture audit.
 > **Current as of:** `main` @ `836c091` (2026-11-14). **All line numbers refer to this revision.** The audit itself ran at `e34a2f3`; findings fixed since then are listed in [Appendix A](#appendix-a-findings-resolved-since-the-audit).
 > **Scope:** `src/SynapseAdmin/**` and `tests/SynapseAdmin.Tests/**`. The `LibMatrix/` and `ArcaneLibs/` submodules are **out of scope** (AGENTS.md forbids modifying them).
-> **Execution rules:** every task is executed under [REFACTOR_RULES.md](../../REFACTOR_RULES.md): one task ID per pass, < 200 changed lines, mechanical and structural changes kept apart, pre-flight and post-edit build + test, characterization tests before Phase 2/3 structural edits. Project conventions in [AGENTS.md](../../AGENTS.md) apply throughout.
+> **Execution rules:** every task is executed under [REFACTOR_RULES.md](../REFACTOR_RULES.md): one task ID per pass, < 200 changed lines, mechanical and structural changes kept apart, pre-flight and post-edit build + test, characterization tests before Phase 2/3 structural edits. Project conventions in [AGENTS.md](../../AGENTS.md) apply throughout.
 > **Status:** every Phase 1–3 task is merged; the last, P3-12, in #491. The last open finding, O-01, was fixed in PR #493, so nothing in this plan is left to do.
 
 ---

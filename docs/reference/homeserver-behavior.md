@@ -1,6 +1,6 @@
 # Homeserver Behavior Notes
 
-What Synapse and Tuwunel actually do for the endpoints the app calls, as found in their source code and documentation, beyond what the [Synapse Admin API reference](../synapse-admin-api-v1.167.0.md) and [Tuwunel's status page](../tuwunel-admin-api-v2.0.0.md) say. Each section names the releases it was checked against.
+What Synapse and Tuwunel actually do for the endpoints the app calls, as found in their source code and documentation, beyond what the [Synapse Admin API reference](./synapse-admin-api-v1.167.0.md) and [Tuwunel's status page](./tuwunel-admin-api-v2.0.0.md) say. Each section names the releases it was checked against.
 
 This is background research. What the app does as a result is in [SPEC.md](../SPEC.md): the acceptance criteria (§7) and the edge cases (§10), which link to the section here. When you check an endpoint against a new Synapse or Tuwunel release, update its section here and the SPEC.md entry if the app's behavior changes.
 

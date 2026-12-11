@@ -1,6 +1,6 @@
 # Testing
 
-How the tests of SynapseAdmin.NET are organized, which test doubles to reuse, and the bUnit and MudBlazor behavior that breaks component tests. The rules every change must follow are in [AGENTS.md](./AGENTS.md) ("Testing Expectations"); this file explains how to meet them. Run the tests with `dotnet test`, a single class or method with `dotnet test --filter "FullyQualifiedName~Name"`.
+How the tests of SynapseAdmin.NET are organized, which test doubles to reuse, and the bUnit and MudBlazor behavior that breaks component tests. The rules every change must follow are in [AGENTS.md](../AGENTS.md) ("Testing Expectations"); this file explains how to meet them. Run the tests with `dotnet test`, a single class or method with `dotnet test --filter "FullyQualifiedName~Name"`.
 
 ## 1. Test Projects
 
@@ -78,4 +78,4 @@ Reuse these instead of writing another copy (#459):
 
 ## 4. Tests Bound to Private Names
 
-Many tests reach private component members by name: `DetailPageTestBase.InvokeHandler(cut, "Name", …)` and `GetField<T>(instance, "name")`, and direct `GetMethod` / `GetProperty` / `GetField` calls, in more than 20 test files. Renaming or removing such a member still compiles, but those tests fail at run time. The rule is in AGENTS.md ("Tests Bound to Private Names"); §0 of the [archived refactor plan](./docs/archive/2026-11-refactor-plan.md#0-snapshot) lists the names known when the refactor ended.
+Many tests reach private component members by name: `DetailPageTestBase.InvokeHandler(cut, "Name", …)` and `GetField<T>(instance, "name")`, and direct `GetMethod` / `GetProperty` / `GetField` calls, in more than 20 test files. Renaming or removing such a member still compiles, but those tests fail at run time. The rule is in AGENTS.md ("Tests Bound to Private Names"); §0 of the [archived refactor plan](./archive/2026-11-refactor-plan.md#0-snapshot) lists the names known when the refactor ended.

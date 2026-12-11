@@ -13,4 +13,4 @@ Stream protected media via `MatrixGatewayBase.OpenMediaAsync` (`SendUnhandledAsy
 
 ## Consequences
 
-The flow is in [ARCHITECTURE.md](../../ARCHITECTURE.md) §5 ("Authorized Media Streaming, Conditional Caching & Range Forwarding"), and the rules for changing it are in [AGENTS.md](../../AGENTS.md) ("Media Streaming").
+The flow is in [ARCHITECTURE.md](../ARCHITECTURE.md) §5 ("Authorized Media Streaming, Conditional Caching & Range Forwarding"), and the rules for changing it are in [AGENTS.md](../../AGENTS.md) ("Media Streaming").

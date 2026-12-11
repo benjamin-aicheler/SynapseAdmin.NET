@@ -13,4 +13,4 @@ Route all unauthenticated discovery and password login through `HomeserverDiscov
 
 ## Consequences
 
-Calls after login are not re-checked at connect time ([ARCHITECTURE.md](../../ARCHITECTURE.md) §10). The policy is described in ARCHITECTURE.md §8, and since [ADR 0007](./0007-gateway-class-library.md) it stays in the app while the gateway only calls it.
+Calls after login are not re-checked at connect time ([ARCHITECTURE.md](../ARCHITECTURE.md) §10). The policy is described in ARCHITECTURE.md §8, and since [ADR 0007](./0007-gateway-class-library.md) it stays in the app while the gateway only calls it.

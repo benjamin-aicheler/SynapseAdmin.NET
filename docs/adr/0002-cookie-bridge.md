@@ -13,4 +13,4 @@ Synchronize Blazor Interactive Server sessions with ASP.NET Core MVC auth cookie
 
 ## Consequences
 
-The flow is in [ARCHITECTURE.md](../../ARCHITECTURE.md) §5 ("Login, SSRF-Checked Discovery & Browser-Bound Cookie Bridge"), and the rules for changing it are in [AGENTS.md](../../AGENTS.md) ("Cookie Bridge").
+The flow is in [ARCHITECTURE.md](../ARCHITECTURE.md) §5 ("Login, SSRF-Checked Discovery & Browser-Bound Cookie Bridge"), and the rules for changing it are in [AGENTS.md](../../AGENTS.md) ("Cookie Bridge").

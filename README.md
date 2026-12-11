@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Blazor-512BD4?style=flat&logo=blazor&logoColor=white" alt="Blazor" />
   <img src="https://img.shields.io/badge/MudBlazor-594AE2?style=flat" alt="MudBlazor" />
   <img src="https://img.shields.io/badge/C%23-239120?style=flat&logo=c-sharp&logoColor=white" alt="C#" />
-  <a href="./LOCALIZATION.md"><img src="https://img.shields.io/badge/Languages-EN%20%7C%20DE%20%7C%20FR-blue?style=flat" alt="Languages: English, German, French" /></a>
+  <a href="./docs/LOCALIZATION.md"><img src="https://img.shields.io/badge/Languages-EN%20%7C%20DE%20%7C%20FR-blue?style=flat" alt="Languages: English, German, French" /></a>
 </p>
 
 A modern .NET 10 Blazor Server web application for administering Synapse and compatible homeservers (such as Tuwunel) via the Synapse Admin API.
@@ -51,8 +51,8 @@ SynapseAdmin.NET provides a comprehensive suite of tools to manage your Matrix h
 - **Federation Destinations:** Search, check federation status, and manage destination queues.
 - **Server Notices:** Broadcast important notices directly to users from the server.
 - **Background Updates:** Monitor and manage database background updates. Pause, resume, or manually trigger maintenance jobs (e.g., room statistics recalculation or user directory regeneration).
-- **Multi-Language Support:** Fully localized interface with support for English, German, and French (see [Localization Guide](./LOCALIZATION.md)).
-- **Multiple Themes:** Support for various themes (Matrix, Nord, Cyberpunk, etc.) with persistent user preferences (see [Theme Guide](./THEMING.md)).
+- **Multi-Language Support:** Fully localized interface with support for English, German, and French (see [Localization Guide](./docs/LOCALIZATION.md)).
+- **Multiple Themes:** Support for various themes (Matrix, Nord, Cyberpunk, etc.) with persistent user preferences (see [Theme Guide](./docs/THEMING.md)).
 
 ## Homeserver Compatibility
 
@@ -239,10 +239,11 @@ SynapseAdmin.NET uses Blazor Interactive Server (SignalR circuits) and process-l
 
 ## Documentation
 
-- [Architecture Overview](./ARCHITECTURE.md) – system context, N-tier design, auth, media and room operation flows, ADRs, and risks
-- [System Specification](./SPEC.md) – living functional/non-functional specification and acceptance criteria
-- [Localization Guide](./LOCALIZATION.md) – adding `.resx` languages and UI cultures
-- [Theme Guide](./THEMING.md) – adding custom MudBlazor themes (`IAppTheme`)
+- [Architecture Overview](./docs/ARCHITECTURE.md) – system context, N-tier design, auth, media and room operation flows, ADRs, and risks
+- [System Specification](./docs/SPEC.md) – living functional/non-functional specification and acceptance criteria
+- [Localization Guide](./docs/LOCALIZATION.md) – adding `.resx` languages and UI cultures
+- [Theme Guide](./docs/THEMING.md) – adding custom MudBlazor themes (`IAppTheme`)
+- Contributing: [AGENTS.md](./AGENTS.md) (conventions and workflow) and the [docs](./docs/) folder (testing guide, architecture decisions, homeserver behavior notes and API references)
 
 ## License
 
