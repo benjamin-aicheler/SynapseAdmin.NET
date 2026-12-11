@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using MudBlazor;
+using MudBlazor.Extensions;
 using SynapseAdmin.Components;
 using SynapseAdmin.Components.Layout;
 using SynapseAdmin.Infrastructure.Themes;
@@ -94,7 +95,7 @@ public sealed class LayoutTests : DetailPageTestBase
 
         var provider = cut.FindComponent<MudThemeProvider>().Instance;
         Assert.Same(_theme.CurrentTheme, provider.Theme);
-        Assert.False(provider.IsDarkMode);
+        Assert.False(provider.GetState(x => x.IsDarkMode));
     }
 
     /// <summary>A theme change, from anywhere, re-renders the layout with the new theme.</summary>
@@ -121,7 +122,7 @@ public sealed class LayoutTests : DetailPageTestBase
         await cut.InvokeAsync(() => cut.Find("button[title='Toggle Light/Dark Mode']").ClickAsync(new MouseEventArgs())).WaitAsync(Timeout);
 
         Assert.Equal([!darkMode], _theme.DarkModeToggles);
-        Assert.Equal(!darkMode, cut.FindComponent<MudThemeProvider>().Instance.IsDarkMode);
+        Assert.Equal(!darkMode, cut.FindComponent<MudThemeProvider>().Instance.GetState(x => x.IsDarkMode));
     }
 
     /// <summary>
@@ -137,12 +138,12 @@ public sealed class LayoutTests : DetailPageTestBase
         foreach (var _ in Enumerable.Range(0, 2))
         {
             var before = GetField<bool>(cut.Instance, "_drawerOpen");
-            Assert.Equal(before, drawer.Instance.Open);
+            Assert.Equal(before, drawer.Instance.GetState(x => x.Open));
 
             await cut.InvokeAsync(() => cut.Find(".mud-appbar button").ClickAsync(new MouseEventArgs())).WaitAsync(Timeout);
 
             Assert.Equal(!before, GetField<bool>(cut.Instance, "_drawerOpen"));
-            Assert.Equal(!before, drawer.Instance.Open);
+            Assert.Equal(!before, drawer.Instance.GetState(x => x.Open));
         }
     }
 
