@@ -27,7 +27,7 @@ public partial class RenameDeviceDialog
     protected override void OnInitialized() => displayName = CurrentName ?? string.Empty;
 
     // Validity is computed here rather than read from a MudForm, which reports a prefilled field as invalid until it
-    // is validated (AGENTS.md bUnit pitfalls).
+    // is validated (TESTING.md, Dialogs).
     private bool CanSave =>
         ValidateName(displayName) == null && !string.Equals(displayName, CurrentName, StringComparison.Ordinal);
 
