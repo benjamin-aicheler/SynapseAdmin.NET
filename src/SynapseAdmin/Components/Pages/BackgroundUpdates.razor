@@ -47,7 +47,12 @@ else
                     <div class="d-flex align-center justify-space-between py-2">
                         <div>
                             <MudText Typo="Typo.body1" Inline="true" Class="mr-2">@L["Status"]:</MudText>
-                            @if (statusResponse != null && statusResponse.Enabled)
+                            @* Without a status (a failed or refused read), the state is unknown, not paused. *@
+                            @if (statusResponse == null)
+                            {
+                                <MudChip T="string" Color="Color.Default" Size="Size.Small" Variant="Variant.Filled">@L["UnknownValue"]</MudChip>
+                            }
+                            else if (statusResponse.Enabled)
                             {
                                 <MudChip T="string" Color="Color.Success" Size="Size.Small" Variant="Variant.Filled">@L["Active"]</MudChip>
                             }
@@ -59,7 +64,7 @@ else
                         <MudButton Variant="Variant.Filled" 
                                    Color="@(statusResponse != null && statusResponse.Enabled ? Color.Warning : Color.Success)" 
                                    OnClick="ToggleEnabled" 
-                                   Disabled="@isToggling">
+                                   Disabled="@(isToggling || statusResponse == null)">
                             @if (isToggling)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />

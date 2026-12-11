@@ -3,6 +3,7 @@ using AngleSharp.Dom;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using MudBlazor;
 using SynapseAdmin.Components.Pages;
 using SynapseAdmin.Gateways.Interfaces;
 using SynapseAdmin.Interfaces;
@@ -83,6 +84,27 @@ public sealed class BackgroundUpdatesPageTests : DetailPageTestBase
 
         Assert.Equal(L[chipKey].Value, Text(cut.Find(".mud-chip")));
         Assert.Contains(cut.FindAll("button"), b => Text(b) == L[buttonKey].Value);
+    }
+
+    /// <summary>
+    /// Without a status (the read failed, or the homeserver refused it, as Tuwunel does), the state shows as unknown and
+    /// the pause/resume button is disabled, while the job buttons stay enabled.
+    /// </summary>
+    [Theory]
+    [InlineData(Severity.Error)]
+    [InlineData(Severity.Warning)]
+    public void WithoutStatus_ShowsUnknownState_AndDisablesTheToggle(Severity severity)
+    {
+        _status = Task.FromResult(new OperationResult<BackgroundUpdatesStatusViewModel> { Success = false, Message = "No", Severity = severity });
+
+        var cut = Render<BackgroundUpdates>();
+
+        var statusCard = cut.FindAll(".mud-card")[0];
+        Assert.Equal(L["UnknownValue"].Value, Text(statusCard.QuerySelector(".mud-chip")!));
+        Assert.True(statusCard.QuerySelector("button")!.HasAttribute("disabled"));
+        var triggers = cut.FindAll("button").Where(b => Text(b) == L["Trigger"].Value).ToList();
+        Assert.Equal(2, triggers.Count);
+        Assert.All(triggers, b => Assert.False(b.HasAttribute("disabled")));
     }
 
     /// <summary>While the first status read runs, the page shows a progress circle instead of the cards.</summary>
