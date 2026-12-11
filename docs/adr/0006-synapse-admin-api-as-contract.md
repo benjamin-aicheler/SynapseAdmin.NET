@@ -21,4 +21,4 @@ Treat the Synapse Admin API as the contract for every homeserver: the UI and ser
 
 ## Consequences
 
-Only the gateway layer knows the server type ([ARCHITECTURE.md](../../ARCHITECTURE.md) §3). Each difference the gateway can't correct but accepts is recorded in SPEC.md §10; the rules are in [AGENTS.md](../../AGENTS.md) ("Synapse Admin API as the Contract").
+Only the gateway layer knows the server type ([ARCHITECTURE.md](../ARCHITECTURE.md) §3). Each difference the gateway can't correct but accepts is recorded in SPEC.md §10; the rules are in [AGENTS.md](../../AGENTS.md) ("Synapse Admin API as the Contract").

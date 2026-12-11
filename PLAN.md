@@ -15,7 +15,7 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 | Field | Value |
 |---|---|
 | **Status** | Draft <!-- Inactive/Template when Draft with placeholders or Done; Active when Approved / In Progress --> |
-| **Spec** | [SPEC.md](./SPEC.md) |
+| **Spec** | [SPEC.md](./docs/SPEC.md) |
 | **Issue / Branch** | <!-- #number / ai/feature/... --> |
 | **Author(s)** | |
 | **Created** | <!-- YYYY-MM-DD --> |

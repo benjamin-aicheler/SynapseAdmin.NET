@@ -13,4 +13,4 @@ Encrypt the Data Protection keys on disk using PBKDF2-SHA256 + AES-256-GCM (`Aes
 
 ## Consequences
 
-Data Protection writes `AesXmlDecryptor`'s type name into every key file, so renaming or moving it makes the existing keys unreadable ([AGENTS.md](../../AGENTS.md), "Dynamically Wired Code"). Without `DP_PASSPHRASE`, the keys are stored unencrypted with a startup warning ([ARCHITECTURE.md](../../ARCHITECTURE.md) §10).
+Data Protection writes `AesXmlDecryptor`'s type name into every key file, so renaming or moving it makes the existing keys unreadable ([AGENTS.md](../../AGENTS.md), "Dynamically Wired Code"). Without `DP_PASSPHRASE`, the keys are stored unencrypted with a startup warning ([ARCHITECTURE.md](../ARCHITECTURE.md) §10).

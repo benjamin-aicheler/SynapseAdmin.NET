@@ -13,7 +13,7 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 - ON COMPLETION (before merging the PR, or before starting the next task): finalize `[Planned]` items in SPEC.md and clear/reset this file (and PLAN.md) back to the blank template from `main` (optionally preserving any real unresolved follow-ups in Backlog, or moving them to GitHub Issues).
 -->
 
-**Related:** [SPEC.md](./SPEC.md) · [PLAN.md](./PLAN.md) · [ARCHITECTURE.md](./ARCHITECTURE.md)
+**Related:** [SPEC.md](./docs/SPEC.md) · [PLAN.md](./PLAN.md) · [ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 **Last updated:** <!-- YYYY-MM-DD -->
 
 ## 🔄 In Progress
@@ -47,5 +47,5 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 - [ ] Code implemented according to [PLAN.md](./PLAN.md) and [AGENTS.md](./AGENTS.md) conventions
 - [ ] Unit, bUnit, and/or integration tests added/updated and passing (`dotnet test`)
 - [ ] Solution builds cleanly with no warnings/errors introduced (`dotnet build`)
-- [ ] [SPEC.md](./SPEC.md) `[Planned]` tags finalized (and [ARCHITECTURE.md](./ARCHITECTURE.md) / localization updated if applicable)
+- [ ] [SPEC.md](./docs/SPEC.md) `[Planned]` tags finalized (and [ARCHITECTURE.md](./docs/ARCHITECTURE.md) / localization updated if applicable)
 - [ ] No secrets, tokens, or real user PII committed
