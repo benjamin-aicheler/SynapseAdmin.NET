@@ -32,7 +32,12 @@ namespace SynapseAdmin.Components.Pages
         protected override async Task OnInitializedAsync()
         {
             await TimeZoneService.InitializeAsync();
-            await LoadTokens();
+            // Without the admin API the page shows only its alert: the read would be refused, and its warning would
+            // repeat the alert.
+            if (MatrixSession.Gateway is { SupportsAdminApi: true })
+            {
+                await LoadTokens();
+            }
         }
 
         private async Task LoadTokens()
