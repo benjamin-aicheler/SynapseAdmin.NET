@@ -24,6 +24,8 @@ namespace SynapseAdmin.Components.Pages
         private string? _since;
         private readonly Stack<string?> _history = new();
         private readonly CancellationTokenSource _cts = new();
+        // Replaced on every load: a load that a newer one replaced (a search typed while it ran) drops its answer.
+        private CancellationTokenSource? _loadCts;
 
         protected override async Task OnInitializedAsync()
         {
@@ -32,10 +34,15 @@ namespace SynapseAdmin.Components.Pages
 
         private async Task LoadDataAsync()
         {
+            _loadCts?.Cancel();
+            _loadCts?.Dispose();
+            _loadCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+            var token = _loadCts.Token;
             _isLoading = true;
             StateHasChanged();
 
-            var result = await RoomService.GetPublicRoomsAsync(50, _since, _searchTerm, _cts.Token);
+            var result = await RoomService.GetPublicRoomsAsync(50, _since, _searchTerm, token);
+            if (token.IsCancellationRequested) return;
 
             _isLoading = false;
             if (result.Success && result.Data != null)
@@ -136,6 +143,7 @@ namespace SynapseAdmin.Components.Pages
         {
             _cts.Cancel();
             _cts.Dispose();
+            _loadCts?.Dispose();
         }
     }
 }
