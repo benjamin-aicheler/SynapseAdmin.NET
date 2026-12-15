@@ -61,6 +61,10 @@ updates:
         update-types: ["version-update:semver-major"]
 
   # --- GitHub Actions -------------------------------------------------------
+  # The workflows pin each action to a commit SHA with its version as a comment
+  # (`@<sha> # v4.8.0`); Dependabot updates both. The cooldown proposes a new
+  # release only after 7 days, so a hijacked release is usually pulled before
+  # it reaches us. Security updates skip the cooldown.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -68,6 +72,8 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
