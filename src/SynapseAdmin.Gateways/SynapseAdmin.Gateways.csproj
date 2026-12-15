@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <!-- IMemoryCache and AddMemoryCache. No FrameworkReference: the library must not need an ASP.NET Core host. -->
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
     <!-- ILogger<T>, IServiceCollection: already in the graph through LibMatrix; referenced directly because the project uses them itself. -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
