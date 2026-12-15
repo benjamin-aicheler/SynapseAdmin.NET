@@ -20,12 +20,16 @@ jobs:
     - name: Checkout Code
       uses: actions/checkout@v7
       with:
-        submodules: recursive    
+        submodules: recursive
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
+
+    # global.json picks the SDK: the runner image also has newer SDKs installed.
+    - name: Show .NET SDK
+      run: dotnet --version
 
     - name: Restore dependencies
       run: dotnet restore

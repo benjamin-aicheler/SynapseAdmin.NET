@@ -7,19 +7,21 @@
 #   - docker         -> base images in src/SynapseAdmin/Dockerfile
 #   - devcontainers  -> image and features in .devcontainer/devcontainer.json
 #
-# Not covered: the `LibMatrix` git submodule (Dependabot does not support
-# submodules). Keep that one updated manually.
+# Not covered: the `LibMatrix` git submodule. Dependabot's `gitsubmodule`
+# ecosystem could follow it, but updating it is a deliberate step (AGENTS.md:
+# ask first), so keep that one updated manually.
 #
 # Minor and patch updates are grouped into a single PR per ecosystem to keep
 # the PR volume low. Major updates stay as individual PRs so each one can be
 # reviewed on its own.
 #
 # The app stays on .NET 10. The Docker tags (`10.0`), CI (`setup-dotnet`
-# `10.0.x`) and the devcontainer (`10.0`) pick up each 10.0.x patch
+# `10.0.x`, with `global.json` choosing a 10.0 SDK over newer preinstalled
+# ones) and the devcontainer (`10.0`) pick up each 10.0.x patch
 # automatically. Dependabot ignores new .NET major versions (the "Stay on
 # .NET 10" rules below). It would still propose a .NET 10 minor version, but
 # .NET doesn't ship those: after 10.0 comes 11.0. To move to a new .NET
-# version, remove the "Stay on .NET 10" rules.
+# version, remove the "Stay on .NET 10" rules and change `global.json`.
 
 version: 2
 updates:

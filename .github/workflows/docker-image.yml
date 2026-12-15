@@ -1,9 +1,10 @@
 name: Docker Image CI/CD
 
 on:
+  # A release builds through the release event only: a tag trigger as well would
+  # build and push the same version tags a second time, in a parallel run.
   push:
     branches: [ "main" ]
-    tags: [ 'v*.*.*' ]
   pull_request:
     branches: [ "main" ]
   release:
