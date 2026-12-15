@@ -1,4 +1,3 @@
-using System.Net;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -51,7 +50,12 @@ public class UserCreationDateTests : DetailPageTestBase
 
     private IStringLocalizer<SharedResources> L => Services.GetRequiredService<IStringLocalizer<SharedResources>>();
     private string Unknown => L["CreationDateUnknown"].Value;
-    private static string Text(IRenderedComponent<Microsoft.AspNetCore.Components.IComponent> cut) => WebUtility.HtmlDecode(cut.Markup);
+    /// <summary>
+    /// The page's visible text, without its attributes: MudBlazor's element ids are random GUIDs, which contain a year
+    /// such as "1970" now and then.
+    /// </summary>
+    private static string Text(IRenderedComponent<Microsoft.AspNetCore.Components.IComponent> cut) =>
+        string.Concat(cut.Nodes.Select(n => n.TextContent));
 
     public static TheoryData<string> Pages => new() { "Users", "UserDetails", "Home" };
 

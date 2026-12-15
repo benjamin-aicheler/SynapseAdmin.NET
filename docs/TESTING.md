@@ -72,6 +72,8 @@ Reuse these instead of writing another copy (#459):
 
 ### MudBlazor markup and tables
 
+- Assert that digits or short hex-like strings are absent in the rendered text (`string.Concat(cut.Nodes.Select(n => n.TextContent))`), not in `cut.Markup`: MudBlazor gives elements random GUID ids, so `DoesNotContain("1970", cut.Markup)` fails now and then (`UserCreationDateTests`).
+
 - A `MudListItem` renders its content in a `<p>`, which the HTML parser closes before a `<div>` such as a `MudChip`. Find chips from `.Closest(".mud-list-item")`, not from the label's parent element (`LockedUserTests`).
 - `MudSimpleTable` puts its `Class` on a wrapper `div`, not on the `table`, so select its rows with `.my-class tbody tr` (`EventForensicsContextTests`).
 - `MudTable.NavigateTo(page)` loads the page itself when the table has `ServerData`, so don't call `ReloadServerData()` after it: that sends a second request (`Rooms.ReloadFromFirstPage`).
