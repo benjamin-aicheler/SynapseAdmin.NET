@@ -69,6 +69,9 @@ SynapseAdmin.NET follows the [Synapse Admin API](https://element-hq.github.io/sy
 
 Homeserver releases older than the [supported versions](#supported-versions) lack endpoints the app uses (Synapse before 1.145.0, for example, has no list of a user's room memberships, and Synapse before 1.135.0 would ignore "redact as admin"), so the app treats them as homeservers without the Synapse Admin API. If the homeserver doesn't report a version the app can read, the admin features stay available. On a homeserver without the Synapse Admin API, the admin features are not available.
 
+> [!NOTE]
+> A Synapse that delegates authentication to the [Matrix Authentication Service](https://element-hq.github.io/matrix-authentication-service/) (MAS) is not supported for now. The app doesn't detect MAS or adapt to it, so many features fail there: for example, a password login through MAS gives no admin rights, and the user list doesn't load. Details: [Synapse with Matrix Authentication Service](./docs/reference/homeserver-behavior.md#synapse-with-matrix-authentication-service).
+
 ## Security
 
 SynapseAdmin.NET uses **AES-256-GCM** (via PBKDF2-SHA256) to encrypt the ASP.NET Core Data Protection keys stored on disk (`./keys`), which protect your browser-stored session tokens (`ProtectedLocalStorage`) and authentication cookies (`.AspNetCore.Cookies`).
