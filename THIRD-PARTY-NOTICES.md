@@ -4,7 +4,7 @@ SynapseAdmin.NET is licensed under the GNU Affero General Public License v3.0 (s
 
 The complete corresponding source of each release, including the exact LibMatrix and ArcaneLibs commits it was built from (git submodules), is at <https://github.com/benjamin-aicheler/SynapseAdmin.NET>. Each image names its commit in the `org.opencontainers.image.revision` label.
 
-The .NET runtime and the ASP.NET Core shared framework are not part of this list: they come from the base image `mcr.microsoft.com/dotnet/aspnet:10.0`, which carries Microsoft's license and third-party notices at `/usr/share/dotnet/LICENSE.txt` and `/usr/share/dotnet/ThirdPartyNotices.txt`. The same notices cover the third-party code inside Microsoft.Extensions.DependencyModel, which is part of the .NET runtime.
+The .NET runtime and the ASP.NET Core shared framework are not part of this list: they come from the base image `mcr.microsoft.com/dotnet/aspnet:10.0`, which carries Microsoft's license and third-party notices at `/usr/share/dotnet/LICENSE.txt` and `/usr/share/dotnet/ThirdPartyNotices.txt`. The same notices cover the third-party code inside Microsoft.Extensions.DependencyModel, which is part of the .NET runtime. The base image's operating system packages (Ubuntu) carry their copyright and license information at `/usr/share/doc/<package>/copyright`; the image adds no packages of its own.
 
 ## Components
 
