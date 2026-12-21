@@ -187,7 +187,7 @@ We strictly follow **GitHub Flow** (direct commits to `main` are prohibited):
 - Propagate `CancellationToken` through services and gateways. For a raw HTTP `DELETE`, call `MatrixGatewayBase.SendDeleteAsync(url, content, cancellationToken)`, which instantiates `HttpRequestMessage(HttpMethod.Delete, url)` and calls `ClientHttpClient.SendAsync(reqMessage, cancellationToken)`, because `LibMatrix`'s `DeleteAsync`/`DeleteAsJsonAsync` lack token overloads (#440).
 - Dispose `MediaDownload` (owns the `HttpResponseMessage`).
 - Run `dotnet build` and `dotnet test` before pushing commits, unless they change only Markdown files.
-- Pin each action in `.github/workflows/` to a full commit SHA with its version as a comment (`uses: docker/login-action@<sha> # v4.8.0`): the repository rejects tags ([ARCHITECTURE.md](./docs/ARCHITECTURE.md) §7). Take the SHA of the release tag (`gh api repos/<owner>/<action>/commits/<tag> --jq .sha`).
+- Pin each action in `.github/workflows/` to a full commit SHA with its version as a comment (`uses: docker/login-action@<sha> # v4.8.0`): the repository rejects tags ([ARCHITECTURE.md](./docs/ARCHITECTURE.md) §7). Take the SHA of the release tag (`gh api repos/<owner>/<action>/commits/<tag> --jq .sha`). Give every job `timeout-minutes` and every `actions/checkout` `persist-credentials: false` (§7).
 
 ### ⚠️ Ask first
 - Before creating a new GitHub issue when none was provided, or before implementing High/Medium fixes after generating a code review report.
