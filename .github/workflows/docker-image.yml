@@ -10,6 +10,14 @@ on:
   release:
     types: [published]
 
+# One run per ref at a time, so two runs can't push the same tag (`main`) in parallel and
+# leave it on the older image. A newer push to a PR cancels the older run, which publishes
+# nothing. A run on `main` or for a release always finishes pushing and signing: a newer run
+# waits for it (a newer one still waiting replaces the waiting one).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -20,6 +28,8 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    # The longest runs take about 4 minutes; the default is 6 hours.
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -30,6 +40,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
+          # No later step needs git credentials: don't leave the job's token configured for them.
+          persist-credentials: false
 
       - name: Install cosign
         if: github.event_name != 'pull_request'
@@ -88,7 +100,7 @@ jobs:
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
           DIGEST: ${{ steps.build-and-push.outputs.digest }}
-        run: echo "${TAGS}" | xargs -I {} cosign sign --yes {}@${DIGEST}
+        run: echo "${TAGS}" | xargs -I {} cosign sign --yes {}@"${DIGEST}"
 
       - name: Update the Docker Hub description
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.DOCKERHUB_REPOSITORY != ''
