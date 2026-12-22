@@ -7,7 +7,6 @@
 | **Stakeholders** | Benjamin Aicheler, Self-Hosted Matrix Homeserver Administrators |
 | **Version / Scope** | Living System Specification (baseline `v1.15.0-beta`, extended per feature) |
 | **Created** | 2026-11-13 |
-| **Last updated** | 2026-12-11 |
 
 > **How this spec is maintained:** `SPEC.md` is the single living specification for `SynapseAdmin.NET`. When adding a feature, extend the relevant sections below (`FR-*`, `AC-*`, UI routes, edge cases, risks) with `[Planned]` tags, execute via [PLAN.md](../PLAN.md) and [TODO.md](../TODO.md), and remove the `[Planned]` tags and log decisions once implemented.
 

@@ -7,9 +7,10 @@ HOW TO FILL THIS TEMPLATE (instructions for the AI agent):
 - Ask the user about business context, decisions and constraints that are not visible in code.
 - Describe the stable big picture, not implementation details that change weekly.
 - Use Mermaid diagrams where helpful. Remove all HTML comments when done.
+- Links are written for the finished file's place (docs/ARCHITECTURE.md), so they look broken
+  in the template folder.
 -->
 
-**Last updated:** <!-- YYYY-MM-DD -->
 **Maintainer(s):**
 
 ## 1. Context
@@ -92,12 +93,15 @@ sequenceDiagram
 - **Environments:** <!-- dev, staging, prod -->
 - **Hosting:**
 - **CI/CD pipeline:**
+- **Repository settings:** <!-- settings that no file in the repo shows: branch protection or rulesets, required checks by name, Actions policies, registry variables -->
+- **Runtime version policy:** <!-- e.g. "stay on the current LTS, take patches automatically; a new major version is a deliberate change". Name every place that sets the version: Dockerfile, CI, dev container, update bot -->
 - **Configuration & secrets management:**
 - **Monitoring / logging / alerting:**
 
 ## 8. Cross-cutting Concerns
 
 - **Authentication & authorization:**
+- **Security:** <!-- trust boundaries, handling of untrusted input, outbound requests (SSRF), secrets at rest, rate limiting -->
 - **Error handling:**
 - **Logging & tracing:**
 - **Caching:**
@@ -106,13 +110,15 @@ sequenceDiagram
 
 ## 9. Architecture Decisions
 
-<!-- Short list; details in docs/adr/NNNN-title.md -->
+<!-- One row per ADR. Context, alternatives and consequences go in docs/adr/NNNN-title.md. -->
 
 | ADR | Decision | Status | Date |
 |---|---|---|---|
-| 0001 | | <!-- proposed / accepted / superseded --> | |
+| [0001](./adr/0001-title.md) | | <!-- Proposed / Accepted / Superseded by ADR NNNN --> | |
 
 ## 10. Technical Debt & Risks
+
+<!-- Technical and operational risks only. Product risks go in SPEC.md §13. -->
 
 | Item | Impact | Mitigation / plan |
 |---|---|---|

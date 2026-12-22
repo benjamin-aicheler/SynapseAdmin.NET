@@ -1,6 +1,5 @@
 # Architecture
 
-**Last updated:** 2026-12-11
 **Maintainer(s):** Benjamin Aicheler
 
 ## 1. Context

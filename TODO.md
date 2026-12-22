@@ -14,7 +14,6 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 -->
 
 **Related:** [SPEC.md](./docs/SPEC.md) · [PLAN.md](./PLAN.md) · [ARCHITECTURE.md](./docs/ARCHITECTURE.md)
-**Last updated:** <!-- YYYY-MM-DD -->
 
 ## 🔄 In Progress
 

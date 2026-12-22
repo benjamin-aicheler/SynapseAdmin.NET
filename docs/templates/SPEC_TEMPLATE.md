@@ -1,23 +1,32 @@
-# Specification: <!-- Feature / Project Name -->
+# Specification: <!-- Project Name -->
 
 <!--
 HOW TO FILL THIS TEMPLATE (instructions for the AI agent):
-- This document describes WHAT should be built and WHY – not HOW (that goes into PLAN.md).
+- This document describes WHAT the system does and WHY – not HOW (that goes into PLAN.md
+  for the current task and ARCHITECTURE.md for the system).
+- It is a LIVING specification of the whole product. For a new feature, extend the
+  sections below and tag the additions [Planned]. Remove the tag once they are implemented.
 - Interview the user section by section. Ask one focused question at a time when information
   is missing. Do not invent requirements; list open points under "Open Questions".
 - Make requirements testable (clear acceptance criteria, measurable targets).
-- Do NOT start implementation until the user has set the status to "Approved".
+- Do NOT implement a [Planned] item until the user has approved its PLAN.md (or, for a
+  small change without a plan, the spec change itself).
+- Keep IDs stable: other documents and tests refer to them. Never renumber or reuse one.
+  Split a requirement that grows too large into sub-IDs (FR-4.1, FR-4.2).
+- For a spec of a single feature instead, drop the [Planned] tags and use the Status field
+  as the approval gate.
 - Remove all HTML comments when done.
+- Links are written for the finished file's place (docs/SPEC.md), so they look broken
+  in the template folder.
 -->
 
 | Field | Value |
 |---|---|
-| **Status** | Draft <!-- Draft / In Review / Approved / Implemented --> |
+| **Status** | Draft <!-- Draft / Approved / Living --> |
 | **Author(s)** | |
 | **Stakeholders** | |
-| **Ticket / Epic** | |
+| **Scope** | <!-- whole product, or one feature with its ticket --> |
 | **Created** | <!-- YYYY-MM-DD --> |
-| **Last updated** | <!-- YYYY-MM-DD --> |
 
 ## 1. Summary
 
@@ -51,6 +60,7 @@ HOW TO FILL THIS TEMPLATE (instructions for the AI agent):
 |---|---|---|
 | FR-1 | | <!-- Must / Should / Could --> |
 | FR-2 | | |
+| FR-2.1 | <!-- sub-requirement, once FR-2 grows too large --> | |
 
 ## 6. Non-Functional Requirements
 
@@ -95,6 +105,8 @@ HOW TO FILL THIS TEMPLATE (instructions for the AI agent):
 
 ## 13. Risks
 
+<!-- Product and feature risks only. Technical and operational risks go in ARCHITECTURE.md §10. -->
+
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | | | | |
@@ -104,6 +116,8 @@ HOW TO FILL THIS TEMPLATE (instructions for the AI agent):
 - [ ] 
 
 ## 15. Decision Log
+
+<!-- Decisions about what the product does. Decisions about how it is built go in docs/adr/. -->
 
 | Date | Decision | Reason | Decided by |
 |---|---|---|---|
