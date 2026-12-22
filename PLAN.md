@@ -19,7 +19,6 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 | **Issue / Branch** | <!-- #number / ai/feature/... --> |
 | **Author(s)** | |
 | **Created** | <!-- YYYY-MM-DD --> |
-| **Last updated** | <!-- YYYY-MM-DD --> |
 
 ## 1. Summary of Approach
 
