@@ -12,12 +12,12 @@
 | Area | Technology | Version |
 |---|---|---|
 | Language | C# (Nullable enabled) | .NET 10 (`net10.0`) |
-| Framework & UI | ASP.NET Core Blazor Server (Interactive Server) + MudBlazor | .NET 10 / MudBlazor `9.16.0` (`MudBlazor.Translations` `3.7.0`) |
+| Framework & UI | ASP.NET Core Blazor Server (Interactive Server) + MudBlazor | .NET 10 / MudBlazor `9.17.0` (`MudBlazor.Translations` `3.7.0`) |
 | Projects | `SynapseAdmin` (web app, `Microsoft.NET.Sdk.Web`) and `SynapseAdmin.Gateways` (gateway class library, plain `Microsoft.NET.Sdk`, no ASP.NET Core) | — |
 | Matrix SDKs | `LibMatrix` & `ArcaneLibs` (git submodules), referenced by `SynapseAdmin.Gateways` only | Branch `SynapseAdmin.NET` |
 | Storage & State | No local DB (homeserver is source of truth); `ProtectedLocalStorage`, `IMemoryCache`, file keys (`./keys`), Serilog (`./logs`) | Serilog.AspNetCore `10.0.0` |
 | Package Manager | NuGet (`.NET CLI`) + Git submodules | `.NET 10 SDK` |
-| Testing | xUnit, bUnit, `Microsoft.AspNetCore.Mvc.Testing` | xUnit `2.9.3` / bUnit `2.15.2` |
+| Testing | xUnit, bUnit, `Microsoft.AspNetCore.Mvc.Testing` | xUnit `2.9.3` / bUnit `2.16.3` |
 | CI/CD | GitHub Actions (`.NET`, `Docker Image CI/CD` + `cosign`, `CodeQL`) & Dependabot | — |
 | Hosting / Runtime | Docker (`mcr.microsoft.com/dotnet/aspnet:10.0`, non-root `app` UID `1654`) & Docker Compose behind TLS reverse proxy | — |
 
