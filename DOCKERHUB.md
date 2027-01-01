@@ -2,6 +2,7 @@
 
 A modern .NET 10 Blazor Server web application for administering Synapse and compatible homeservers (such as Tuwunel) via the Synapse Admin API.
 
+- **Demo:** [the app's pages with sample data](https://benjamin-aicheler.github.io/SynapseAdmin.NET/), without a login; actions are disabled
 - **Source code, issues and full documentation:** [github.com/benjamin-aicheler/SynapseAdmin.NET](https://github.com/benjamin-aicheler/SynapseAdmin.NET)
 - **License:** [GNU AGPL v3](https://github.com/benjamin-aicheler/SynapseAdmin.NET/blob/main/LICENSE)
 - **Platforms:** `linux/amd64`, `linux/arm64`

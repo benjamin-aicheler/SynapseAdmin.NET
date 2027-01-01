@@ -189,7 +189,7 @@ SynapseAdmin.NET addresses this by acting as a dedicated, containerized administ
   - Authenticated Admin/Portal Routes (`@attribute [Authorize]`): `/`, `/users`, `/users/{UserId}`, `/rooms`, `/rooms/{RoomId}`, `/rooms/{RoomId}/gallery`, `/room-directory`, `/reports`, `/event-forensics`, `/federation`, `/notices`, `/tokens`, `/background-updates`, `/media-maintenance`
 - **Modal Dialogs:** `UserCreateDialog`, `RenewAccountDialog`, `ResetPasswordDialog`, `ReactivateUserDialog`, `UserProfileDialog`, `RenameDeviceDialog`, `RedactUserEventsDialog`, `EventReportDetailsDialog` (#588), `RoomUserActionDialog` (#587), `UserJoinRoomDialog` (#605), `PurgeHistoryDialog`, `PublishRoomDialog`, `RoomAliasesDialog`, `RegistrationTokenDialog`, `MediaPreviewDialog`, plus MudBlazor confirmation dialogs for destructive actions.
 - **HTTP Controller Endpoints:** `POST /Auth/SignIn`, `GET /Auth/SignOutAction`, `GET /Media/Avatar`, `GET /Media/Preview`, `GET /Media/Download`, `GET /Culture/Set`.
-- **Static demo (#740):** `https://benjamin-aicheler.github.io/SynapseAdmin.NET/` (AC-35). [Planned] after the first publication: linked from README.md and DOCKERHUB.md.
+- **Static demo (#740):** `https://benjamin-aicheler.github.io/SynapseAdmin.NET/` (AC-35), linked from README.md and DOCKERHUB.md.
 
 ## 9. Data & Integrations
 
