@@ -92,6 +92,7 @@ SynapseAdmin.NET addresses this by acting as a dedicated, containerized administ
 | FR-12 | **Server Notices (`/notices`):** Validate inputs and send server notice messages (`m.text`) to a specified Matrix user ID. | Should |
 | FR-13 | **Background Updates (`/background-updates`):** Display DB background updates enabled/paused state and active update metrics; pause/resume updates and manually trigger `populate_stats_process_rooms` and `regenerate_directory` jobs. When the status can't be read (the read failed, or the homeserver refuses it, as Tuwunel does), the state shows as unknown and pause/resume is disabled; the jobs can still be triggered. | Should |
 | FR-14 | **Localization, Timezone & Theming:** Support `en-US` (default), `de-DE`, and `fr-FR` via `CultureController.Set` (`.AspNetCore.Culture` cookie) and RTL layout handling; detect browser IANA timezone (`TimeZoneService`) for rendering timestamps and DST-safe input conversion; support 12 reflection-discovered MudBlazor themes (`IAppTheme`) plus dark/light mode persisted in `ProtectedLocalStorage`. | Should |
+| FR-15 | **Static Demo (#740):** A public demo on GitHub Pages shows the app's pages with invented sample data, without a login: every visitor sees them as a signed-in admin. It consists of static pages generated from the real app's UI, in English and the default theme. It is not part of the app or its Docker image (AC-35). | Could |
 
 ## 6. Non-Functional Requirements
 
@@ -174,6 +175,11 @@ SynapseAdmin.NET addresses this by acting as a dedicated, containerized administ
   - **No summary of the space:** when the answer doesn't include the space itself (this server isn't in it), the tab says that the homeserver has no details of this space's children. A space that links to no rooms says so.
   - **Failures and stale answers:** a failure shows the localized error in the tab, not as a snackbar, and keeps the rest of the page. An answer for a room that is no longer shown changes nothing (AC-5).
   - **Tuwunel (1.8.2, 2.0.0):** serves the endpoint with the same meaning (`RoomDetailsSpaceChildrenTests`, `RoomServiceCharacterizationTests`, `SynapseAdminGatewayCharacterizationTests`, `MappingExtensionsTests`).
+- **AC-35 (FR-15, Static Demo, #740):** Given the demo's address, then the dashboard opens at once, with an invented admin signed in, and no page asks for a login.
+  - **Pages:** every page in the menu, and for the prepared users and rooms their detail pages with every tab, and the room gallery. Each is a static page with its own address, so reloading it or opening a link to it works. A link to a user, room or event without a prepared page is disabled, so no link leads to a missing page.
+  - **What doesn't work:** search, sorting, paging, dialogs, theme and language selection, logout and every action are visibly disabled. A banner on every page says that this is a demo with sample data and links to the repository.
+  - **Data:** all users, rooms, messages, media, tokens and IP addresses are invented and use reserved names and addresses (`example.org`, the documentation IP ranges). The demo contacts no homeserver, and its pages load nothing from third-party servers.
+  - **Separation:** the app and its Docker image contain neither the signed-in demo session nor the sample data.
 
 ## 8. User Experience / Interface
 
@@ -183,6 +189,7 @@ SynapseAdmin.NET addresses this by acting as a dedicated, containerized administ
   - Authenticated Admin/Portal Routes (`@attribute [Authorize]`): `/`, `/users`, `/users/{UserId}`, `/rooms`, `/rooms/{RoomId}`, `/rooms/{RoomId}/gallery`, `/room-directory`, `/reports`, `/event-forensics`, `/federation`, `/notices`, `/tokens`, `/background-updates`, `/media-maintenance`
 - **Modal Dialogs:** `UserCreateDialog`, `RenewAccountDialog`, `ResetPasswordDialog`, `ReactivateUserDialog`, `UserProfileDialog`, `RenameDeviceDialog`, `RedactUserEventsDialog`, `EventReportDetailsDialog` (#588), `RoomUserActionDialog` (#587), `UserJoinRoomDialog` (#605), `PurgeHistoryDialog`, `PublishRoomDialog`, `RoomAliasesDialog`, `RegistrationTokenDialog`, `MediaPreviewDialog`, plus MudBlazor confirmation dialogs for destructive actions.
 - **HTTP Controller Endpoints:** `POST /Auth/SignIn`, `GET /Auth/SignOutAction`, `GET /Media/Avatar`, `GET /Media/Preview`, `GET /Media/Download`, `GET /Culture/Set`.
+- **Static demo (#740):** `https://benjamin-aicheler.github.io/SynapseAdmin.NET/` (AC-35). [Planned] after the first publication: linked from README.md and DOCKERHUB.md.
 
 ## 9. Data & Integrations
 
@@ -267,6 +274,7 @@ Technical and operational risks of the baseline (connect-time checks after login
 | An admin joins a user to an invite-only room without being in it, and the join fails (#587). | Medium | Low: nothing is joined, an error is shown | The dialog repeats the reference: the server administrator must be in the room and have permission to invite users. |
 | A compatible homeserver deviates from Synapse in a way not yet known, so an operation runs with that server's semantics under Synapse's wording. | Medium | High for destructive operations: more is deleted or changed than the admin confirmed | Compare endpoints against the Synapse Admin API reference and the server's source, as for #540–#545; correct a known deviation in the server's gateway, or refuse the operation with `OperationNotSupportedByHomeserverException`. |
 | Tuwunel support has not been tested against a running Tuwunel server: the Tuwunel gateway's corrections and refusals rest on Tuwunel's documentation and source code only, so a misreading, or behavior that only shows at run time (error answers, timing, data shapes), goes unnoticed until an admin meets it. | Medium | Medium to high: an operation fails or, if destructive, does more than the admin confirmed | README.md says so next to the supported versions. Wire-level tests pin every Tuwunel override's requests and refusals (`SynapseAdminGatewayCharacterizationTests`), but they encode the same reading of the source, so they can't catch a misreading. Testing against a running Tuwunel server is still open. |
+| The published demo no longer matches the app, or a page is published broken or empty (#740). | Medium | Low: visitors get a wrong impression | The pages are generated from the real UI and published again with each release; a page that shows an error, is still loading or has a dead link stops the publication. |
 
 ## 14. Open Questions
 
@@ -338,3 +346,4 @@ Technical and operational risks of the baseline (connect-time checks after login
 | 2026-11-28 | Event report filters are three fields (room, reporter, reported user) instead of one search box (#588). | The box sent a `!…` term as `room_id` and anything else as the reporter, so reports against a user couldn't be listed; separate fields also say which match is partial and which exact. | Benjamin Aicheler |
 | 2026-11-30 | A gallery metadata lookup that fails is retried once per filter pass and on Retry; only `404 M_NOT_FOUND` counts as "no metadata" (#623). | A temporary failure used to hide a matching item until the gallery was reopened. Synapse and Tuwunel answer unknown and uncached media with `M_NOT_FOUND`, so items without metadata are still never asked for again. | Benjamin Aicheler |
 | 2026-12-04 | Retry in the gallery looks up the failed items where they are (at most 100 per click) instead of starting a new filter pass (#654). | A new pass rebuilt only the first page, so a failure on a later page was dropped from the count without being looked up, and the gallery collapsed to page one. | Benjamin Aicheler |
+| 2027-01-01 | The public demo is static pages without a login, where every visitor is signed in, instead of an interactive demo (#740). | GitHub Pages serves static files only. An interactive demo needs a WebAssembly version of the app or a public server to run and secure. | Benjamin Aicheler |
