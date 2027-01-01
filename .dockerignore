@@ -18,6 +18,7 @@ docker-compose.build.yml
 .github/
 assets/
 reviews/
+demo/
 docs/
 tests/
 keys/

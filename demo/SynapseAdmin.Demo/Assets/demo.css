@@ -1,0 +1,37 @@
+.demo-banner {
+    margin: 16px 24px 0;
+    padding: 10px 16px;
+    border: 1px solid var(--mud-palette-info);
+    border-radius: var(--mud-default-borderradius);
+    color: var(--mud-palette-text-primary);
+}
+
+.demo-banner a {
+    color: var(--mud-palette-info);
+    text-decoration: underline;
+}
+
+.demo-disabled {
+    opacity: 0.45;
+    cursor: not-allowed !important;
+}
+
+/* Controls that aren't buttons or inputs, so they have no disabled state of their own. */
+.mud-table-sort-label, .mud-select, .mud-chip, .mud-switch, .gallery-card-preview * {
+    pointer-events: none;
+}
+
+input:disabled, textarea:disabled, button:disabled {
+    cursor: not-allowed;
+}
+
+a.mud-tab {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Replaces MudBlazor's slider, whose position was measured with another font. */
+a.mud-tab.mud-tab-active {
+    box-shadow: inset 0 -2px 0 var(--mud-palette-primary);
+    color: var(--mud-palette-primary);
+}
