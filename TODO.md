@@ -17,9 +17,13 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 
 ## 🔄 In Progress
 
-- [ ] [3.3] After the first publication: link the demo in README.md and DOCKERHUB.md, remove the last `[Planned]` in SPEC.md §8, reset PLAN.md and TODO.md
+- [ ] <!-- [PLAN step] Task description – owner -->
 
 ## ⏭️ Next Up
+
+- [ ] <!-- [1.1] Task description (FR-*) -->
+- [ ] 
+- [ ] 
 
 ## ⛔ Blocked
 
@@ -35,10 +39,7 @@ HOW TO USE THIS FILE (instructions for the AI agent):
 
 ## ✅ Done
 
-- [x] 2027-01-01 – [1.1]–[1.3] Demo project, signed-in host and sample data
-- [x] 2027-01-01 – [2.1]–[2.4] Site generator, site check and menu (188 pages, 0 problems)
-- [x] 2027-01-01 – [3.1]–[3.2] Workflow `demo-pages.yml` and Dependabot entries (the workflow can only run after the merge)
-- [x] 2027-01-01 – [3.3] AGENTS.md, ARCHITECTURE.md, TESTING.md, SPEC.md
+- [x] <!-- YYYY-MM-DD – [1.0] Task description – note / commit -->
 
 ## Definition of Done (applies to every task)
 

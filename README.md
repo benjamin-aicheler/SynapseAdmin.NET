@@ -17,6 +17,8 @@
 
 A modern .NET 10 Blazor Server web application for administering Synapse and compatible homeservers (such as Tuwunel) via the Synapse Admin API.
 
+**[Open the demo](https://benjamin-aicheler.github.io/SynapseAdmin.NET/)**: the app's pages with sample data, without a login. Actions are disabled.
+
 > [!NOTE]
 > This project is developed with AI coding agents.
 
