@@ -18,7 +18,8 @@
 | Storage & State | No local DB (homeserver is source of truth); `ProtectedLocalStorage`, `IMemoryCache`, file keys (`./keys`), Serilog (`./logs`) | Serilog.AspNetCore `10.0.0` |
 | Package Manager | NuGet (`.NET CLI`) + Git submodules | `.NET 10 SDK` |
 | Testing | xUnit, bUnit, `Microsoft.AspNetCore.Mvc.Testing` | xUnit `2.9.3` / bUnit `2.16.3` |
-| CI/CD | GitHub Actions (`.NET`, `Docker Image CI/CD` + `cosign`, `CodeQL`) & Dependabot | — |
+| Static demo | Playwright for .NET (`demo/SynapseAdmin.Demo` only) | `1.66.1` |
+| CI/CD | GitHub Actions (`.NET`, `Docker Image CI/CD` + `cosign`, `CodeQL`, `Demo Pages`) & Dependabot | — |
 | Hosting / Runtime | Docker (`mcr.microsoft.com/dotnet/aspnet:10.0`, non-root `app` UID `1654`) & Docker Compose behind TLS reverse proxy | — |
 
 ## Setup & Commands
@@ -38,11 +39,15 @@ docker compose up -d
 # Build & static type/nullability check (C# compiler)
 dotnet build
 
-# Run all unit, bUnit component, and integration tests (both test projects)
+# Run all unit, bUnit component, and integration tests (all test projects)
 dotnet test
 
 # Run a single test class or test method
 dotnet test --filter "FullyQualifiedName~TestClassOrMethodName"
+
+# Generate the static demo into an empty folder (--quick: one page of each kind); install-browser once before
+dotnet run --project demo/SynapseAdmin.Demo -- install-browser
+dotnet run --project demo/SynapseAdmin.Demo -- /tmp/demo-site --quick
 ```
 
 **Prerequisites:** .NET 10 SDK (or Docker + Docker Compose); initialized git submodules (`LibMatrix/`). For Docker bind mounts (`./logs`, `./keys`), directories must be writable by UID `1654` (`chown -R 1654:1654 logs keys`), and `DP_PASSPHRASE` should be set in production.
@@ -75,9 +80,11 @@ dotnet test --filter "FullyQualifiedName~TestClassOrMethodName"
 │   ├── appsettings.json              # Serilog sinks and log retention
 │   ├── Dockerfile                    # Multi-stage .NET 10 build running as non-root `app`
 │   └── Program.cs                    # DI registration and ASP.NET Core middleware pipeline
+├── demo/SynapseAdmin.Demo/           # Generates the static demo for GitHub Pages from the real app (ARCHITECTURE.md §7); not in the image
+├── tests/SynapseAdmin.Demo.Tests/    # Tests of the demo generator without a browser
 ├── tests/SynapseAdmin.Tests/         # App tests: xUnit unit tests, bUnit tests (Components/), app test doubles (TestSupport/), WebApplicationFactory tests
 ├── tests/SynapseAdmin.Gateways.Tests/ # Gateway tests (never the app): characterization, probe, discovery, URL builders; Kestrel fake homeservers
-├── tests/SynapseAdmin.TestSupport/   # Test doubles both test projects use: RecordingLogger, LoopbackServer
+├── tests/SynapseAdmin.TestSupport/   # Test doubles the app and gateway tests share: RecordingLogger, LoopbackServer
 ├── LibMatrix/                        # Matrix SDK + ArcaneLibs git submodules (DO NOT modify for app quirks)
 ├── reviews/                          # Timestamped code review reports
 ├── docs/                             # Project documentation (see Further Documentation)
@@ -98,7 +105,7 @@ dotnet test --filter "FullyQualifiedName~TestClassOrMethodName"
 ├── THIRD-PARTY-NOTICES.md            # Copyright notices and license texts of shipped third-party components (copied into the image)
 ├── docker-compose.build.yml          # Local source build compose config
 ├── .github/
-│   ├── workflows/                    # dotnet.yml, docker-image.yml, codeql.yml
+│   ├── workflows/                    # dotnet.yml, docker-image.yml, codeql.yml, demo-pages.yml
 │   └── dependabot.yml                # Weekly NuGet, Actions, Docker and DevContainer updates (not LibMatrix/)
 ├── .devcontainer/                    # VS Code dev container (.NET 10, Node 26, gh CLI, Claude Code, Codex CLI, Antigravity CLI)
 ├── .editorconfig                     # Formatting reference (see Code Conventions)
@@ -111,6 +118,7 @@ For full system design, data flows, and component boundaries see [ARCHITECTURE.m
 
 - **N-Tier Separation:** Presentation (`.razor` / `.razor.cs`) handles UI state, interaction, and ViewModel display only. Application Services (`Services/`) handle business logic, Matrix orchestration, and ViewModel mapping. Gateways (`src/SynapseAdmin.Gateways`) handle all wire-level HTTP, URI encoding, and JSON concerns and return structured DTOs/nullable models—never raw `HttpResponseMessage` or protocol-leaking SDK objects. An error that a caller has to tell apart leaves the gateway as the gateway's own exception (`HomeserverNotAllowedException`, `HomeserverRateLimitedException`, `OperationNotSupportedByHomeserverException`), never as a `LibMatrix` exception, so no service names a `LibMatrix` type.
 - **ViewModel Mapping:** Services turn gateway DTOs into ViewModels with extension methods in `Extensions/Mapping/` (one `<Area>MappingExtensions` class per area: `ToViewModel` / `ToViewModels` / `ToDetailViewModel`), not with object initializers inside the service (#435–#437). The mapper only copies fields; the service keeps its `OperationResult`, its null-result handling and page assembly (such as `UserMediaPageViewModel`'s offset and totals).
+- **Static Demo:** A new `IMatrixGateway` member also needs an answer in `demo/SynapseAdmin.Demo/Data/DemoMatrixGateway` (writes throw). Never add a demo or sign-in switch to the app. After changing the layout, tabs or loading indicators, generate the demo with `--quick` (#740).
 - **Interfaces & DI:** Extract an interface in `src/SynapseAdmin/Interfaces/` for every service, register it in `Program.cs`, and inject it with `[Inject]`. Components use `IMatrixAuthStateService` for the login state, never the concrete `MatrixAuthenticationStateProvider` (#451). Keep the `AuthenticationStateProvider` registration next to it: Blazor resolves the base type, and both names resolve to the same instance per circuit (`AuthStateProvider_IsOneMatrixProviderPerCircuitScope`).
 - **Gateway Pattern & Capability Checks:** The boundary itself is described in [ARCHITECTURE.md](./docs/ARCHITECTURE.md) §3 (ADR 0007, 0008). Rules:
   - Services talk to Matrix only via `IMatrixGateway` (from `IMatrixSessionService`); unauthenticated login/discovery uses `IMatrixAuthGateway`. In Razor components, check `IMatrixGateway.SupportsAdminApi`, never a concrete gateway type (`is SynapseAdminGateway`).

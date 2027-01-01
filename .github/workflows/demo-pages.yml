@@ -1,0 +1,67 @@
+name: Demo Pages
+
+# Publishes the static demo (docs/ARCHITECTURE.md §7) to GitHub Pages: with each release, so it shows the
+# released version, or by hand on `main`. The `github-pages` environment only accepts `main` and `v*` tags.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a running one always finishes.
+concurrency:
+  group: demo-pages
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    # The demo shows the latest stable release.
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        submodules: recursive
+        # No later step needs git credentials: don't leave the job's token configured for them.
+        persist-credentials: false
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Build
+      run: dotnet build demo/SynapseAdmin.Demo
+
+    - name: Install browser
+      run: dotnet run --no-build --project demo/SynapseAdmin.Demo -- install-browser
+
+    # Fails on a page with an error, a dead link or a request to another server.
+    - name: Generate and check the site
+      run: dotnet run --no-build --project demo/SynapseAdmin.Demo -- "$RUNNER_TEMP/site"
+
+    - name: Upload site
+      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      with:
+        path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      pages: write
+      id-token: write # Proves to GitHub Pages which workflow deploys
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
